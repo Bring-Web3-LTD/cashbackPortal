@@ -39,6 +39,7 @@ const RetailerCard = ({
         label,
         cashback,
         offerName,
+        cardLabel,
         isBig,
         isCampaign,
         fallbackLogo,
@@ -59,34 +60,38 @@ const RetailerCard = ({
 
     return (
         <>
-            <div
+            {/* A real button, so Tab reaches the card and Enter / Space open
+                it. Spans inside: a button may only hold phrasing content. */}
+            <button
+                type="button"
                 id={`retailer-card-${name}`}
                 className={styles.card}
                 style={isCampaign ? { background: `url(${iconsPath}/campaign-card-background.png) lightgray 50% / cover no-repeat` } : {}}
+                aria-label={cardLabel}
                 onClick={handleClick}
             >
-                {isBig || isCampaign ? <div className={`${styles.flag} ${isCampaign ? styles.flag_campaign : ''}`}>{cashback}</div> : null}
-                <div
+                {isBig || isCampaign ? <span className={`${styles.flag} ${isCampaign ? styles.flag_campaign : ''}`}>{cashback}</span> : null}
+                <span
                     id={`retailer-logo-container-${name}`}
                     className={`${fallbackLogo ? styles.fallback_logo_container : styles.logo_container} ${isCampaign ? styles.logo_container_campaign : ''}`}
                     style={!fallbackLogo ? { backgroundColor: backgroundColor || 'white' } : undefined}
                 >
                     {fallbackLogo ?
-                        <div className={`${styles.fallback_logo} ${fallbackLogo.length === 2 ? styles.fallback_logo_two_letters : ''}`}>{fallbackLogo}</div>
+                        <span className={`${styles.fallback_logo} ${fallbackLogo.length === 2 ? styles.fallback_logo_two_letters : ''}`}>{fallbackLogo}</span>
                         :
                         <img
                             id={`retailer-logo-${name}`}
                             className={styles.logo}
                             loading='eager'
                             src={iconPath}
-                            alt={`${label} logo`}
+                            alt=""
                             onError={useFallbackLogo}
                         />
                     }
-                </div>
-                <div id={`retailer-name-${name}`} className={styles.retailer_name}>{offerName}</div>
-                <div id={`retailer-cashback-rate-${name}`} className={`${styles.cashback_rate} ${isCampaign ? styles.cashback_rate_campaign : ''}`}>{isCampaign ? '' : 'Up to '}{cashback} cashback</div>
-            </div>
+                </span>
+                <span id={`retailer-name-${name}`} className={styles.retailer_name}>{offerName}</span>
+                <span id={`retailer-cashback-rate-${name}`} className={`${styles.cashback_rate} ${isCampaign ? styles.cashback_rate_campaign : ''}`}>{isCampaign ? '' : 'Up to '}{cashback} cashback</span>
+            </button>
             <RetailerCardModal
                 open={modalOpen}
                 closeFn={closeModal}

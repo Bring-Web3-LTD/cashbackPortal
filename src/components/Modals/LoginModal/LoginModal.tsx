@@ -4,7 +4,7 @@ import { ComponentProps } from 'react'
 import Icon from '../../Icon/Icon'
 import { useLoginModal } from './useLoginModal'
 
-interface Props extends Omit<ComponentProps<typeof Modal>, 'children'> {
+interface Props extends Omit<ComponentProps<typeof Modal>, 'children' | 'label'> {
     backgroundColor?: string | undefined,
     /** Fired only when the user hits "connect" — not when the modal is dismissed. */
     onConnect?: () => void,
@@ -26,6 +26,7 @@ const LoginModal = ({
     return (
         <Modal
             open={open}
+            label={labels.title}
             closeFn={onClose}
             className={styles.overlay}
             contentClassName={styles.shell}

@@ -5,7 +5,7 @@
  *
  * Named for the surface because `useHeader` is the mobile header's hook.
  */
-import { useEffect, useRef, useState } from 'react'
+import { MouseEvent, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRouteLoaderData } from 'react-router-dom'
 import { useWalletAddress } from '../../hooks/useWalletAddress'
@@ -63,6 +63,12 @@ export const useHeaderDesktop = () => {
         // own folder (never one inherited from its base), else none.
         hubLogoSrc: `${iconsPath}/wallet-logo.png`,
         scrolled,
+        // Moves focus by hand instead of following the #hash: the address
+        // stays clean, and the router sees no navigation.
+        skipToMain: (e: MouseEvent<HTMLAnchorElement>) => {
+            e.preventDefault()
+            document.getElementById('main-content')?.focus()
+        },
         helpRef,
         menuOpen,
         toggleMenu: () => setMenuOpen(open => !open),
@@ -75,6 +81,7 @@ export const useHeaderDesktop = () => {
         labels: {
             title: t('title'),
             moreActions: t('moreActions'),
+            skipToMain: t('skipToMain', 'Skip to main content'),
         },
     }
 }

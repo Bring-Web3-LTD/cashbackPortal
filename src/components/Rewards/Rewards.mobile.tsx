@@ -117,6 +117,8 @@ const Rewards = ({ onClaim }: RewardsProps) => {
                     className={`${styles.helperBtn} ${isLoading ? styles.helperBtnLoading : ''}`}
                     onClick={goToFaq}
                     disabled={isLoading}
+                    // The name outlives the skeleton that hides the text.
+                    aria-label={labels.needHelp}
                 >
                     {isLoading ? (
                         <span className={`${styles.skeleton} ${styles.skeletonHelperBar}`} aria-hidden="true" />
@@ -129,6 +131,7 @@ const Rewards = ({ onClaim }: RewardsProps) => {
                     className={`${styles.helperBtn} ${isLoading ? styles.helperBtnLoading : ''}`}
                     onClick={openSupport}
                     disabled={isLoading}
+                    aria-label={labels.missingReward}
                 >
                     {isLoading ? (
                         <span className={`${styles.skeleton} ${styles.skeletonHelperBar}`} aria-hidden="true" />

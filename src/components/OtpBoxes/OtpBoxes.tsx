@@ -5,13 +5,19 @@ export default function OtpBoxes({
   digits,
   onChange,
   hasError,
+  groupLabel,
   digitLabel,
+  errorId,
 }: {
   digits: string[]
   onChange: (digits: string[]) => void
   hasError: boolean
+  /** Accessible name of the row: tells a screen reader the boxes are one code */
+  groupLabel: string
   /** Accessible name of box `i` (0-based), e.g. "Digit 1" */
   digitLabel: (i: number) => string
+  /** Id of the element showing the error, read with a box while `hasError` */
+  errorId: string
 }) {
   const refs = useRef<(HTMLInputElement | null)[]>([])
 
@@ -47,7 +53,7 @@ export default function OtpBoxes({
       .join(' ')
 
   return (
-    <div className={styles.row}>
+    <div className={styles.row} role="group" aria-label={groupLabel}>
       {digits.map((d, i) => (
         <input
           key={i}
@@ -64,6 +70,8 @@ export default function OtpBoxes({
           onKeyDown={(e) => handleKeyDown(i, e)}
           onFocus={(e) => e.target.select()}
           aria-label={digitLabel(i)}
+          aria-invalid={hasError}
+          aria-describedby={hasError ? errorId : undefined}
           autoFocus={i === 0}
         />
       ))}

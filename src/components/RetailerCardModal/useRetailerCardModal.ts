@@ -8,6 +8,7 @@ import { useRouteLoaderData } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import formatCashback from '../../utils/formatCashback'
 import { getInitials } from '../../utils/getInitials'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
 
 export interface RetailerCardModalProps {
     open: boolean
@@ -23,10 +24,14 @@ export interface RetailerCardModalProps {
 export const useRetailerCardModal = ({
     open,
     retailer,
+    onCancel,
     onGoToShop,
 }: RetailerCardModalProps) => {
     const { cryptoSymbols, bringTou } = useRouteLoaderData('root') as LoaderData
     const { t } = useTranslation()
+    // The sheet is drawn only once there is a retailer to show. Escape does
+    // what Cancel does.
+    const dialogRef = useDialogFocus<HTMLDivElement>({ open: open && Boolean(retailer), onEscape: onCancel })
     const [fallbackLogo, setFallbackLogo] = useState('')
     // Spinner state set only after tapping "Go to shop"; reset on retailer change.
     const [isNavigating, setIsNavigating] = useState(false)
@@ -83,6 +88,7 @@ export const useRetailerCardModal = ({
 
     return {
         labels,
+        dialogRef,
         // Same Terms of Use URL the header links to; absent on platforms that
         // don't supply one, in which case the word stays plain text.
         touLink: bringTou,

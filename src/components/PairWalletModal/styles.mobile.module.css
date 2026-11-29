@@ -362,3 +362,9 @@
 .btnSecondary:hover {
     background: var(--pair-btn-secondary-hover-bg, rgba(245, 248, 255, 0.14));
 }
+
+/* Focused only so a screen reader announces the sheet and Tab starts inside
+   it. It is not a control, so it draws no ring. */
+.panel:focus {
+    outline: none;
+}

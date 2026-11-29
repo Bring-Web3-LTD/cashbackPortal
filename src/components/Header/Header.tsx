@@ -13,6 +13,7 @@ const Header = () => {
         isHub,
         hubLogoSrc,
         scrolled,
+        skipToMain,
         helpRef,
         menuOpen,
         toggleMenu,
@@ -68,6 +69,11 @@ const Header = () => {
             isHub ? styles.hub : styles.in_app,
             scrolled ? styles.scrolled : '',
         ].filter(Boolean).join(' ')}>
+            {/* First tab stop on every page: lets a keyboard user jump past
+                the header straight to the page. Drawn only while focused. */}
+            <a id="skip-to-main" className={styles.skip} href="#main-content" onClick={skipToMain}>
+                {labels.skipToMain}
+            </a>
             {isHub ? (
                 <div className={styles.brand}>
                     <img
@@ -80,9 +86,9 @@ const Header = () => {
                 </div>
             ) : title}
             <div className={styles.help} ref={helpRef}>
-                <div className={styles.actions}>
+                <nav className={styles.actions}>
                     {barActions.map(action => renderAction(action, styles.btn, 'link'))}
-                </div>
+                </nav>
                 <button
                     id="header-more-btn"
                     className={styles.more}

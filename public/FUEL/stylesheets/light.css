@@ -4,6 +4,9 @@
 :root {
     --bg: #000;
     --header-bg: #000;
+    /* Keyboard focus ring. Set here because this theme defines no title color,
+       and the shared default is dark, which would vanish on the black page. */
+    --focus-ring-c: #FBFBFB;
 
 
 

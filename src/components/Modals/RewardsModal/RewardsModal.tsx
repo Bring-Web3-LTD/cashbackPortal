@@ -13,7 +13,7 @@ import claimSubmit from '../../../api/claim/submit';
 import { useWalletAddress } from '../../../hooks/useWalletAddress';
 import Icon from '../../Icon/Icon';
 
-interface Props extends Omit<ComponentProps<typeof Modal>, 'children'> {
+interface Props extends Omit<ComponentProps<typeof Modal>, 'children' | 'label'> {
     eligibleTokenAmount: string
     currentCryptoSymbol: string
 }
@@ -92,6 +92,7 @@ const RewardsModal = ({ open, closeFn, eligibleTokenAmount, currentCryptoSymbol 
     return (
         <Modal
             open={open}
+            label={t('claimToYourWallet')}
             closeFn={closeFn}
         >
             <div className={styles.modal}>

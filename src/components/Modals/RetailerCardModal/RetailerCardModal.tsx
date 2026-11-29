@@ -6,7 +6,7 @@ import { isDesktop } from 'react-device-detect'
 import Icon from '../../Icon/Icon'
 import { useRetailerCardModalDesktop } from './useRetailerCardModalDesktop'
 
-interface Props extends Omit<ComponentProps<typeof Modal>, 'children'> {
+interface Props extends Omit<ComponentProps<typeof Modal>, 'children' | 'label'> {
     backgroundColor?: string | undefined,
     iconPath: string
     name: string
@@ -65,6 +65,7 @@ const RetailerCardModal = ({
                 closeBtnClassName={styles.close}
                 style={showingTerms ? termsShellOverrides : undefined}
                 open={open}
+                label={name}
                 closeFn={onClose}
             >
                 {showingTerms && (
@@ -183,6 +184,7 @@ const RetailerCardModal = ({
         <Modal
             className={styles.retailer_overlay}
             open={open}
+            label={name}
             closeFn={onClose}
         >
             <div className={styles.modal}>

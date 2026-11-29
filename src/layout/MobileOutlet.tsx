@@ -19,6 +19,10 @@ const MobileOutlet = ({ pathname }: Props) => {
     return (
         <motion.div
             key={pathname}
+            // Where focus lands when a sheet closes and the button that
+            // opened it can no longer take it. Never a tab stop of its own.
+            id="main-content"
+            tabIndex={-1}
             className={styles.root}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

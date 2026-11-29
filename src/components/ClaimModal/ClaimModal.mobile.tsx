@@ -43,6 +43,7 @@ const ClaimModal = (props: ClaimModalProps) => {
         labels,
         claimSteps,
         open,
+        dialogRef,
         cryptoToken,
         emojiFailed,
         onEmojiError,
@@ -60,6 +61,8 @@ const ClaimModal = (props: ClaimModalProps) => {
             onClick={onClose}
         >
             <section
+                ref={dialogRef}
+                tabIndex={-1}
                 className={`${styles.panel} ${state === 'instructions' || state === 'comingSoon' ? styles.panelSheet : ''}`}
                 role="dialog"
                 aria-modal="true"

@@ -8,6 +8,7 @@ import styles from './styles.mobile.module.css'
 const PairWalletModal = (props: PairWalletModalProps) => {
     const { open, onClose } = props
     const {
+        dialogRef,
         step,
         busy,
         labels,
@@ -38,6 +39,8 @@ const PairWalletModal = (props: PairWalletModalProps) => {
     return createPortal(
         <div className={styles.backdrop} onClick={onClose}>
             <section
+                ref={dialogRef}
+                tabIndex={-1}
                 className={styles.panel}
                 role="dialog"
                 aria-modal="true"
@@ -95,10 +98,11 @@ const PairWalletModal = (props: PairWalletModalProps) => {
                                     value={email}
                                     onChange={e => setEmail(e.target.value)}
                                     aria-invalid={Boolean(emailError)}
+                                    aria-describedby={emailError ? 'pair-wallet-mobile-email-error' : undefined}
                                     aria-label={labels.emailTitle}
                                 />
                                 {emailError ? (
-                                    <p className={styles.errorText}>{emailError}</p>
+                                    <p id="pair-wallet-mobile-email-error" className={styles.errorText} role="alert">{emailError}</p>
                                 ) : null}
                             </div>
                         </div>
@@ -125,7 +129,7 @@ const PairWalletModal = (props: PairWalletModalProps) => {
                             <div className={styles.field}>
                                 {/* Box count follows the API's `codeLength` — 8
                                     on the sign-in path pairing always takes. */}
-                                <div className={styles.otpRow}>
+                                <div className={styles.otpRow} role="group" aria-label={labels.codeTitle}>
                                     {code.map((digit, i) => (
                                         <input
                                             key={i}
@@ -141,12 +145,13 @@ const PairWalletModal = (props: PairWalletModalProps) => {
                                             onKeyDown={e => handleDigitKeyDown(i, e)}
                                             onFocus={e => e.target.select()}
                                             aria-invalid={Boolean(codeError)}
+                                            aria-describedby={codeError ? 'pair-wallet-mobile-code-error' : undefined}
                                             aria-label={`${labels.codeTitle} ${i + 1}`}
                                         />
                                     ))}
                                 </div>
                                 {codeError ? (
-                                    <p className={styles.errorText}>{codeError}</p>
+                                    <p id="pair-wallet-mobile-code-error" className={styles.errorText} role="alert">{codeError}</p>
                                 ) : null}
                             </div>
                             <button
@@ -176,7 +181,7 @@ const PairWalletModal = (props: PairWalletModalProps) => {
                                     <Icon name="x-circle-red.svg" alt="" />
                                 </span>
                             </div>
-                            <p className={styles.note}>{fatalError}</p>
+                            <p className={styles.note} role="alert">{fatalError}</p>
                         </div>
                         <button type="button" className={styles.btnPrimary} onClick={goToEmail}>
                             {labels.tryAgain}

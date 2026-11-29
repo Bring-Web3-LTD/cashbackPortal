@@ -7,6 +7,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { useRouteLoaderData } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import activate from '../../api/activate'
 import fetchTerms from '../../utils/fetchTerms'
 import formatCashback from '../../utils/formatCashback'
@@ -71,6 +72,7 @@ export const useRetailerCardDesktop = ({
     id, name, displayName, section, maxCashback, cashbackSymbol, cashbackCurrency,
     campaignId, termsUrl, campaignUrl, topGeneralTerms, generalTerms, search, isDemo,
 }: Args) => {
+    const { t } = useTranslation()
     const { platform, cryptoSymbols, flowId, iconsPath, supportUrl, isCab } = useRouteLoaderData('root') as LoaderData
     const { isTester } = useWalletAddress()
     const { identity, isIdentified } = useRequestIdentity()
@@ -93,6 +95,13 @@ export const useRetailerCardDesktop = ({
     const offerName = useMemo(
         () => buildOfferName(label, section, Boolean(search)),
         [label, section, search],
+    )
+    // The card's accessible name. In full, because the printed name can be cut
+    // short, or be the section alone with only the logo saying whose it is.
+    const cardLabel = t(
+        isCampaign ? 'retailerCardLabelCampaign' : 'retailerCardLabel',
+        isCampaign ? '{{name}}, {{cashback}} cashback' : '{{name}}, up to {{cashback}} cashback',
+        { name: section ? `${label} / ${section}` : label, cashback },
     )
 
     const activateDeal = async () => {
@@ -168,6 +177,7 @@ export const useRetailerCardDesktop = ({
         label,
         cashback,
         offerName,
+        cardLabel,
         isBig,
         isCampaign,
         fallbackLogo,

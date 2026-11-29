@@ -81,7 +81,6 @@
     background: var(--category-arrow-bg);
     border: none;
     border-radius: var(--category-arrow-radius);
-    outline: none;
     color: var(--category-btn-f-c);
     cursor: pointer;
     z-index: 2;

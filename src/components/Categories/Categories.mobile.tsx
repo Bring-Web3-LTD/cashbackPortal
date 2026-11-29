@@ -16,7 +16,7 @@ const Categories = (props: CategoriesProps) => {
 
     if (isLoading) {
         return (
-            <div className={`${styles.root} ${styles.rootLoading}`} aria-label={labels.categories}>
+            <div className={`${styles.root} ${styles.rootLoading}`}>
                 <span className={styles.loadingBar} aria-hidden="true" />
             </div>
         )

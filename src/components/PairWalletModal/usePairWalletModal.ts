@@ -43,6 +43,10 @@ export const usePairWalletModal = (open: boolean) => {
         },
         // The key is chosen by the flow, so the view never resolves one itself.
         codeError: codeErrorKey ? t(codeErrorKey) : '',
+        // The design marks a bad email with a red field and no text, so this
+        // one is only read out, never drawn.
+        emailError: flow.emailErrorKey ? t(flow.emailErrorKey) : '',
+        digitLabel: (i: number) => `${t('enterCode')} ${i + 1}`,
         labels: {
             enterCode: t('enterCode'),
             pairWallet: t('pairWallet'),

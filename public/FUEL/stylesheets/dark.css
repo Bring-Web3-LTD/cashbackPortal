@@ -4,6 +4,8 @@
 :root {
     --bg: #000;
     --header-bg: #000;
+    /* Keyboard focus ring, the same in both of this platform's themes. */
+    --focus-ring-c: #FBFBFB;
 
 
 

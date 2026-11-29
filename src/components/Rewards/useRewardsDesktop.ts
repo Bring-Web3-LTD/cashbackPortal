@@ -178,6 +178,8 @@ export const useRewardsDesktop = () => {
         claimable: t('claimable'),
         details: t('details'),
         claim: t('claim'),
+        // The claim button's name while its spinner replaces the word.
+        loading: t('loadingBtn'),
         historyCard: t('historyCard'),
         minimumClaim: t('minimumClaimTooltip', {
             amount: minimumClaimThreshold,

@@ -28,9 +28,11 @@ const Categories = ({ categories, category, onClickFn }: Props) => {
 
     if (showSkeleton) {
         return (
-            <div className={`${styles.container} ${styles.skeleton_row}`}>
+            <div className={`${styles.container} ${styles.skeleton_row}`} aria-hidden="true">
                 {Array(skeletonCount).fill(0).map((_, index) => (
-                    <button id={`category-skeleton-${index}`} className={`${styles.category} ${styles.skeleton} skeleton_shimmer`} key={index}></button>
+                    // A div, not a button: a placeholder is not a control, so
+                    // it must not take a tab stop.
+                    <div id={`category-skeleton-${index}`} className={`${styles.category} ${styles.skeleton} skeleton_shimmer`} key={index} />
                 ))}
             </div>
         )
@@ -51,6 +53,7 @@ const Categories = ({ categories, category, onClickFn }: Props) => {
                         onClick={() => onClickFn(cat)}
                         key={cat.id}
                         className={`${styles.category} ${cat === category ? styles.selected : ''}`}
+                        aria-current={cat === category ? 'true' : undefined}
                     >
                         {cat.name}
                     </button>
