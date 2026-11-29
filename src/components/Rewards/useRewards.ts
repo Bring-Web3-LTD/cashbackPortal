@@ -19,11 +19,11 @@ export interface RewardsProps {
 export const useRewards = () => {
     const { t } = useTranslation()
     const navigate = useNavigate()
-    const { platform, cryptoSymbols, noClaim, supportUrl: supportBase } = useRouteLoaderData('root') as LoaderData
-    const { walletAddress } = useWalletAddress()
+    const { platform, cryptoSymbols, supportUrl: supportBase } = useRouteLoaderData('root') as LoaderData
+    const { walletAddress, kitUserId } = useWalletAddress()
     const { data, isLoading } = useBalance()
 
-    const supportUrl = buildSupportUrl(supportBase, platform, walletAddress)
+    const supportUrl = buildSupportUrl(supportBase, platform, walletAddress ?? kitUserId)
 
     const eligible = selectEligible(data)
     const pending = selectPending(data)
@@ -47,8 +47,7 @@ export const useRewards = () => {
 
     const labels = {
         rewards: t('rewards'),
-        // A noClaim platform pays out itself: approved rewards are saved.
-        claimable: noClaim ? t('approved') : t('claimable'),
+        claimable: t('claimable'),
         claim: t('claim'),
         pending: t('pending'),
         viewRewards: t('viewRewards'),

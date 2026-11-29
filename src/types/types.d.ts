@@ -32,7 +32,7 @@ interface CryptoToken {
 }
 
 interface LoaderData {
-    walletAddress: string
+    walletAddress: string | null
     platform: string
     cryptoSymbols: string[]
     cryptoTokens?: CryptoToken[]
@@ -48,7 +48,7 @@ interface LoaderData {
     showTerms: boolean
     autoclaim: boolean
     /** `claimType: 'noClaim'` from the token: the platform pays out itself, so
-     *  approved rewards are shown as Approved, never as claimable, and the
+     *  history shows approved rewards as Approved, never as claimable, and the
      *  Claim button opens a "coming soon" dialog instead of a claim. */
     noClaim: boolean
     // Dashboard state. `isHub` and `couponsEnabled` come from /verify,
@@ -58,6 +58,13 @@ interface LoaderData {
     couponsEnabled?: boolean
     firstTimeUser?: boolean
     canPairWallet?: boolean
+    /** Dev override only (never from the backend): in hub mode send the wallet
+     *  address instead of nothing, so the balance loads with no session cookie. */
+    hubWalletBalance?: boolean
+    /** `platformType: 'rewards'` on `surface: 'extension'` from the token: the
+     *  portal runs inside the extension with no wallet, and the extension
+     *  kit's userId is the identity (see WalletProvider). */
+    isCab: boolean
     /** Coupon partner iframe. Null when coupons are off or outside the US. */
     couponsIframeSrc?: string | null
     /** Where the claim guide sends a hub user to install the wallet. */
