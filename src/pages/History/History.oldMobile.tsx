@@ -1,5 +1,6 @@
 import styles from './styles.oldMobile.module.css'
-import { Link, useRouteLoaderData, useNavigate } from 'react-router-dom'
+import { useRouteLoaderData } from 'react-router-dom'
+import { Link, useNavigate } from '../../utils/carryParams'
 import { useState } from 'react'
 import { createDescription, formatCurrency, formatDate, formatStatus } from './helpers'
 import { useAnalytics } from '../../hooks/useAnalytics'
@@ -18,6 +19,8 @@ interface HistoryMobile {
     totalEstimatedUsd?: string | number
     imgBg?: string
     retailerName?: string
+    /** The claims aggregate only: the token it totals. */
+    tokenSymbol?: string
 }
 
 interface RowProps extends HistoryMobile {
@@ -34,13 +37,13 @@ interface ClaimsRes {
     [key: string]: ClaimToken
 }
 
-const Row = ({ isActive, toggleFn, imgSrc, imgSrcFallbacks, status, tokenAmount, totalEstimatedUsd, imgBg, retailerName, description }: RowProps): JSX.Element => {
+const Row = ({ isActive, toggleFn, tokenSymbol, imgSrc, imgSrcFallbacks, status, tokenAmount, totalEstimatedUsd, imgBg, retailerName, description }: RowProps): JSX.Element => {
     const [fallbackLogo, setFallbackLogo] = useState('')
     const { t } = useTranslation()
     // The claims aggregate: the row with no retailer behind it, not every row
     // whose status reads "Claimed".
     const isClaim = !retailerName
-    const name = retailerName || t('historyTotalClaims')
+    const name = retailerName || t('historyTotalClaims', { token: tokenSymbol })
     return (
         <div id="history-mobile-row" className={`${styles.collapsible} ${isActive ? styles.collapsible_open : ''}`}>
             <div

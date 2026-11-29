@@ -102,7 +102,7 @@
     transition: .2s;
 }
 
-/* The asset ships at 16; the tag draws it at 10. */
+/* The tag draws the X at 10, whatever size the platform's asset ships at. */
 .filter img {
     width: 10px;
     height: 10px;
@@ -113,19 +113,6 @@
 .filter:hover {
     background: var(--filter-btn-hover-bg, var(--filter-btn-bg));
     color: var(--filter-btn-hover-f-c, var(--filter-btn-f-c));
-}
-
-.not_available_container {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100vh;
-    width: 100vw;
-    max-width: 100%;
-}
-
-.not_available {
-    color: var(--title-f-c);
 }
 
 .test_label {

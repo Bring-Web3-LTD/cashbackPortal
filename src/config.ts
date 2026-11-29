@@ -14,6 +14,8 @@ export const STANDALONE = !pageParams.has('token') && (
 )
 // The Rewards portal key, used only for the standalone /check/portal call
 export const STANDALONE_API_KEY = import.meta.env.VITE_STANDALONE_API_KEY || ''
+// Default campaign landing page, with its ?id=. Unset: no redirect.
+export const DEFAULT_LANDING_URL: string = import.meta.env.VITE_DEFAULT_LANDING_URL || ''
 // envName (?envName= or localStorage) → api.bringweb3.io/{envName}/v1/,
 // as in the extension. Stage segment only, so the host stays Bring's.
 const readEnvName = (): string => {
@@ -60,10 +62,10 @@ export const MOBILE_PORTAL_MAX_WIDTH: number = import.meta.env.VITE_MOBILE_PORTA
     ? Number(import.meta.env.VITE_MOBILE_PORTAL_MAX_WIDTH)
     : 360
 
-// Per-platform overrides of the shared threshold — Solflare's mobile design is
-// drawn at 375. Platforms not listed use their base platform's (`<PLATFORM>REWARDS`
-// → `<PLATFORM>`), then MOBILE_PORTAL_MAX_WIDTH.
-const MOBILE_PORTAL_MAX_WIDTHS: Record<string, number> = { SOLFLARE: 375 }
+// Per-platform overrides of the shared threshold — Solflare covers phones up
+// to 440 (iPhone Pro Max). Platforms not listed use their base platform's
+// (`<PLATFORM>REWARDS` → `<PLATFORM>`), then MOBILE_PORTAL_MAX_WIDTH.
+const MOBILE_PORTAL_MAX_WIDTHS: Record<string, number> = { SOLFLARE: 440 }
 
 /** Viewport cap (and layout width) of the mobile portal for `platform`. */
 export const mobilePortalMaxWidth = (platform: string | null | undefined): number => {

@@ -3,14 +3,12 @@
 */
 :root {
     --bg: transparent;
-    /* Opaque: the header pins while the cards scroll under it, so a see-through
-       bar would let rows show through. Carries Background/Page. */
-    --header-bg: #000000;
-    /* NOT IN FIGMA — placeholder until the designer supplies it. Fills the
-       bar's bottom 20px band: the solid fill stops short and this dissolves
-       from the header colour to nothing, so rows fade out rather than being
-       cut off as they scroll under. */
-    --header-scroll-fade: linear-gradient(180deg, #000000 30.9%, rgba(0, 0, 0, 0) 68.75%);
+    /* Gero wants the header see-through (TODO#730), so it does not pin:
+       it scrolls away with the content, and nothing passes under it that
+       would need an opaque fill or the scroll fade. */
+    --header-position: relative;
+    --header-bg: transparent;
+    --header-scroll-fade: none;
 
     /* Heading/22-600. The desktop header reads --title-*, the mobile one
        --header-title-*. */
@@ -180,7 +178,7 @@
     --dashboard-action-l-h: 24px;
     --dashboard-action-secondary-bg: #141414;
     --dashboard-action-secondary-border-w: 1px;
-    --dashboard-action-secondary-border-c: #262931;
+    --dashboard-action-secondary-border-c: #556263;
     --dashboard-action-secondary-f-s: 17px;
     --dashboard-action-secondary-f-w: 600;
     --dashboard-action-secondary-l-h: 24px;
@@ -792,6 +790,10 @@
        bolded. Claimable and pending read white; only canceled and claimed
        carry a status colour. */
     --history-claimed-icon-bg: #00DFF3;
+    /* Token symbol on the claims total row. */
+    --history-token-icon-bg: #1A1A1A;
+    --history-token-icon-border-w: 1px;
+    --history-token-icon-border-c: #1A1A1A;
     --history-details-btn-bg: transparent;
     --history-details-btn-radius: 100px;
 
@@ -819,10 +821,10 @@
     --history-amount-f-c: #FFFFFF;
 
     /* The totals row sets every cell bold; the rest stay Regular. This colour
-       reaches only its status cell, which takes the claimed accent like the
-       rows below it - the bold weight is what marks it as a summary. */
+       reaches only its status cell, which reads white like the rest of the
+       row - the bold weight is what marks it as a summary. */
     --history-claim-row-f-w: 700;
-    --history-claim-row-f-c: #00DFF3;
+    --history-claim-row-f-c: #FFFFFF;
 
     /* Base is the claimable green; the rest override it per status. */
     --history-status-f-s: 15px;

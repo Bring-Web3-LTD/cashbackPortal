@@ -3,9 +3,11 @@
 
    The only thing that pins while the cards scroll: the dashboard bar, the
    search row and the categories all leave with the content. Needs the opaque
-   --header-bg to stay readable over the rows passing under it. */
+   --header-bg to stay readable over the rows passing under it. A platform
+   whose header must stay see-through sets --header-position: relative, so the
+   bar scrolls away with the content and keeps its z-index. */
 .header {
-    position: sticky;
+    position: var(--header-position, sticky);
     top: 0;
     /* Above the cards, below the legal bar's dock (5) and the modals (10). */
     z-index: 4;
@@ -114,6 +116,18 @@
     color: var(--header-btn-hover-f-c, var(--header-btn-f-c));
     border-width: var(--header-btn-hover-border-w, var(--header-btn-border-w));
     border-color: var(--header-btn-hover-border-c, var(--header-btn-border-c));
+}
+
+/* Text color: already meets contrast with the header in every theme */
+.btn:focus-visible,
+.menu_row:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+
+.more:focus-visible {
+    outline: 2px solid var(--header-more-dot-c);
+    outline-offset: 2px;
 }
 
 .btn:active {
