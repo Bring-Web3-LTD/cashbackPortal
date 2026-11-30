@@ -1,5 +1,7 @@
-/* ECKOREWARDS (TODO#690) — inherits everything from ECKO via the
-   <PLATFORM>REWARDS fallback rule (TODO#736); only what differs lives here. */
+/* ECKOREWARDS — loads after ECKO's stylesheet (the <PLATFORM>REWARDS
+   fallback rule), so only what differs lives here. Icons are a full copy of
+   ECKO's and translations/en.json is empty (every string falls back to
+   ECKO), so neither 404s first. */
 :root {
     /* Claim is Button Compact type Primary (Figma 4312:2950): Accent/Primary
        fill, no outline, Text/Primary label. Details keeps the Secondary look. */
