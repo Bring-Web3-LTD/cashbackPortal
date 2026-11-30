@@ -81,8 +81,11 @@ export const AnalyticsProvider: FC<Props> = ({ children, platform, location, flo
 
         const details: { [key: string]: string } = {
             // No query string: it holds the session token and the campaign params
-            pageLocation: window.location.origin + window.location.pathname,
-            pagePath: window.location.pathname,
+            // The path comes from the layout, not from the address bar: an
+            // unknown path is whatever was typed (it can hold an address, an
+            // email or a token), so the layout sends a fixed one for it.
+            pageLocation: window.location.origin + location,
+            pagePath: location,
             pageTitle: document.title,
             parentLocation: location
         }

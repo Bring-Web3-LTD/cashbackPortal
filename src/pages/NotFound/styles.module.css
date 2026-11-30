@@ -1,0 +1,62 @@
+/* Desktop and mobile load separate theme cascades, so each color names the
+   desktop variable first and falls back to the mobile one. */
+.container {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 60vh;
+    padding: 24px 20px;
+    text-align: center;
+}
+
+.title {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--title-f-c, var(--header-title-f-c, #F5F8FF));
+}
+
+.text {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--title-f-c, var(--header-title-f-c, #F5F8FF));
+}
+
+/* Outlined, in the page's own text color: that pair contrasts in every theme,
+   which the platforms' filled button colors do not all do at this text size.
+   44px tall: the mobile touch target, fine on desktop too. */
+.home {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 9px 24px;
+    border-radius: var(--primary-btn-radius, var(--whats-this-cta-radius, var(--balance-claim-btn-radius, 100px)));
+    border: 1.5px solid currentColor;
+    background: transparent;
+    color: var(--title-f-c, var(--header-title-f-c, #F5F8FF));
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+    transition: .2s;
+}
+
+/* A light tint of the text color: the text keeps its contrast on it. */
+.home:hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home {
+        transition: none;
+    }
+}
