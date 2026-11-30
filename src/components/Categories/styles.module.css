@@ -12,6 +12,12 @@
     flex: 1;
     min-width: 0;
     gap: 16px;
+    /* A scroll container clips whatever its chips draw outside it, and the
+       keyboard focus ring is 4px outside the chip (2px offset, 2px line). The
+       padding gives the ring room and the negative margin takes the same 4px
+       back, so the row keeps its size and the chips their position. */
+    padding: 4px;
+    margin: -4px;
     overflow-x: scroll;
     scroll-behavior: smooth;
     -ms-overflow-style: none;
