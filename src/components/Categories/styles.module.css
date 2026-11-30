@@ -18,6 +18,10 @@
        back, so the row keeps its size and the chips their position. */
     padding: 4px;
     margin: -4px;
+    /* Tabbing to a chip scrolls it only as far as the edge of the row, which is
+       under the veil and the arrow. This keeps a focused chip and its ring
+       clear of them: the veil's 120px plus the 4px above on each side of it. */
+    scroll-padding-inline: 128px;
     overflow-x: scroll;
     scroll-behavior: smooth;
     -ms-overflow-style: none;
