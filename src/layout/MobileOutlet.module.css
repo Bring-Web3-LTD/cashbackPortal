@@ -10,6 +10,12 @@
     -ms-overflow-style: none;
 }
 
+/* Focused only by script, when a closing sheet has nowhere better to put
+   focus. It is not a control, so it draws no ring. */
+.root:focus {
+    outline: none;
+}
+
 .root::-webkit-scrollbar {
     width: 0;
     height: 0;

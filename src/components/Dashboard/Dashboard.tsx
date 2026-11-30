@@ -35,6 +35,7 @@ const Dashboard = ({ view, onViewChange }: Props) => {
         <button
             id={`dashboard-tab-${name}`}
             className={`${styles.tab} ${view === name ? styles.tab_active : styles.tab_idle}`}
+            aria-current={view === name ? 'true' : undefined}
             onClick={() => onViewChange(name)}
         >
             {label}

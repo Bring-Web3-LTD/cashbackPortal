@@ -33,3 +33,9 @@
     flex-direction: column;
     width: 100%;
 }
+
+/* Focused only by the skip link, as a starting point for the next Tab. It is
+   not a control, so it draws no ring. */
+.page:focus {
+    outline: none;
+}

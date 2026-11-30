@@ -43,12 +43,18 @@ const singleOptionRowStyle = {
 
 const customStyles: StylesConfig<ReactSelectOptionType> = {
     control: (base, state) => {
-        // hasValue, not just focus: the design's Filter state keeps the bright
-        // stroke while a term is still filtering, the same reason the magnifier
-        // stays lit after blur.
-        const borderColor = state.isFocused || state.hasValue
-            ? "var(--search-border-focus-c, var(--search-border-c))"
-            : "var(--search-border-c)"
+        // Focused: the border is the field's focus indicator on every theme.
+        // A theme that names no focus color gets its own text color, the same
+        // idea as the themes that do name one (gray to near-white on Solflare).
+        //
+        // Filtering after blur (hasValue) is a different state: the design's
+        // Filter state keeps the bright stroke only on themes that define a
+        // focus color, so without one the border goes back to idle there.
+        const borderColor = state.isFocused
+            ? "var(--search-border-focus-c, var(--search-f-c, var(--search-border-c)))"
+            : state.hasValue
+                ? "var(--search-border-focus-c, var(--search-border-c))"
+                : "var(--search-border-c)"
         return {
         ...base,
         border: `var(--search-border-w) solid ${borderColor}`,
@@ -67,6 +73,7 @@ const customStyles: StylesConfig<ReactSelectOptionType> = {
         lineHeight: "var(--search-l-h, 24px)",
         cursor: "text",
         boxShadow: "none",
+        // No ring here: the border change above is this field's focus state.
         outline: "none !important",
         }
     },
@@ -188,7 +195,7 @@ const CustomControl = (props: ControlProps<ReactSelectOptionType>) => {
                 width={24}
                 name={isActive ? "magnifying-glass-focus.svg" : "magnifying-glass.svg"}
                 fallbackName="magnifying-glass.svg"
-                alt="magnifying-glass-icon"
+                alt=""
             />
             {props.children}
         </components.Control>
@@ -219,6 +226,7 @@ const Search = ({ options, value, onChangeFn }: Props): JSX.Element => {
                 ref={selectRef}
                 instanceId={id}
                 placeholder={labels.placeholder}
+                aria-label={labels.search}
                 styles={customStyles}
                 components={{
                     DropdownIndicator: () => null,

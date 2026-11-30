@@ -1,12 +1,18 @@
+/**
+ * Desktop dialog shell: the dimmed overlay, the card and its close button.
+ * Pure UI — logic in useModal.
+ */
 import styles from './styles.module.css'
-import { MouseEvent, ReactNode, useCallback, useEffect } from "react"
-import message from '../../utils/message'
+import { ReactNode } from "react"
 import Icon from '../Icon/Icon'
+import { useModal } from './useModal'
 
 
 interface Props {
     children: ReactNode
     open: boolean
+    /** The dialog's accessible name: the title it shows. */
+    label: string
     style?: { [key: string]: string }
     className?: string
     contentClassName?: string
@@ -16,45 +22,8 @@ interface Props {
     closeFn: () => void
 }
 
-const Modal = ({ children, style, className, contentClassName, closeBtnClassName, open, closeFn, xMarkPath = 'x-mark.svg', showCloseBtn = true }: Props) => {
-    const closePopup = useCallback(() => {
-        closeFn()
-        message({ action: 'POPUP_CLOSED' })
-    }, [closeFn])
-
-    const handleOverlayClick = useCallback((e: MouseEvent<HTMLDivElement>) => {
-        if (e.target === e.currentTarget) {
-            closePopup();
-        }
-    }, [closePopup]);
-
-    useEffect(() => {
-        const handleKeyDown = (e: KeyboardEvent) => {
-            if (e.key === 'Escape' && open) {
-                closePopup();
-            }
-        };
-
-        const handleMessage = (event: MessageEvent) => {
-            if (event.data?.action === 'CLOSE_POPUP') {
-                closePopup();
-                message({ action: 'POPUP_CLOSED' })
-            }
-        };
-
-        if (open) {
-            const overlayBgColor = getComputedStyle(document.documentElement).getPropertyValue('--modal-overlay-bg')
-            message({ action: 'POPUP_OPENED', overlayBgColor })
-            document.body.classList.add('no_scroll');
-            document.addEventListener('keydown', handleKeyDown);
-            window.addEventListener('message', handleMessage);
-        }
-        return () => {
-            document.body.classList.remove('no_scroll');
-            document.removeEventListener('keydown', handleKeyDown);
-            window.removeEventListener('message', handleMessage);
-        };
-    }, [open, closePopup]);
+const Modal = ({ children, label, style, className, contentClassName, closeBtnClassName, open, closeFn, xMarkPath = 'x-mark.svg', showCloseBtn = true }: Props) => {
+    const { dialogRef, closePopup, handleOverlayClick, labels } = useModal({ open, closeFn })
 
     if (!open) return null
 
@@ -65,11 +34,21 @@ const Modal = ({ children, style, className, contentClassName, closeBtnClassName
             className={[styles.overlay, className].filter(Boolean).join(' ')}
             onClick={handleOverlayClick}
         >
-            <div id="modal-content" className={[styles.modal, contentClassName].filter(Boolean).join(' ')}>
+            <div
+                id="modal-content"
+                ref={dialogRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={label}
+                tabIndex={-1}
+                className={[styles.modal, contentClassName].filter(Boolean).join(' ')}
+            >
                 {showCloseBtn ?
                     <button
                         id="modal-close-btn"
+                        type="button"
                         className={[styles.close_btn, closeBtnClassName].filter(Boolean).join(' ')}
+                        aria-label={labels.close}
                         onClick={closePopup}
                     >
                         <Icon
@@ -77,7 +56,7 @@ const Modal = ({ children, style, className, contentClassName, closeBtnClassName
                             height={20}
                             name={xMarkPath}
                             fallbackName="x-mark.svg"
-                            alt="x-mark"
+                            alt=""
                         />
                     </button> : null}
                 {children}

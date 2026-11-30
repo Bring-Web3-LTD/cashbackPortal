@@ -13,7 +13,7 @@ const shellOverrides = {
     '--custom-modal-radius': 'var(--modal-explain-radius, var(--modal-radius))',
 }
 
-type Props = Omit<ComponentProps<typeof Modal>, 'children'>
+type Props = Omit<ComponentProps<typeof Modal>, 'children' | 'label'>
 
 const ExplainModal = ({ open, closeFn }: Props) => {
     const { cards, labels } = useExplainModal()
@@ -21,6 +21,7 @@ const ExplainModal = ({ open, closeFn }: Props) => {
     return (
         <Modal
             open={open}
+            label={labels.title}
             closeFn={closeFn}
             className={styles.overlay}
             contentClassName={styles.shell}

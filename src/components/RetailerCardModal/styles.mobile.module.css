@@ -342,3 +342,9 @@
     text-decoration-thickness: from-font;
     text-underline-position: from-font;
 }
+
+/* Focused only so a screen reader announces the sheet and Tab starts inside
+   it. It is not a control, so it draws no ring. */
+.panel:focus {
+    outline: none;
+}

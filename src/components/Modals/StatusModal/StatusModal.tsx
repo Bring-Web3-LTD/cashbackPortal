@@ -21,7 +21,7 @@ interface ClaimInfo {
     claimUrl?: string
 }
 
-interface Props extends Omit<ComponentProps<typeof Modal>, 'children'>, ClaimInfo {
+interface Props extends Omit<ComponentProps<typeof Modal>, 'children' | 'label'>, ClaimInfo {
     status: StatusModalState
     /** `pairFailed` only: i18n key for the reason the attempt failed. Defaults
      *  to `pairFailedMsg`, which reads as the email-not-found case. */
@@ -215,9 +215,22 @@ const shellOverrides = {
 const StatusModal = ({ open, closeFn, status, amount, address, usdValue, claimUrl, messageKey, onRetry }: Props) => {
     const { close, claimSteps, labels } = useStatusModal({ closeFn, address, usdValue, messageKey })
 
+    // What a screen reader announces as the dialog opens: the headline of the
+    // card on show. Pair failed has no headline, so its message stands in.
+    const dialogLabel: Record<StatusModalState, string> = {
+        loading: labels.processingTitle,
+        failure: labels.errorTitle,
+        success: labels.successTitle,
+        paired: labels.pairSuccessTitle,
+        pairFailed: labels.pairFailedMsg,
+        claim: labels.claimTitle,
+        comingSoon: labels.comingSoonTitle,
+    }
+
     return (
         <Modal
             open={open}
+            label={dialogLabel[status]}
             closeFn={closeFn}
             className={styles.overlay}
             contentClassName={styles.shell}

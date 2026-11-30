@@ -24,7 +24,9 @@ interface Props {
 const DesktopOutlet = ({ pathname }: Props) => (
     <div className={styles.root}>
         <Header />
-        <div key={pathname} className={styles.page}>
+        {/* The header's skip link lands here. tabIndex -1: focusable by the
+            link, never a tab stop of its own. */}
+        <div key={pathname} id="main-content" tabIndex={-1} className={styles.page}>
             <Outlet />
         </div>
     </div>

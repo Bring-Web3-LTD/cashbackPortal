@@ -34,14 +34,20 @@ export default function Register() {
           digits={r.digits}
           onChange={r.updateDigits}
           hasError={!!r.error}
+          groupLabel={l.codeTitle}
           digitLabel={l.digit}
+          errorId="register-code-feedback"
         />
         {/* Always mounted: the design reserves the feedback line's space in
             every state (hidden ErrorMessage node in the non-error frames), so
             the row and buttons never move when a message appears. */}
+        {/* An error interrupts (alert); a notice such as "code sent" waits
+            its turn (polite). */}
         <p
+          id="register-code-feedback"
           className={`${r.error ? form.error : form.notice} ${styles.codeFeedback}`}
-          aria-live="polite"
+          role={r.error ? 'alert' : undefined}
+          aria-live={r.error ? undefined : 'polite'}
         >
           {r.error || r.notice || ' '}
         </p>
@@ -87,12 +93,17 @@ export default function Register() {
           autoComplete="email"
           placeholder={l.emailPlaceholder}
           aria-label={l.emailPlaceholder}
+          // emailInvalid only: `error` also carries failures that are not
+          // about this field, such as a Google sign-in that did not go through.
+          aria-invalid={r.emailInvalid}
+          aria-describedby={r.error ? 'register-email-error' : r.emailInvalid ? 'register-email-invalid' : undefined}
           value={r.email}
           onChange={(e) => r.updateEmail(e.target.value)}
           required
           autoFocus
         />
-        {r.error && <p className={`${form.error} ${styles.narrow}`}>{r.error}</p>}
+        {r.emailInvalid && !r.error && <span id="register-email-invalid" className="sr_only" role="alert">{l.emailInvalid}</span>}
+        {r.error && <p id="register-email-error" className={`${form.error} ${styles.narrow}`} role="alert">{r.error}</p>}
         <button type="submit" className={form.btn} disabled={busy || !r.email}>
           {r.busy ? (
             l.sending

@@ -9,9 +9,13 @@ import { useHistoryDesktop, type HistoryRow } from './useHistoryDesktop'
 interface RowProps extends HistoryRow {
     isActive: boolean
     toggleFn: () => void
+    /** Unique per row: ties the toggle button to the panel it opens. */
+    panelId: string
+    /** The "Details" column name, which names the toggle button. */
+    detailsLabel: string
 }
 
-const Row = ({ isActive, toggleFn, claimLabel, token, imgSrc, imgSrcFallbacks, status, tokenAmount, date, totalEstimatedUsd, imgBg, retailerName, description }: RowProps): JSX.Element => {
+const Row = ({ isActive, toggleFn, panelId, detailsLabel, claimLabel, token, imgSrc, imgSrcFallbacks, status, tokenAmount, date, totalEstimatedUsd, imgBg, retailerName, description }: RowProps): JSX.Element => {
     const [fallbackLogo, setFallbackLogo] = useState('')
     // The claims aggregate: one row standing for every claim of a token. It is
     // the row with no retailer behind it — not every row whose status reads
@@ -37,7 +41,8 @@ const Row = ({ isActive, toggleFn, claimLabel, token, imgSrc, imgSrcFallbacks, s
                                 style={{ height: isClaim ? 'auto' : '100%', clipPath: token?.clipPath }}
                                 className={`${styles.img} ${token ? styles.img_token : isClaim ? styles.img_claim : ''}`}
                                 src={token?.src ?? imgSrc}
-                                alt="logo"
+                                // Decorative: the name is printed beside it.
+                                alt=""
                                 onError={(e) => {
                                     const img = e.currentTarget
                                     const next = imgSrcFallbacks?.[imgSrcFallbacks.indexOf(img.getAttribute('src') ?? '') + 1]
@@ -80,16 +85,22 @@ const Row = ({ isActive, toggleFn, claimLabel, token, imgSrc, imgSrcFallbacks, s
                     <div className={`${styles.status} ${status.toLowerCase().startsWith('in ') ? styles.pending : styles[status.toLowerCase()] || ''}`}>{status}</div>
                 </div>
                 <div className={`${styles.cell} ${styles.cell_details}`}>
+                    {/* The keyboard's way into the row: it has no handler of
+                        its own, its click bubbles to the row's toggle. */}
                     <button
                         id="history-desktop-details-btn"
+                        type="button"
                         className={`${styles.details_btn} ${isActive ? styles.rotate : ''}`}
+                        aria-label={`${detailsLabel}: ${name}`}
+                        aria-expanded={isActive}
+                        aria-controls={panelId}
                     >
-                        <Icon name="arrow-down.svg" alt="arrow-down" />
+                        <Icon name="arrow-down.svg" alt="" />
                     </button>
                 </div>
             </div>
             {isActive && (
-                <div className={styles.description_container}>
+                <div id={panelId} className={styles.description_container}>
                     <div>
                         {description.map((item, index) => {
                             
@@ -167,6 +178,8 @@ const HistoryDesktop = () => {
                                     key={`history-${i}`}
                                     isActive={isOpen(i)}
                                     toggleFn={() => toggleRow(i, item)}
+                                    panelId={`history-desktop-details-${i}`}
+                                    detailsLabel={labels.colDetails}
                                     {...item}
                                 />
                             )
@@ -179,7 +192,7 @@ const HistoryDesktop = () => {
                         {imgExists ? (
                             <Icon
                                 name="no-history.svg"
-                                alt="history"
+                                alt=""
                                 onError={() => setImgExists(false)}
                             />
                         ) : null}

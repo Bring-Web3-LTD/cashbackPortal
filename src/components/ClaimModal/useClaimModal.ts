@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRouteLoaderData } from 'react-router-dom'
 import message from '../../utils/message'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { formatCurrency } from '../../pages/History/helpers'
 import {
     formatSignedAmount,
@@ -43,11 +44,14 @@ export const useClaimModal = ({
     walletName,
     walletEmoji,
     totalEstimatedUsd,
+    onClose,
 }: ClaimModalProps) => {
     const { t } = useTranslation()
     const { cryptoTokens, chromeStoreUrl } = useRouteLoaderData('root') as LoaderData
     const cryptoToken = cryptoTokens?.find(ct => ct.symbol === tokenSymbol)
     const open = !!state
+    // Escape does what a tap on the backdrop does.
+    const dialogRef = useDialogFocus<HTMLElement>({ open, onEscape: onClose })
 
     // Fall back to the default emoji icon if the provided emoji URL fails to load.
     const [emojiFailed, setEmojiFailed] = useState(false)
@@ -132,6 +136,7 @@ export const useClaimModal = ({
         labels,
         claimSteps,
         open,
+        dialogRef,
         cryptoToken,
         emojiFailed,
         onEmojiError: () => setEmojiFailed(true),

@@ -97,7 +97,7 @@ const Rewards = () => {
                                     color="currentColor"
                                     secondaryColor='grey'
                                     strokeWidth={6}
-                                    ariaLabel="oval-loading"
+                                    ariaLabel={labels.loading}
                                 />
                             </span>
                             : labels.claim}

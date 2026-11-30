@@ -18,6 +18,16 @@
     cursor: pointer;
     user-select: none;
     transition: .2s;
+    /* The card is a <button>: drop what the browser adds to one, so it draws
+       exactly as the div it replaced. */
+    appearance: none;
+    margin: 0;
+    border: none;
+    font: inherit;
+    color: inherit;
+    text-align: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
 }
 
 
@@ -76,6 +86,7 @@
 }
 
 .fallback_logo {
+    display: block;
     color: var(--retailer-logo-fallback-f-c);
     font-size: var(--retailer-logo-fallback-f-s);
     font-weight: var(--retailer-logo-fallback-f-w);
@@ -90,6 +101,7 @@
 }
 
 .retailer_name {
+    display: block;
     font-size: var(--retailer-card-name-f-s);
     font-weight: var(--retailer-card-name-f-w);
     color: var(--retailer-card-name-f-c);

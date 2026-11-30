@@ -225,6 +225,9 @@ export default function useRegister() {
       ? t('signInResendIn', 'Resend code in {{time}}', { time: resendCountdown })
       : t('signInResend', 'Resend code'),
     digit: (i: number) => t('signInDigit', 'Digit {{n}}', { n: i + 1 }),
+    // Read out, never drawn: the design shows a badly formed email as a red
+    // field with no message.
+    emailInvalid: t('pairEmailInvalid', 'Enter a valid email address'),
   }
 
   return {

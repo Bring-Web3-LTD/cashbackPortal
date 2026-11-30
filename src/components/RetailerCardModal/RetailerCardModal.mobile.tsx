@@ -11,6 +11,7 @@ const RetailerCardModal = (props: RetailerCardModalProps) => {
     const { open, retailer, iconPath, terms, redirectLink, onCancel } = props
     const {
         labels,
+        dialogRef,
         fallbackLogo,
         onLogoError,
         isNavigating,
@@ -32,6 +33,8 @@ const RetailerCardModal = (props: RetailerCardModalProps) => {
                     onClick={onCancel}
                 >
                     <div
+                        ref={dialogRef}
+                        tabIndex={-1}
                         className={styles.panel}
                         role="dialog"
                         aria-modal="true"
@@ -109,6 +112,9 @@ const RetailerCardModal = (props: RetailerCardModalProps) => {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             aria-busy={isNavigating}
+                                            // Keeps its name while the spinner
+                                            // stands in for the words.
+                                            aria-label={labels.goToShop}
                                             onClick={onGoToShopClick}
                                         >
                                             {isNavigating ? (
@@ -122,6 +128,7 @@ const RetailerCardModal = (props: RetailerCardModalProps) => {
                                             type="button"
                                             className={styles.shop_btn}
                                             disabled
+                                            aria-label={labels.goToShop}
                                         >
                                             <span className={styles.spinner} aria-hidden="true" />
                                         </button>

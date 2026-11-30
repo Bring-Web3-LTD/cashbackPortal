@@ -47,6 +47,12 @@
     -webkit-user-select: none;
 }
 
+/* The card takes focus only so a screen reader announces the dialog and Tab
+   starts inside it. It is not a control, so it draws no ring of its own. */
+.modal:focus {
+    outline: none;
+}
+
 /* A 40 target holding a 24 glyph, which is how every modal draws it. */
 .close_btn {
     position: absolute;
@@ -64,7 +70,6 @@
     cursor: pointer;
     background: transparent;
     border: none;
-    outline: none;
     transition: background-color .2s;
 }
 

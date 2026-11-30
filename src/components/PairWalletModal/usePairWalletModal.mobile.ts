@@ -13,6 +13,7 @@
 import { useTranslation } from 'react-i18next'
 import { usePairWallet } from '../../hooks/usePairWallet'
 import { useOtpInputs } from './useOtpInputs'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
 
 export type { PairStep } from '../../hooks/usePairWallet'
 
@@ -21,9 +22,11 @@ export interface PairWalletModalProps {
     onClose: () => void
 }
 
-export const usePairWalletModal = ({ open }: PairWalletModalProps) => {
+export const usePairWalletModal = ({ open, onClose }: PairWalletModalProps) => {
     const { t } = useTranslation()
     const pair = usePairWallet({ open })
+    // Escape does what a tap on the backdrop does.
+    const dialogRef = useDialogFocus<HTMLElement>({ open, onEscape: onClose })
     const otp = useOtpInputs({
         code: pair.code,
         setCode: pair.setCode,
@@ -32,6 +35,7 @@ export const usePairWalletModal = ({ open }: PairWalletModalProps) => {
     })
 
     return {
+        dialogRef,
         step: pair.step,
         busy: pair.busy,
         labels: {

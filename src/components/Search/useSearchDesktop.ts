@@ -104,6 +104,6 @@ export const useSearchDesktop = ({ options, onChangeFn }: Args) => {
             setIsFocused(true)
         },
         blur: () => setIsFocused(false),
-        labels: { placeholder: t('searchPlaceholder') },
+        labels: { placeholder: t('searchPlaceholder'), search: t('search', 'Search') },
     }
 }

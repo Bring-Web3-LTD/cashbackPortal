@@ -11,18 +11,18 @@ const shellOverrides = {
     '--custom-modal-radius': 'var(--modal-popup-radius, var(--modal-radius))',
 }
 
-type Props = Omit<ComponentProps<typeof Modal>, 'children'>
+type Props = Omit<ComponentProps<typeof Modal>, 'children' | 'label'>
 
 const PairWalletModal = ({ open, closeFn }: Props) => {
     // Flow, validation and the API round-trips are shared with the mobile
     // sheet; only this view is desktop-specific.
     const {
         step, busy,
-        email, setEmail, emailErrorKey, canSubmitEmail, continueWithGoogle,
+        email, setEmail, emailErrorKey, emailError, canSubmitEmail, continueWithGoogle,
         code, codeLength, codeErrorKey, codeError, canSubmitCode,
         resendCode, fatalErrorKey, goToEmail,
         loginOpen, connectWallet, closeLogin,
-        digitRefs, handleDigitChange, handleDigitKeyDown,
+        digitRefs, handleDigitChange, handleDigitKeyDown, digitLabel,
         isCode, submit, labels,
     } = usePairWalletModal(open)
 
@@ -55,6 +55,7 @@ const PairWalletModal = ({ open, closeFn }: Props) => {
     return (
         <Modal
             open={open}
+            label={isCode ? labels.enterCode : labels.pairWallet}
             closeFn={closeFn}
             className={styles.overlay}
             contentClassName={`${styles.shell} ${isCode ? styles.shell_code : styles.shell_email}`}
@@ -68,10 +69,13 @@ const PairWalletModal = ({ open, closeFn }: Props) => {
                         <div className={styles.code_title}>{labels.enterCode}</div>
                         <div className={styles.code_group}>
                             <div className={styles.otp_wrap}>
-                            <div className={styles.otp}>
+                            <div className={styles.otp} role="group" aria-label={labels.enterCode}>
                                 {Array.from({ length: codeLength }, (_, i) => (
                                     <input
                                         key={i}
+                                        aria-label={digitLabel(i)}
+                                        aria-invalid={Boolean(codeErrorKey)}
+                                        aria-describedby={codeErrorKey ? 'pair-wallet-code-error' : undefined}
                                         ref={el => { digitRefs.current[i] = el }}
                                         className={[
                                             styles.otp_box,
@@ -97,7 +101,7 @@ const PairWalletModal = ({ open, closeFn }: Props) => {
                                     />
                                 ))}
                             </div>
-                                {codeErrorKey && <div className={styles.error}>{codeError}</div>}
+                                {codeErrorKey && <div id="pair-wallet-code-error" className={styles.error} role="alert">{codeError}</div>}
                             </div>
                         </div>
                     </div>
@@ -128,9 +132,15 @@ const PairWalletModal = ({ open, closeFn }: Props) => {
                             inputMode="email"
                             autoComplete="email"
                             placeholder={labels.emailPlaceholder}
+                            aria-label={labels.emailPlaceholder}
+                            aria-invalid={Boolean(emailErrorKey)}
+                            aria-describedby={emailErrorKey ? 'pair-wallet-email-error' : undefined}
                             value={email}
                             onChange={e => setEmail(e.target.value)}
                         />
+                        {/* Read out, not drawn: the design shows a bad email
+                            as a red field with no message. */}
+                        {emailErrorKey && <span id="pair-wallet-email-error" className="sr_only" role="alert">{emailError}</span>}
                     </div>
                 )}
                 <div className={`${styles.footer} ${isCode ? styles.footer_code : ''}`}>

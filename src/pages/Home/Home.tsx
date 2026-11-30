@@ -137,7 +137,9 @@ const Home = () => {
                                 </button>
                                 : null}
                         </div>
-                        <div id="deals-amount" className={styles.deals_amount}>{dealsCount}</div>
+                        {/* Live: a search or a category changes the count
+                            without moving focus, so it has to be announced. */}
+                        <div id="deals-amount" className={styles.deals_amount} aria-live="polite">{dealsCount}</div>
                     </div>
                     )}
                     <Categories
