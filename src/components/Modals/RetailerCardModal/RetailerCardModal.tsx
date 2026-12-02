@@ -5,7 +5,7 @@ import { ComponentProps } from 'react'
 import { isDesktop } from 'react-device-detect'
 import Icon from '../../Icon/Icon'
 import CountryLine from '../../CountryLine/CountryLine'
-import CountryPicker from '../../CountryPicker/CountryPicker'
+import CountryPicker from '../../CountryPicker/LazyCountryPicker'
 import { useRetailerCardModalDesktop } from './useRetailerCardModalDesktop'
 
 interface Props extends Omit<ComponentProps<typeof Modal>, 'children' | 'label'> {
@@ -281,7 +281,7 @@ const RetailerCardModal = ({
                 <div className={styles.consent_txt}>
                     By clicking Go Shopping, you accept the {labels.termsAndExclusions} above.
                 </div>
-                {countryLine && <CountryLine line={countryLine} className={styles.consent_txt} />}
+                {countryLine && <CountryLine line={countryLine} className={styles.declaration_full} />}
             </div>
         </Modal>
     )

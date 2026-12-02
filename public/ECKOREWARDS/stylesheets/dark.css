@@ -17,12 +17,14 @@
        ECKO's terms line is dimmer with a white link. */
     --modal-popup-terms-f-c: #C8CAD2;
     --modal-popup-terms-link-f-c: #C8CAD2;
+    --modal-popup-declaration-f-c: #C8CAD2;
 
     /* Country picker inside the popup. What is not set here falls back to the
-       popup's and the search's tokens. */
+       popup's tokens. The search field has no fill, so its border is its only
+       edge and needs 3:1 on the popup: the design palette's lighter gray. */
     --country-picker-back-f-c: #A3A3A3;
     --country-picker-text-f-c: #AEB0BB;
-    --country-picker-search-border-c: #404059;
+    --country-picker-search-border-c: #666673;
     --country-picker-placeholder-f-c: #9999A6;
     --country-picker-flag-bg: #666673;
 }

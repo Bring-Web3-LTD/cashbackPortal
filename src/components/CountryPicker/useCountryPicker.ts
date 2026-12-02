@@ -3,15 +3,14 @@
  * search, the keyboard moves through the list, and handing the pick to the
  * extension.
  *
- * The portal keeps no country itself. A pick is stored by the extension kit,
- * and the page then reloads: the root loader reads the kit's country and
- * verifies again with it, which is what changes the asset and the offers.
+ * The portal keeps no country itself. A pick is stored by the extension kit
+ * and the page then reloads (see useCountrySave, which runs the save).
  */
 import { ChangeEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouteLoaderData } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { searchCountries } from '../../utils/countries'
-import { getKitCountry, setKitCountry } from '../../utils/kitCountry'
+import { clearCountrySaveError, saveCountry, useCountrySave } from '../../hooks/useCountrySave'
 
 export interface CountryPickerProps {
     /** The country the popup shows now (alpha-2), or null when there is none. */
@@ -26,22 +25,19 @@ export const useCountryPicker = ({ currentCountry, onBack }: CountryPickerProps)
     const { t } = useTranslation()
     const { extensionId } = useRouteLoaderData('root') as LoaderData
     const [query, setQuery] = useState('')
-    // The country being stored, while the extension has not answered yet
-    const [savingCode, setSavingCode] = useState<string | null>(null)
-    const [failed, setFailed] = useState(false)
+    // The save is shared by every popup, not this picker's own: the picker can
+    // be gone before the extension answers, and no other one may save meanwhile
+    const { savingCode, failed } = useCountrySave()
     const searchRef = useRef<HTMLInputElement>(null)
     const listRef = useRef<HTMLUListElement>(null)
-    // The popup can close while the extension is still answering
-    const mounted = useRef(true)
 
     // The picker replaces the popup's content, so the control that had focus
-    // is gone: start the user in the search field.
+    // is gone: start the user in the search field. It also runs when the
+    // picker's script has only just arrived, since the picker loads on demand.
     useEffect(() => {
-        mounted.current = true
         searchRef.current?.focus()
-        return () => {
-            mounted.current = false
-        }
+        // The message of a failed save has been seen once the picker is left
+        return clearCountrySaveError
     }, [])
 
     const countries = useMemo(() => searchCountries(query), [query])
@@ -49,21 +45,7 @@ export const useCountryPicker = ({ currentCountry, onBack }: CountryPickerProps)
     const pick = (code: string) => {
         if (savingCode) return
         if (code === currentCountry) return onBack()
-        setFailed(false)
-        setSavingCode(code)
-        void setKitCountry(extensionId, code, currentCountry)
-            // No answer in time does not mean the pick was lost: the kit may
-            // have stored it and answered late. Ask once what it holds before
-            // telling the user it was not saved.
-            .then(stored => stored ?? getKitCountry(extensionId).then(held => (held === code ? held : undefined)))
-            .then(stored => {
-                // Stored: reload even when the popup was closed meanwhile, or
-                // the page would go on showing the old country's asset.
-                if (stored) return window.location.reload()
-                if (!mounted.current) return
-                setSavingCode(null)
-                setFailed(true)
-            })
+        saveCountry(extensionId, code, currentCountry)
     }
 
     const focusRow = (index: number) => {

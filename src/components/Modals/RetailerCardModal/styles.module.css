@@ -300,9 +300,15 @@
     overflow: visible;
 }
 
-/* The terms line's type and colors, so it follows the platform theme. The
-   footer spaces its children 12 apart and this line sits 6 under the terms
-   line, so it pulls itself up by the difference. */
+/* The terms line's size, so it follows the platform theme. The footer spaces
+   its children 12 apart and this line sits 6 under the terms line, so it pulls
+   itself up by the difference.
+
+   The color is the line's own token, not the terms line's: on some platforms
+   the terms line is dimmer than small text may be (under 4.5:1 on the popup),
+   and a new line must not inherit that. A platform that sets no token gets the
+   popup's body text color, which every theme keeps readable on the popup. The
+   country, button or plain text, is the same color and stands out by weight. */
 .footer .declaration {
     flex-shrink: 0;
     width: 100%;
@@ -311,11 +317,15 @@
     font-size: var(--modal-popup-terms-f-s);
     font-weight: 400;
     line-height: 16px;
-    color: var(--modal-popup-terms-f-c);
+    color: var(--modal-popup-declaration-f-c, var(--modal-popup-text-f-c));
 }
 
-.footer .declaration button {
-    color: var(--modal-popup-terms-link-f-c);
+/* The same line in the older layout, under its consent sentence: that
+   sentence's size, and a readable color for the same reason as above. */
+.declaration_full {
+    font-size: var(--modal-deal-consent-f-s);
+    font-weight: var(--modal-deal-consent-f-w);
+    color: var(--modal-popup-declaration-f-c, var(--modal-deal-name-f-c));
 }
 
 /* The older layout has no fixed height: the picker gets one here, so its list
@@ -324,7 +334,6 @@
     width: 100%;
     height: 420px;
     --country-picker-title-f-c: var(--modal-deal-name-f-c);
-    --country-picker-text-f-c: var(--modal-deal-consent-f-c);
     --country-picker-row-f-c: var(--modal-deal-name-f-c);
 }
 

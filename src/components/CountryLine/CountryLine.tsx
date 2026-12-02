@@ -23,13 +23,20 @@ const CountryLine = ({ line, className, mobile }: Props) => (
                 type="button"
                 className={`${styles.country} ${styles.country_btn} ${mobile ? styles.country_btn_mobile : ''}`}
                 aria-label={line.changeLabel}
+                // aria-disabled, not disabled: it keeps the focus Back hands it
+                aria-disabled={line.saving || undefined}
                 title={line.fullName}
                 onClick={line.onChange}
             >
                 {line.name}
             </button>
         ) : line.fullName ? (
-            <abbr className={styles.country} title={line.fullName}>{line.name}</abbr>
+            // The short code is for the eye only. A screen reader gets the
+            // full name, so the sentence reads as a sentence.
+            <span className={styles.country}>
+                <span aria-hidden="true" title={line.fullName}>{line.name}</span>
+                <span className="sr_only">{line.fullName}</span>
+            </span>
         ) : (
             <span className={styles.country}>{line.name}</span>
         )}

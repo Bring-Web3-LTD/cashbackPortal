@@ -10,7 +10,8 @@
 import { RefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { useRouteLoaderData } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { findCountry, shortCountryName } from '../../utils/countries'
+import { countryName, shortCountryName } from '../../utils/countryCodes'
+import { useCountrySave } from '../../hooks/useCountrySave'
 
 // Stands where the country goes while the sentence is cut in two around it
 const COUNTRY_SLOT = '\u0000'
@@ -29,6 +30,8 @@ export interface CountryLineData {
     changeLabel?: string
     /** The picker's opener. Undefined where the country cannot be changed. */
     onChange?: () => void
+    /** A pick is being stored: the button is shown but does nothing. */
+    saving?: boolean
     buttonRef: RefObject<HTMLButtonElement>
 }
 
@@ -36,6 +39,7 @@ export const useCountryLine = () => {
     const { t } = useTranslation()
     const { countryOfResidence, isCab, isHub } = useRouteLoaderData('root') as LoaderData
     const [pickerOpen, setPickerOpen] = useState(false)
+    const saving = Boolean(useCountrySave().savingCode)
     const buttonRef = useRef<HTMLButtonElement>(null)
     const focusButton = useRef(false)
 
@@ -48,31 +52,43 @@ export const useCountryLine = () => {
         buttonRef.current?.focus()
     }, [pickerOpen])
 
-    const openPicker = useCallback(() => setPickerOpen(true), [])
-    const closePicker = useCallback(() => {
+    // While a pick is being stored nothing may start another one: the country
+    // button does not open the picker, and Back does not leave it (a picker
+    // left and opened again would offer the list a second time).
+    const openPicker = () => {
+        if (!saving) setPickerOpen(true)
+    }
+    const closePicker = () => {
+        if (saving) return
         focusButton.current = true
         setPickerOpen(false)
-    }, [])
-    // For a popup that closes: the next one opens on its first state
+    }
+    // For a popup that closes: the next one opens on its first state. A save
+    // that is running goes on and reloads the page when it is stored.
     const resetPicker = useCallback(() => setPickerOpen(false), [])
 
+    // Every retailer card runs this hook. A platform that never shows the line
+    // (the wallets) stops here, before any country is looked up.
+    const shown = isCab || Boolean(isHub)
     // A code that is not a listed country (ZZ, XX, a made-up one) counts as
     // no country at all
-    const country = findCountry(countryOfResidence)
+    const fullName = shown ? countryName(countryOfResidence) : undefined
+    const code = fullName ? (countryOfResidence as string) : null
 
     let line: CountryLineData | null = null
-    if (country && (isCab || isHub)) {
+    if (code && fullName) {
         const [before = '', after = ''] = t('countryDeclaration', 'I declare {{country}} is my country of residence', { country: COUNTRY_SLOT })
             .split(COUNTRY_SLOT)
-        const name = shortCountryName(country)
-        const fullName = name !== country.name ? country.name : undefined
+        const name = shortCountryName(code, fullName)
+        const shortened = name !== fullName
         line = {
             before: before.trim(),
             after: after.trim(),
             name,
-            fullName,
-            changeLabel: t('countryChange', '{{country}}, change country of residence', { country: fullName ? `${name} (${fullName})` : name }),
+            fullName: shortened ? fullName : undefined,
+            changeLabel: t('countryChange', '{{country}}, change country of residence', { country: shortened ? `${name} (${fullName})` : name }),
             onChange: isCab ? openPicker : undefined,
+            saving,
             buttonRef,
         }
     } else if (isCab) {
@@ -83,6 +99,7 @@ export const useCountryLine = () => {
             after: '',
             name: t('countrySelectResidence', 'Select country of residence'),
             onChange: openPicker,
+            saving,
             buttonRef,
         }
     }
@@ -90,7 +107,7 @@ export const useCountryLine = () => {
     return {
         line,
         pickerOpen: isCab && pickerOpen,
-        currentCountry: country?.code ?? null,
+        currentCountry: code,
         closePicker,
         resetPicker,
     }

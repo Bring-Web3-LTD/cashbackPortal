@@ -36,6 +36,8 @@ const CountryPicker = (props: CountryPickerProps) => {
                     id="country-picker-back-btn"
                     type="button"
                     className={styles.back}
+                    // A pick that is being stored cannot be walked away from
+                    disabled={Boolean(savingCode)}
                     onClick={onBack}
                 >
                     {labels.back}

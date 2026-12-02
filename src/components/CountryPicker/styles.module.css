@@ -1,8 +1,16 @@
 /* Sizes and spacing are the design's. Colors read --country-picker-* and fall
    back to the tokens every platform already defines for the popup, the search
    and the back link, so a theme that sets none of them still gets its own
-   look. The mobile sheet maps the same variables to its own tokens. */
+   look. The mobile sheet maps the same variables to its own tokens.
+
+   --muted is the picker's secondary color: the text under the title, the
+   placeholder and the search field's border. Its fallback is the country
+   line's color and then the popup's body text, both readable on the popup
+   (4.5:1 or more), so the border, the field's only edge, clears 3:1 as well.
+   The terms line's and the search's own grays are not used: on several themes
+   they are too dim for that. */
 .picker {
+    --muted: var(--country-picker-text-f-c, var(--modal-popup-declaration-f-c, var(--modal-popup-text-f-c)));
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -39,8 +47,14 @@
     transition: color .2s;
 }
 
+/* While a pick is being stored. The spinner on the picked row says why. */
+.back:disabled {
+    cursor: progress;
+    opacity: 0.5;
+}
+
 @media (hover: hover) {
-    .back:hover {
+    .back:hover:not(:disabled) {
         color: var(--country-picker-back-hover-f-c, var(--page-toolbar-back-hover-f-c, var(--country-picker-back-f-c, var(--page-toolbar-back-f-c, currentColor))));
     }
 }
@@ -65,7 +79,7 @@
     font-size: 0.8125rem;
     font-weight: 400;
     line-height: 1.22;
-    color: var(--country-picker-text-f-c, var(--modal-popup-terms-f-c));
+    color: var(--muted);
 }
 
 .search {
@@ -78,7 +92,7 @@
     height: 40px;
     padding: 0 12px;
     background: var(--country-picker-search-bg, transparent);
-    border: 1px solid var(--country-picker-search-border-c, var(--search-border-c));
+    border: 1px solid var(--country-picker-search-border-c, var(--muted));
     border-radius: var(--country-picker-search-radius, var(--search-radius, 8px));
     font-family: inherit;
     font-size: 0.8125rem;
@@ -91,7 +105,7 @@
 }
 
 .search_input::placeholder {
-    color: var(--country-picker-placeholder-f-c, var(--search-placeholder-f-c));
+    color: var(--country-picker-placeholder-f-c, var(--muted));
     opacity: 1;
 }
 
@@ -117,7 +131,7 @@
 
 .empty {
     padding: 8px 10px;
-    color: var(--country-picker-text-f-c, var(--modal-popup-terms-f-c));
+    color: var(--muted);
 }
 
 /* The only part that scrolls: the popup has a fixed height and everything

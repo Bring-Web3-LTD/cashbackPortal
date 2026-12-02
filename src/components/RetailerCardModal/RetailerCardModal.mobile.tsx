@@ -5,7 +5,7 @@
 import { createPortal } from 'react-dom'
 import TermsMarkdown from '../TermsMarkdown/TermsMarkdown'
 import CountryLine from '../CountryLine/CountryLine'
-import CountryPicker from '../CountryPicker/CountryPicker'
+import CountryPicker from '../CountryPicker/LazyCountryPicker'
 import { useRetailerCardModal, RetailerCardModalProps } from './useRetailerCardModal'
 import styles from './styles.mobile.module.css'
 

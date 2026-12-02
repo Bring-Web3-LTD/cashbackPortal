@@ -33,6 +33,11 @@
     text-underline-position: from-font;
 }
 
+/* A pick is being stored: the button stays where it is but opens nothing. */
+.country_btn[aria-disabled="true"] {
+    cursor: progress;
+}
+
 /* 44 on the sheet, for a finger. The negative margin gives most of that height
    back to the row, so the line stays close to the terms line above it. */
 .country_btn_mobile {
