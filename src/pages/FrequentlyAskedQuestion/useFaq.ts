@@ -13,14 +13,15 @@ import { useWalletAddress } from '../../hooks/useWalletAddress'
 type FaqResponse = Awaited<ReturnType<typeof fetchFaq>>
 
 export const useFaq = (): UseQueryResult<FaqResponse> => {
-    const { platform, userId, flowId, supportUrl, isCab, countryOfResidence } = useRouteLoaderData('root') as LoaderData
+    const { platform, userId, flowId, supportUrl, isCab, isHub, countryOfResidence } = useRouteLoaderData('root') as LoaderData
     const { walletAddress, kitUserId } = useWalletAddress()
-    // CAB only: the country lives in the extension, so the backend cannot know
-    // it. (The Hub's country is saved on the user.)
-    const cabCountry = (isCab && countryOfResidence) || undefined
+    // Rewards platforms: the FAQ's asset entries follow the asset of the user's
+    // country of residence, which the portal already has from its token (the
+    // Hub's saved country, or the extension's). Wallet platforms have none.
+    const faqCountry = ((isCab || isHub) && countryOfResidence) || undefined
 
     return useQuery({
-        queryKey: ['faq', walletAddress, kitUserId, platform, cabCountry],
-        queryFn: () => fetchFaq({ walletAddress: walletAddress ?? undefined, platform, userId: kitUserId ?? userId, flowId, supportUrl, countryOfResidence: cabCountry }),
+        queryKey: ['faq', walletAddress, kitUserId, platform, faqCountry],
+        queryFn: () => fetchFaq({ walletAddress: walletAddress ?? undefined, platform, userId: kitUserId ?? userId, flowId, supportUrl, countryOfResidence: faqCountry }),
     })
 }
