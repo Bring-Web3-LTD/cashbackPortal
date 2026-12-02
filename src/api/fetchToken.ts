@@ -56,13 +56,14 @@ interface Response {
     }
 }
 
-// reportError false: a failure is the caller's to handle, the wrapper is not told
-const fetchToken = async (body: Body, reportError = true): Promise<Response> => {
+// reportError false: a failure is the caller's to handle, the wrapper is not told.
+// signal: aborts the request and the reading of its answer (a caller's timeout).
+const fetchToken = async (body: Body, reportError = true, signal?: AbortSignal): Promise<Response> => {
     let status = 0
     try {
         // The body is the token alone; the backend reads the platform off it,
         // so a 401 here is not refreshed.
-        const res = await apiFetch(`${API_URL_PORTAL}verify`, { method: "POST", json: body })
+        const res = await apiFetch(`${API_URL_PORTAL}verify`, { method: "POST", json: body, signal })
         status = res.status
         const data = await res.json()
 

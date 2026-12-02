@@ -15,6 +15,9 @@ import { enableSessionCookies } from './api/request';
 import { landingRedirect } from './utils/campaignId';
 import { getKitCountry } from './utils/kitCountry';
 
+// How long the CAB's second verify (with the extension's country) may hold the first render
+const REVERIFY_TIMEOUT_MS = 3000
+
 const rootLoader = async () => {
     const params = new URLSearchParams(document.location.search)
     // Standalone mode has no wrapper to put the token on the URL: fetch it here
@@ -60,9 +63,10 @@ const rootLoader = async () => {
         if (res.info.platformType === 'rewards' && res.info.surface === 'extension') {
             const countryOfResidence = await getKitCountry(res.info.extensionId || urlExtensionId)
             if (countryOfResidence && countryOfResidence !== res.info.countryOfResidence) {
-                // The first answer is valid on its own: a failure here keeps it,
-                // the portal still loads (with the detected country's asset)
-                res = await fetchToken({ token, countryOfResidence }, false).catch(() => res)
+                // The first answer is valid on its own: a failure or a stalled
+                // answer here keeps it, the portal still loads (with the
+                // detected country's asset)
+                res = await fetchToken({ token, countryOfResidence }, false, AbortSignal.timeout(REVERIFY_TIMEOUT_MS)).catch(() => res)
             }
         }
         if (STANDALONE && !MAINTENANCE_MODE && landingRedirect
