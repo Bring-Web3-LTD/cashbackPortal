@@ -38,8 +38,13 @@ const subscribe = (listener: () => void) => {
  * reads the kit's country and verifies again with it, which is what changes
  * the asset and the offers. It reloads even when the popup was closed
  * meanwhile, or the page would go on showing the old country's asset.
+ *
+ * A pick of the country the popup already shows is stored too: the shown
+ * country comes from the server's answer and may never have been declared (the
+ * detected one), or may differ from what the extension holds. The page already
+ * shows that country's asset, so there is no reload then: `onUnchanged` runs.
  */
-export const saveCountry = (extensionId: string | null, code: string, shownCountry: string | null) => {
+export const saveCountry = (extensionId: string | null, code: string, shownCountry: string | null, onUnchanged?: () => void) => {
     if (state.savingCode) return
     set({ savingCode: code, failed: false })
     void setKitCountry(extensionId, code, shownCountry)
@@ -48,10 +53,14 @@ export const saveCountry = (extensionId: string | null, code: string, shownCount
         // the user it was not saved.
         .then(stored => stored ?? getKitCountry(extensionId).then(held => (held === code ? held : undefined)))
         .then(stored => {
+            if (!stored) return set({ savingCode: null, failed: true })
+            if (code === shownCountry) {
+                set({ savingCode: null, failed: false })
+                return onUnchanged?.()
+            }
             // Still "saving" from here to the reload, so nothing can be
             // picked in between
-            if (stored) return window.location.reload()
-            set({ savingCode: null, failed: true })
+            window.location.reload()
         })
 }
 

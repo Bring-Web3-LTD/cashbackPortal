@@ -22,18 +22,24 @@ const SET_TIMEOUT_MS = 8000
 export const isCountryCode = (value: unknown): value is string =>
     typeof value === 'string' && /^[A-Z]{2}$/.test(value)
 
-const exchange = (message: Record<string, unknown>, extensionId: string | null, attempts: number, intervalMs: number): Promise<string | undefined> =>
+/** What the kit said. `answered` false: it did not answer in time, which says nothing about what it stores. */
+export interface KitAnswer {
+    answered: boolean
+    country?: string
+}
+
+const exchange = (message: Record<string, unknown>, extensionId: string | null, attempts: number, intervalMs: number): Promise<KitAnswer> =>
     new Promise(resolve => {
         const requestId = v4()
         const post = () => window.postMessage({ from: 'bringweb3', extensionId, requestId, ...message }, window.location.origin)
         let posted = 1
-        const done = (country?: string) => {
+        const done = (answer: KitAnswer) => {
             clearInterval(timer)
             window.removeEventListener('message', onAnswer)
-            resolve(country)
+            resolve(answer)
         }
         const timer = setInterval(() => {
-            if (posted++ >= attempts) return done()
+            if (posted++ >= attempts) return done({ answered: false })
             post()
         }, intervalMs)
         const onAnswer = (event: MessageEvent) => {
@@ -45,15 +51,23 @@ const exchange = (message: Record<string, unknown>, extensionId: string | null, 
             if (!data || typeof data !== 'object' || data.to !== 'bringweb3' || data.action !== 'COUNTRY_OF_RESIDENCE') return
             // An answer to another question (an earlier one that came back late)
             if (data.requestId !== requestId) return
-            done(isCountryCode(data.countryOfResidence) ? data.countryOfResidence : undefined)
+            done({ answered: true, country: isCountryCode(data.countryOfResidence) ? data.countryOfResidence : undefined })
         }
         window.addEventListener('message', onAnswer)
         post()
     })
 
+/**
+ * Ask the extension for the country it stores. Unlike getKitCountry this
+ * tells "the kit answered and holds none" apart from "the kit did not answer":
+ * only the first means there is no stored country.
+ */
+export const askKitCountry = (extensionId: string | null): Promise<KitAnswer> =>
+    exchange({ action: 'GET_COUNTRY_OF_RESIDENCE' }, extensionId, ASK_ATTEMPTS, ASK_INTERVAL_MS)
+
 /** The country of residence the extension stores, or undefined (none yet, or no answer). */
 export const getKitCountry = (extensionId: string | null) =>
-    exchange({ action: 'GET_COUNTRY_OF_RESIDENCE' }, extensionId, ASK_ATTEMPTS, ASK_INTERVAL_MS)
+    askKitCountry(extensionId).then(answer => answer.country)
 
 /**
  * Store the user's pick in the extension. `shownCountry` is the country the
@@ -62,3 +76,4 @@ export const getKitCountry = (extensionId: string | null) =>
  */
 export const setKitCountry = (extensionId: string | null, countryOfResidence: string, shownCountry?: string | null) =>
     exchange({ action: 'SET_COUNTRY_OF_RESIDENCE', countryOfResidence, shownCountry }, extensionId, 1, SET_TIMEOUT_MS)
+        .then(answer => answer.country)

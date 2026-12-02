@@ -44,8 +44,10 @@ export const useCountryPicker = ({ currentCountry, onBack }: CountryPickerProps)
 
     const pick = (code: string) => {
         if (savingCode) return
-        if (code === currentCountry) return onBack()
-        saveCountry(extensionId, code, currentCountry)
+        // The shown country is stored like any other pick: showing it is no
+        // proof the extension holds it. Only the reload is skipped, so the
+        // picker goes back once it is saved.
+        saveCountry(extensionId, code, currentCountry, onBack)
     }
 
     const focusRow = (index: number) => {

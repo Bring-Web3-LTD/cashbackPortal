@@ -125,8 +125,10 @@
     line-height: 1.22;
 }
 
+/* A theme that sets no error text color gets the picker's readable text color.
+   The themes' red is a border color, too dim for 13px text on several of them. */
 .error {
-    color: var(--country-picker-error-f-c, var(--modal-pair-input-error-border-c, #DA493F));
+    color: var(--country-picker-error-f-c, var(--muted));
 }
 
 .empty {
