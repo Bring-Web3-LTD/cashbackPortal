@@ -16,6 +16,7 @@ import { askKitCountry, isCountryCode, setKitCountry } from '../../utils/kitCoun
 import { useRequestIdentity } from '../../hooks/useRequestIdentity'
 import { useAnalytics } from '../../hooks/useAnalytics'
 import type { RetailersMetadata } from '../../hooks/useRetailers'
+import { useResidencyCountry } from '../../hooks/useResidencyCountry'
 
 export interface CardsListProps {
     retailers: Retailer[]
@@ -36,6 +37,7 @@ export const useCardsList = ({
     onFetchNextPage,
 }: CardsListProps) => {
     const { platform, cryptoSymbols, flowId, supportUrl, isCab, extensionId, countryOfResidence } = useRouteLoaderData('root') as LoaderData
+    const residencyCountry = useResidencyCountry()
     const { identity, isIdentified } = useRequestIdentity()
     const { sendAnalyticsEvent } = useAnalytics()
 
@@ -129,6 +131,7 @@ export const useCardsList = ({
             itemId: activeRetailer.id,
             flowId,
             tokenSymbol: cryptoSymbols[0],
+            countryOfResidence: residencyCountry,
             ...identity,
         })
             .then((res) => {
@@ -141,7 +144,7 @@ export const useCardsList = ({
         return () => {
             cancelled = true
         }
-    }, [activeRetailer, isIdentified, identity, platform, flowId, cryptoSymbols])
+    }, [activeRetailer, isIdentified, identity, platform, flowId, cryptoSymbols, residencyCountry])
 
     // ── Handlers ──────────────────────────────────────────────────────
     const handleCardClick = (retailer: Retailer) => {

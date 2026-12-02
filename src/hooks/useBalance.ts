@@ -10,22 +10,19 @@ import { useRouteLoaderData } from 'react-router-dom'
 import fetchCache from '../api/fetchCache'
 import { useWalletAddress } from './useWalletAddress'
 import { useRequestIdentity } from './useRequestIdentity'
+import { useResidencyCountry } from './useResidencyCountry'
 
 type BalanceResponse = Awaited<ReturnType<typeof fetchCache>>
 
 export const useBalance = (): UseQueryResult<BalanceResponse> => {
-    const { platform, flowId, isCab, countryOfResidence } = useRouteLoaderData('root') as LoaderData
+    const { platform, flowId } = useRouteLoaderData('root') as LoaderData
+    const countryOfResidence = useResidencyCountry()
     const { walletAddress, kitUserId } = useWalletAddress()
     const { identity, isIdentified } = useRequestIdentity()
 
     return useQuery({
-        queryFn: () => fetchCache({
-            platform, flowId, ...identity,
-            // CAB only: the country lives in the extension, so the backend
-            // cannot know it. The coupons link in the answer pays in the asset
-            // of this country. (The Hub's country is saved on the user.)
-            ...(isCab && countryOfResidence && { countryOfResidence }),
-        }),
+        // The coupons link in the answer pays in the asset of this country
+        queryFn: () => fetchCache({ platform, flowId, ...identity, countryOfResidence }),
         // Keyed by whichever identity the balance belongs to; the kit's userId
         // arrives after mount, and the key must move with it.
         queryKey: ['balance', walletAddress, kitUserId],

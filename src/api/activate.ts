@@ -10,6 +10,8 @@ interface Body extends BackendRequestBody {
     search?: string
     platform: string
     isDemo?: boolean
+    /** Rewards platforms: the user's country of residence (useResidencyCountry) */
+    countryOfResidence?: string
 }
 
 interface Response {
