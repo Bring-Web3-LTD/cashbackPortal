@@ -56,7 +56,8 @@ interface Response {
     }
 }
 
-const fetchToken = async (body: Body): Promise<Response> => {
+// reportError false: a failure is the caller's to handle, the wrapper is not told
+const fetchToken = async (body: Body, reportError = true): Promise<Response> => {
     let status = 0
     try {
         // The body is the token alone; the backend reads the platform off it,
@@ -76,7 +77,7 @@ const fetchToken = async (body: Body): Promise<Response> => {
 
         return data
     } catch (err) {
-        message({ action: 'PORTAL_ERROR', type: 'VERIFY', status })
+        if (reportError) message({ action: 'PORTAL_ERROR', type: 'VERIFY', status })
         throw err
     }
 }

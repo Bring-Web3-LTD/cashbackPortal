@@ -60,7 +60,9 @@ const rootLoader = async () => {
         if (res.info.platformType === 'rewards' && res.info.surface === 'extension') {
             const countryOfResidence = await getKitCountry(res.info.extensionId || urlExtensionId)
             if (countryOfResidence && countryOfResidence !== res.info.countryOfResidence) {
-                res = await fetchToken({ token, countryOfResidence })
+                // The first answer is valid on its own: a failure here keeps it,
+                // the portal still loads (with the detected country's asset)
+                res = await fetchToken({ token, countryOfResidence }, false).catch(() => res)
             }
         }
         if (STANDALONE && !MAINTENANCE_MODE && landingRedirect
