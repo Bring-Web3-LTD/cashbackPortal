@@ -4,12 +4,18 @@ import { apiFetch } from "./request"
 
 interface Body {
     token: string
+    /** CAB only: the country of residence the extension stores. The answer's
+     *  asset fields then follow it instead of the country the token was issued with. */
+    countryOfResidence?: string
 }
 
 interface Response {
     status: number
     info: {
         isCountryAvailable: boolean
+        /** The country the user's asset was picked by: the one they declared,
+         *  or the detected one until they do. Null when neither is known. */
+        countryOfResidence?: string | null
         platform: string
         cryptoSymbols: string[]
         cryptoTokens?: CryptoToken[]
@@ -50,12 +56,14 @@ interface Response {
     }
 }
 
-const fetchToken = async (body: Body): Promise<Response> => {
+// reportError false: a failure is the caller's to handle, the wrapper is not told.
+// signal: aborts the request and the reading of its answer (a caller's timeout).
+const fetchToken = async (body: Body, reportError = true, signal?: AbortSignal): Promise<Response> => {
     let status = 0
     try {
         // The body is the token alone; the backend reads the platform off it,
         // so a 401 here is not refreshed.
-        const res = await apiFetch(`${API_URL_PORTAL}verify`, { method: "POST", json: body })
+        const res = await apiFetch(`${API_URL_PORTAL}verify`, { method: "POST", json: body, signal })
         status = res.status
         const data = await res.json()
 
@@ -70,7 +78,7 @@ const fetchToken = async (body: Body): Promise<Response> => {
 
         return data
     } catch (err) {
-        message({ action: 'PORTAL_ERROR', type: 'VERIFY', status })
+        if (reportError) message({ action: 'PORTAL_ERROR', type: 'VERIFY', status })
         throw err
     }
 }

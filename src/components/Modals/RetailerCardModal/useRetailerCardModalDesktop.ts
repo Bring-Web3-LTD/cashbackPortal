@@ -1,7 +1,7 @@
 /**
  * Logic hook for the desktop retailer modal. Owns the terms/deal view switch,
- * the logo fallback, the activation message the host acts on, and the labels —
- * so the view is pure UI.
+ * the country line and its picker (rewards platforms), the logo fallback, the
+ * activation message the host acts on, and the labels, so the view is pure UI.
  *
  * Named for the surface because `useRetailerCardModal` is the mobile sheet's.
  */
@@ -11,6 +11,7 @@ import { useRouteLoaderData } from 'react-router-dom'
 import message from '../../../utils/message'
 import { useAnalytics } from '../../../hooks/useAnalytics'
 import { getInitials } from '../../../utils/getInitials'
+import { useCountryLine } from '../../CountryLine/useCountryLine'
 
 interface Args {
     closeFn: () => void
@@ -27,12 +28,14 @@ export const useRetailerCardModalDesktop = ({
 }: Args) => {
     const { t } = useTranslation()
     const { sendAnalyticsEvent } = useAnalytics()
-    const { extensionId, cryptoSymbols, showTerms } = useRouteLoaderData('root') as LoaderData
+    const { extensionId, cryptoSymbols, showTerms, countryOfResidence, isCab, kitCountry } = useRouteLoaderData('root') as LoaderData
     const [fallbackLogo, setFallbackLogo] = useState(fallbackLogoProp || '')
     const [showingTerms, setShowingTerms] = useState(false)
+    const { line: countryLine, pickerOpen, currentCountry, closePicker, resetPicker } = useCountryLine()
 
     const onClose = () => {
         setShowingTerms(false)
+        resetPicker()
         message({ action: 'POPUP_CLOSED' })
         closeFn()
     }
@@ -42,6 +45,10 @@ export const useRetailerCardModalDesktop = ({
         showingTerms,
         openTerms: () => setShowingTerms(true),
         closeTerms: () => setShowingTerms(false),
+        countryLine,
+        pickerOpen,
+        currentCountry,
+        closePicker,
         fallbackLogo,
         useFallbackLogo: () => setFallbackLogo(getInitials(name)),
         onClose,
@@ -53,7 +60,11 @@ export const useRetailerCardModalDesktop = ({
                 time: 30 * 60 * 1000, // 30 minutes
                 domain,
                 iframeUrl,
-                token
+                token,
+                // CAB only, and only when the kit had none at load: the first
+                // activation declares the country the portal showed. A stored
+                // country is never sent back, and a wallet platform has none.
+                countryOfResidence: (isCab && kitCountry === 'none' && countryOfResidence) || undefined
             })
             onClose()
             sendAnalyticsEvent('retailer_shop', {

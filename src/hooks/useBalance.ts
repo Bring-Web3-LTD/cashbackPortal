@@ -10,16 +10,19 @@ import { useRouteLoaderData } from 'react-router-dom'
 import fetchCache from '../api/fetchCache'
 import { useWalletAddress } from './useWalletAddress'
 import { useRequestIdentity } from './useRequestIdentity'
+import { useResidencyCountry } from './useResidencyCountry'
 
 type BalanceResponse = Awaited<ReturnType<typeof fetchCache>>
 
 export const useBalance = (): UseQueryResult<BalanceResponse> => {
     const { platform, flowId } = useRouteLoaderData('root') as LoaderData
+    const countryOfResidence = useResidencyCountry()
     const { walletAddress, kitUserId } = useWalletAddress()
     const { identity, isIdentified } = useRequestIdentity()
 
     return useQuery({
-        queryFn: () => fetchCache({ platform, flowId, ...identity }),
+        // The coupons link in the answer pays in the asset of this country
+        queryFn: () => fetchCache({ platform, flowId, ...identity, countryOfResidence }),
         // Keyed by whichever identity the balance belongs to; the kit's userId
         // arrives after mount, and the key must move with it.
         queryKey: ['balance', walletAddress, kitUserId],
