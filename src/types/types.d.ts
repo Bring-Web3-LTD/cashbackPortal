@@ -37,6 +37,9 @@ interface LoaderData {
     cryptoSymbols: string[]
     cryptoTokens?: CryptoToken[]
     isCountryAvailable: boolean
+    /** The country the user's asset was picked by (their declared country of
+     *  residence, or the detected one until they declare). */
+    countryOfResidence?: string | null
     iconsPath: string
     defaultIconsPath: string
     /** Icons of the platform a `<PLATFORM>REWARDS` platform inherits from. */

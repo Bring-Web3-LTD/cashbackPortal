@@ -13,6 +13,7 @@ import { basePlatform, loadStylesheet, normalizePlatform } from './utils/loadSty
 import { selectVariant } from './utils/ABTest/platform-variants';
 import { enableSessionCookies } from './api/request';
 import { landingRedirect } from './utils/campaignId';
+import { getKitCountry } from './utils/kitCountry';
 
 const rootLoader = async () => {
     const params = new URLSearchParams(document.location.search)
@@ -50,8 +51,18 @@ const rootLoader = async () => {
 
     // If token is provided, use it (works in both dev and prod mode)
     if (token) {
-        const res = await fetchToken({ token });
+        let res = await fetchToken({ token });
         if (!res || res.status !== 200 || !res.info || !Object.keys(res.info).length) throw Error('There was an error while loading the page')
+        // CAB: the wrapper's token was issued for the detected country. The
+        // country of residence lives in the extension; when it differs, verify
+        // again with it, so the asset (first in cryptoSymbols) and
+        // isCountryAvailable follow the declared country.
+        if (res.info.platformType === 'rewards' && res.info.surface === 'extension') {
+            const countryOfResidence = await getKitCountry(res.info.extensionId || urlExtensionId)
+            if (countryOfResidence && countryOfResidence !== res.info.countryOfResidence) {
+                res = await fetchToken({ token, countryOfResidence })
+            }
+        }
         if (STANDALONE && !MAINTENANCE_MODE && landingRedirect
             && res.info.loginType !== 'email' && res.info.isCountryAvailable !== false) {
             // Router's replace() would keep this page in history on first load.

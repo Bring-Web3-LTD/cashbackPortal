@@ -27,7 +27,7 @@ export const useRetailerCardModalDesktop = ({
 }: Args) => {
     const { t } = useTranslation()
     const { sendAnalyticsEvent } = useAnalytics()
-    const { extensionId, cryptoSymbols, showTerms } = useRouteLoaderData('root') as LoaderData
+    const { extensionId, cryptoSymbols, showTerms, countryOfResidence } = useRouteLoaderData('root') as LoaderData
     const [fallbackLogo, setFallbackLogo] = useState(fallbackLogoProp || '')
     const [showingTerms, setShowingTerms] = useState(false)
 
@@ -53,7 +53,10 @@ export const useRetailerCardModalDesktop = ({
                 time: 30 * 60 * 1000, // 30 minutes
                 domain,
                 iframeUrl,
-                token
+                token,
+                // The extension stores it as the user's country of residence
+                // on their first activation, when it has none yet
+                countryOfResidence: countryOfResidence || undefined
             })
             onClose()
             sendAnalyticsEvent('retailer_shop', {

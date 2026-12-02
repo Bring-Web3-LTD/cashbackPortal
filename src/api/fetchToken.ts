@@ -4,12 +4,18 @@ import { apiFetch } from "./request"
 
 interface Body {
     token: string
+    /** CAB only: the country of residence the extension stores. The answer's
+     *  asset fields then follow it instead of the country the token was issued with. */
+    countryOfResidence?: string
 }
 
 interface Response {
     status: number
     info: {
         isCountryAvailable: boolean
+        /** The country the user's asset was picked by: the one they declared,
+         *  or the detected one until they do. Null when neither is known. */
+        countryOfResidence?: string | null
         platform: string
         cryptoSymbols: string[]
         cryptoTokens?: CryptoToken[]
