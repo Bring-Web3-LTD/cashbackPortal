@@ -21,6 +21,24 @@
     overflow: hidden;
 }
 
+/* With the country line under the terms line the popup is 39 taller: 28 of it
+   is the footer's, the rest goes to the body. */
+.retailer_overlay_desktop .shell_country {
+    height: 327px;
+    min-height: 327px;
+}
+
+/* The country picker takes the whole popup at the same size, on the frame
+   color, and scrolls its own list. */
+.retailer_overlay_desktop .shell_picker {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    height: 327px;
+    padding: 16px 24px 24px;
+    overflow: hidden;
+}
+
 /* 50 above the box (a 40 header band plus 10), 34 at the sides (10 nested
    inside 24) and 24 below it. The surface stops short of the bottom edge, so
    the shell's own colour shows as a band under it. */
@@ -264,6 +282,50 @@
     flex-shrink: 0;
     height: 16px;
     width: 100%;
+}
+
+/* 2 + 46 + 12 + 22 + 6 + 16 is the 104. */
+.shell_country .footer {
+    height: 104px;
+}
+
+.shell_country .terms {
+    height: 22px;
+}
+
+/* The country line ends on the footer's bottom edge, so the focus ring of its
+   button reaches 4px past the container. Let it show over the frame band
+   below instead of being cut. The shell still clips at its own edge. */
+.shell_country .modal_container {
+    overflow: visible;
+}
+
+/* The terms line's type and colors, so it follows the platform theme. The
+   footer spaces its children 12 apart and this line sits 6 under the terms
+   line, so it pulls itself up by the difference. */
+.footer .declaration {
+    flex-shrink: 0;
+    width: 100%;
+    min-height: 16px;
+    margin-top: -6px;
+    font-size: var(--modal-popup-terms-f-s);
+    font-weight: 400;
+    line-height: 16px;
+    color: var(--modal-popup-terms-f-c);
+}
+
+.footer .declaration button {
+    color: var(--modal-popup-terms-link-f-c);
+}
+
+/* The older layout has no fixed height: the picker gets one here, so its list
+   has something to scroll in. */
+.picker_full {
+    width: 100%;
+    height: 420px;
+    --country-picker-title-f-c: var(--modal-deal-name-f-c);
+    --country-picker-text-f-c: var(--modal-deal-consent-f-c);
+    --country-picker-row-f-c: var(--modal-deal-name-f-c);
 }
 
 .terms_text {

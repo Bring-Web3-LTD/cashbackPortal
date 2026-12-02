@@ -10,4 +10,19 @@
     --dashboard-claim-btn-border-w: 0;
     --dashboard-claim-btn-border-c: transparent;
     --dashboard-claim-btn-f-c: #FFFFFF;
+
+    /* Go Shopping popup with the country line. On purpose different from
+       ECKO: the design of this popup draws both legal lines (the terms line
+       and the country line) and their links in this one light gray, where
+       ECKO's terms line is dimmer with a white link. */
+    --modal-popup-terms-f-c: #C8CAD2;
+    --modal-popup-terms-link-f-c: #C8CAD2;
+
+    /* Country picker inside the popup. What is not set here falls back to the
+       popup's and the search's tokens. */
+    --country-picker-back-f-c: #A3A3A3;
+    --country-picker-text-f-c: #AEB0BB;
+    --country-picker-search-border-c: #404059;
+    --country-picker-placeholder-f-c: #9999A6;
+    --country-picker-flag-bg: #666673;
 }

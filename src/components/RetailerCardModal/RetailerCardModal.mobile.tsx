@@ -4,6 +4,8 @@
  * top-level tab). Pure UI — logic in useRetailerCardModal. */
 import { createPortal } from 'react-dom'
 import TermsMarkdown from '../TermsMarkdown/TermsMarkdown'
+import CountryLine from '../CountryLine/CountryLine'
+import CountryPicker from '../CountryPicker/CountryPicker'
 import { useRetailerCardModal, RetailerCardModalProps } from './useRetailerCardModal'
 import styles from './styles.mobile.module.css'
 
@@ -19,6 +21,10 @@ const RetailerCardModal = (props: RetailerCardModalProps) => {
         cashback,
         tokenSymbol,
         touLink,
+        countryLine,
+        pickerOpen,
+        currentCountry,
+        closePicker,
     } = useRetailerCardModal(props)
 
     // Portal to <body> so ancestor `transform`s (framer-motion on the
@@ -47,6 +53,11 @@ const RetailerCardModal = (props: RetailerCardModalProps) => {
                             </h2>
                         </header>
 
+                        {pickerOpen ? (
+                        <div className={styles.picker}>
+                            <CountryPicker mobile currentCountry={currentCountry} onBack={closePicker} />
+                        </div>
+                        ) : (
                         <div className={styles.body}>
                             <div className={styles.text}>
                                 <div className={styles.retailer}>
@@ -150,8 +161,10 @@ const RetailerCardModal = (props: RetailerCardModalProps) => {
                                         <span className={styles.disclaimer_link}>{labels.termsWord}</span>
                                     )}
                                 </p>
+                                {countryLine && <CountryLine mobile line={countryLine} className={styles.declaration} />}
                             </div>
                         </div>
+                        )}
                     </div>
                 </div>
             ) : null}

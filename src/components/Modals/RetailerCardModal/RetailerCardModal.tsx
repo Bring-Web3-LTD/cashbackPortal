@@ -4,6 +4,8 @@ import TermsMarkdown from '../../TermsMarkdown/TermsMarkdown'
 import { ComponentProps } from 'react'
 import { isDesktop } from 'react-device-detect'
 import Icon from '../../Icon/Icon'
+import CountryLine from '../../CountryLine/CountryLine'
+import CountryPicker from '../../CountryPicker/CountryPicker'
 import { useRetailerCardModalDesktop } from './useRetailerCardModalDesktop'
 
 interface Props extends Omit<ComponentProps<typeof Modal>, 'children' | 'label'> {
@@ -47,6 +49,10 @@ const RetailerCardModal = ({
         showingTerms,
         openTerms,
         closeTerms,
+        countryLine,
+        pickerOpen,
+        currentCountry,
+        closePicker,
         fallbackLogo,
         useFallbackLogo,
         onClose,
@@ -56,12 +62,27 @@ const RetailerCardModal = ({
         closeFn, name, cashback, iframeUrl, token, domain, fallbackLogo: fallbackLogoProp,
     })
 
+    if (isDesktop && !showTerms && pickerOpen) {
+        return (
+            <Modal
+                className={`${styles.retailer_overlay} ${styles.retailer_overlay_desktop}`}
+                contentClassName={styles.shell_picker}
+                closeBtnClassName={styles.close}
+                open={open}
+                label={name}
+                closeFn={onClose}
+            >
+                <CountryPicker currentCountry={currentCountry} onBack={closePicker} />
+            </Modal>
+        )
+    }
+
     if (isDesktop && !showTerms) {
         return (
             <Modal
                 showCloseBtn={!showingTerms}
                 className={`${styles.retailer_overlay} ${styles.retailer_overlay_desktop}`}
-                contentClassName={showingTerms ? styles.shell_terms : styles.shell}
+                contentClassName={showingTerms ? styles.shell_terms : `${styles.shell} ${countryLine ? styles.shell_country : ''}`}
                 closeBtnClassName={styles.close}
                 style={showingTerms ? termsShellOverrides : undefined}
                 open={open}
@@ -172,9 +193,25 @@ const RetailerCardModal = ({
                                             >{labels.termsAndExclusions}</button>
                                         </span>
                                     </div>
+                                    {countryLine && <CountryLine line={countryLine} className={styles.declaration} />}
                                 </div>
                             </div>
                         )}
+                </div>
+            </Modal>
+        )
+    }
+
+    if (pickerOpen) {
+        return (
+            <Modal
+                className={styles.retailer_overlay}
+                open={open}
+                label={name}
+                closeFn={onClose}
+            >
+                <div className={styles.picker_full}>
+                    <CountryPicker currentCountry={currentCountry} onBack={closePicker} />
                 </div>
             </Modal>
         )
@@ -244,6 +281,7 @@ const RetailerCardModal = ({
                 <div className={styles.consent_txt}>
                     By clicking Go Shopping, you accept the {labels.termsAndExclusions} above.
                 </div>
+                {countryLine && <CountryLine line={countryLine} className={styles.consent_txt} />}
             </div>
         </Modal>
     )

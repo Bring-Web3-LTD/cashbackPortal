@@ -13,8 +13,11 @@ import { ENV } from '../config'
 // its token carries.
 const ASK_ATTEMPTS = 4
 const ASK_INTERVAL_MS = 250
-// A pick is stored once: re-posting it would store and report it again
-const SET_TIMEOUT_MS = 3000
+// A pick is stored once: re-posting it would store and report it again. The
+// wait is long because the extension's worker may be asleep and has to wake,
+// store the pick and answer: giving up early would tell the user a pick that
+// was stored had failed.
+const SET_TIMEOUT_MS = 8000
 
 export const isCountryCode = (value: unknown): value is string =>
     typeof value === 'string' && /^[A-Z]{2}$/.test(value)

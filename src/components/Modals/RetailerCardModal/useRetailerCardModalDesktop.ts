@@ -1,7 +1,7 @@
 /**
  * Logic hook for the desktop retailer modal. Owns the terms/deal view switch,
- * the logo fallback, the activation message the host acts on, and the labels —
- * so the view is pure UI.
+ * the country line and its picker (rewards platforms), the logo fallback, the
+ * activation message the host acts on, and the labels, so the view is pure UI.
  *
  * Named for the surface because `useRetailerCardModal` is the mobile sheet's.
  */
@@ -11,6 +11,7 @@ import { useRouteLoaderData } from 'react-router-dom'
 import message from '../../../utils/message'
 import { useAnalytics } from '../../../hooks/useAnalytics'
 import { getInitials } from '../../../utils/getInitials'
+import { useCountryLine } from '../../CountryLine/useCountryLine'
 
 interface Args {
     closeFn: () => void
@@ -30,9 +31,11 @@ export const useRetailerCardModalDesktop = ({
     const { extensionId, cryptoSymbols, showTerms, countryOfResidence, isCab } = useRouteLoaderData('root') as LoaderData
     const [fallbackLogo, setFallbackLogo] = useState(fallbackLogoProp || '')
     const [showingTerms, setShowingTerms] = useState(false)
+    const { line: countryLine, pickerOpen, currentCountry, closePicker, resetPicker } = useCountryLine()
 
     const onClose = () => {
         setShowingTerms(false)
+        resetPicker()
         message({ action: 'POPUP_CLOSED' })
         closeFn()
     }
@@ -42,6 +45,10 @@ export const useRetailerCardModalDesktop = ({
         showingTerms,
         openTerms: () => setShowingTerms(true),
         closeTerms: () => setShowingTerms(false),
+        countryLine,
+        pickerOpen,
+        currentCountry,
+        closePicker,
         fallbackLogo,
         useFallbackLogo: () => setFallbackLogo(getInitials(name)),
         onClose,

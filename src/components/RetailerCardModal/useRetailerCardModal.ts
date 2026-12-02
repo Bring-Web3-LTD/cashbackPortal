@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import formatCashback from '../../utils/formatCashback'
 import { getInitials } from '../../utils/getInitials'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
+import { useCountryLine } from '../CountryLine/useCountryLine'
 
 export interface RetailerCardModalProps {
     open: boolean
@@ -35,13 +36,18 @@ export const useRetailerCardModal = ({
     const [fallbackLogo, setFallbackLogo] = useState('')
     // Spinner state set only after tapping "Go to shop"; reset on retailer change.
     const [isNavigating, setIsNavigating] = useState(false)
+    // Rewards platforms: the country line under the terms line, and on the CAB
+    // the country picker it opens inside the sheet.
+    const { line: countryLine, pickerOpen, currentCountry, closePicker, resetPicker } = useCountryLine()
 
     // Reset logo fallback whenever the retailer changes so a new icon attempts
     // a fresh load instead of inheriting the previous retailer's failure state.
+    // The sheet also opens on its first state, never on the country picker.
     useEffect(() => {
         setFallbackLogo('')
         setIsNavigating(false)
-    }, [retailer?.id, open])
+        resetPicker()
+    }, [retailer?.id, open, resetPicker])
 
     // Lock background page scroll while the modal is open so the only
     // scrollbar that ever appears is the (hidden) one inside the T&C box.
@@ -92,6 +98,10 @@ export const useRetailerCardModal = ({
         // Same Terms of Use URL the header links to; absent on platforms that
         // don't supply one, in which case the word stays plain text.
         touLink: bringTou,
+        countryLine,
+        pickerOpen,
+        currentCountry,
+        closePicker,
         fallbackLogo,
         onLogoError: () => {
             if (retailer) setFallbackLogo(getInitials(retailer.displayName))
