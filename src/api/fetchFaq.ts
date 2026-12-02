@@ -8,6 +8,9 @@ interface Body extends BackendRequestBody {
      *  links for this wrapper (support.rewrds.xyz on rewrds.xyz). The backend
      *  accepts only sites it knows; without it they stay on support.bring.network. */
     supportUrl?: string
+    /** CAB only: the country of residence the extension stores. The entries
+     *  about an asset follow the asset the user earns in that country. */
+    countryOfResidence?: string
 }
 
 interface Link {
