@@ -13,7 +13,7 @@ import { basePlatform, loadStylesheet, normalizePlatform } from './utils/loadSty
 import { selectVariant } from './utils/ABTest/platform-variants';
 import { enableSessionCookies } from './api/request';
 import { landingRedirect } from './utils/campaignId';
-import { getKitCountry } from './utils/kitCountry';
+import { askKitCountry } from './utils/kitCountry';
 
 // How long the CAB's second verify (with the extension's country) may hold the first render
 const REVERIFY_TIMEOUT_MS = 3000
@@ -60,8 +60,15 @@ const rootLoader = async () => {
         // country of residence lives in the extension; when it differs, verify
         // again with it, so the asset (first in cryptoSymbols) and
         // isCountryAvailable follow the declared country.
+        // kitCountry: what the extension said. 'none' (it answered, no country
+        // stored) is the only case where the first Go Shopping declares one;
+        // 'unknown' (no answer in time) sends nothing, so a stored country is
+        // never overwritten.
+        let kitCountry: 'stored' | 'none' | 'unknown' = 'unknown'
         if (res.info.platformType === 'rewards' && res.info.surface === 'extension') {
-            const countryOfResidence = await getKitCountry(res.info.extensionId || urlExtensionId)
+            const answer = await askKitCountry(res.info.extensionId || urlExtensionId)
+            kitCountry = !answer.answered ? 'unknown' : answer.country ? 'stored' : 'none'
+            const countryOfResidence = answer.country
             if (countryOfResidence && countryOfResidence !== res.info.countryOfResidence) {
                 // The first answer is valid on its own: a failure or a stalled
                 // answer here keeps it, the portal still loads (with the
@@ -141,6 +148,7 @@ const rootLoader = async () => {
             variant,
             isHub,
             isCab,
+            kitCountry,
             couponsEnabled: readFlag('couponsEnabled', res.info.couponsEnabled),
             firstTimeUser: readOverride('firstTimeUser'),
             canPairWallet: readOverride('canPairWallet'),
@@ -211,6 +219,7 @@ const rootLoader = async () => {
             variant,
             isHub,
             isCab,
+            kitCountry: 'unknown' as const,
             couponsEnabled: readFlag('couponsEnabled'),
             firstTimeUser: readOverride('firstTimeUser'),
             canPairWallet: readOverride('canPairWallet'),

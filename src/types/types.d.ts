@@ -68,6 +68,9 @@ interface LoaderData {
      *  portal runs inside the extension with no wallet, and the extension
      *  kit's userId is the identity (see WalletProvider). */
     isCab: boolean
+    /** CAB: whether the kit had a country of residence stored at load.
+     *  Only 'none' makes an activation declare one; 'unknown' (no answer) sends nothing. */
+    kitCountry: 'stored' | 'none' | 'unknown'
     /** Coupon partner iframe. Null when coupons are off or outside the US. */
     couponsIframeSrc?: string | null
     /** Where the claim guide sends a hub user to install the wallet. */

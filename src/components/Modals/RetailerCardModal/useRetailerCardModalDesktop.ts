@@ -28,7 +28,7 @@ export const useRetailerCardModalDesktop = ({
 }: Args) => {
     const { t } = useTranslation()
     const { sendAnalyticsEvent } = useAnalytics()
-    const { extensionId, cryptoSymbols, showTerms, countryOfResidence, isCab } = useRouteLoaderData('root') as LoaderData
+    const { extensionId, cryptoSymbols, showTerms, countryOfResidence, isCab, kitCountry } = useRouteLoaderData('root') as LoaderData
     const [fallbackLogo, setFallbackLogo] = useState(fallbackLogoProp || '')
     const [showingTerms, setShowingTerms] = useState(false)
     const { line: countryLine, pickerOpen, currentCountry, closePicker, resetPicker } = useCountryLine()
@@ -61,10 +61,10 @@ export const useRetailerCardModalDesktop = ({
                 domain,
                 iframeUrl,
                 token,
-                // CAB only: the extension stores it as the user's country of
-                // residence on their first activation, when it has none yet.
-                // A wallet platform has no country of residence to store.
-                countryOfResidence: (isCab && countryOfResidence) || undefined
+                // CAB only, and only when the kit had none at load: the first
+                // activation declares the country the portal showed. A stored
+                // country is never sent back, and a wallet platform has none.
+                countryOfResidence: (isCab && kitCountry === 'none' && countryOfResidence) || undefined
             })
             onClose()
             sendAnalyticsEvent('retailer_shop', {
