@@ -42,12 +42,12 @@ const Icon = ({ name, fallbackName, onError, alt = '', ...rest }: IconProps) => 
 
     // Derive the DEFAULT path from the platform path so the fallback works
     // even on sessions that pre-date `defaultIconsPath` being added to the
-    // loader. `iconsPath` looks like `/<PLATFORM>/icons/<theme>`; swap the
-    // platform segment for `DEFAULT`.
+    // loader. `iconsPath` looks like `[/<base>]/<PLATFORM>[/mobile]/icons/<theme>`;
+    // swap the platform segment for `DEFAULT`.
     const defaultIconsPath =
         (liveTheme && loaderData.defaultIconsPath?.replace(/\/(light|dark)$/, `/${liveTheme}`)) ??
         loaderData.defaultIconsPath ??
-        themedIconsPath?.replace(/^\/[^/]+\//, '/DEFAULT/')
+        themedIconsPath?.replace(/\/[^/]+\/((?:mobile\/)?icons\/)/, '/DEFAULT/$1')
     const baseIconsPath = liveTheme
         ? loaderData.baseIconsPath?.replace(/\/(light|dark)$/, `/${liveTheme}`)
         : loaderData.baseIconsPath

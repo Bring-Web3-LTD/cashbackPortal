@@ -1,3 +1,5 @@
+import { publicPath } from './publicPath'
+
 /**
  * Token symbols for the history "Total <token> claim" row. The files are the
  * assets exported from Figma (Core Components and the wallet files), kept at
@@ -26,5 +28,5 @@ const TOKEN_ICONS: Record<string, { file: string, bg?: string, clipPath?: string
 /** `undefined` for a token with no exported symbol; the caller keeps its own icon. */
 export const tokenIcon = (symbol: string): TokenIcon | undefined => {
     const icon = TOKEN_ICONS[symbol.toUpperCase()]
-    return icon && { src: `/shared/tokens/${icon.file}`, bg: icon.bg, clipPath: icon.clipPath }
+    return icon && { src: publicPath(`/shared/tokens/${icon.file}`), bg: icon.bg, clipPath: icon.clipPath }
 }
