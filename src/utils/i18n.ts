@@ -2,6 +2,7 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import Backend from 'i18next-http-backend';
 import { basePlatform } from './loadStylesheet';
+import { publicPath } from './publicPath';
 //   import LanguageDetector from 'i18next-browser-languagedetector';
 
 i18n
@@ -26,9 +27,9 @@ i18n
                 const ns = namespaces[0]
                 if (ns.endsWith('_MOBILE')) {
                     const platform = ns.slice(0, -'_MOBILE'.length)
-                    return `/${platform}/mobile/translations/{{lng}}.json`
+                    return publicPath(`/${platform}/mobile/translations/{{lng}}.json`)
                 }
-                return `/{{ns}}/translations/{{lng}}.json`
+                return publicPath('/{{ns}}/translations/{{lng}}.json')
             },
         },
         // detection: {
