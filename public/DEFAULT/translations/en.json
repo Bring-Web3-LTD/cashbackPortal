@@ -132,5 +132,10 @@
   "historyTotalClaims": "Total {{token}} claim",
   "detailsTitle": "Rewards Details",
   "geoBlockTitle": "We're sorry but this service is not yet live in your area.",
-  "geoBlockBody": "Please check again in a few weeks"
+  "geoBlockBody": "Please check again in a few weeks",
+  "notFoundTitle": "Page not found",
+  "notFoundText": "The page you are looking for does not exist.",
+  "notFoundHome": "Back to home",
+  "errorGenericTitle": "Something went wrong.",
+  "errorGenericText": "Please try again later"
 }

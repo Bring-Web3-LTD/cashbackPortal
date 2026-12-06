@@ -1,4 +1,5 @@
-import { useLocation, useRouteLoaderData } from 'react-router-dom';
+import { useLocation, useMatches, useRouteLoaderData } from 'react-router-dom';
+import { Navigate } from '../utils/carryParams';
 import { AnalyticsProvider } from '../context/AnalyticsContext';
 import { MAINTENANCE_MODE, STANDALONE } from '../config';
 import '../utils/i18n'
@@ -14,6 +15,10 @@ import BackToTop from '../components/BackToTop/BackToTop';
 import GeoBlockOverlay from '../components/GeoBlockOverlay/GeoBlockOverlay';
 import styles from './Layout.module.css';
 
+// What analytics gets as the page path of every unknown URL, instead of the
+// typed path.
+const NOT_FOUND_PATH = '/404';
+
 /**
  * Root layout. Hosts the shared providers (Wallet, Analytics) once for both
  * platforms; only the route outlet is split — DesktopOutlet vs MobileOutlet.
@@ -24,6 +29,9 @@ const Layout = () => {
 
     const { platform } = data;
     const signedIn = useSignedIn();
+    // Only the catch-all route has a '*' param
+    const matches = useMatches();
+    const notFound = matches[matches.length - 1]?.params['*'] !== undefined;
 
     if (MAINTENANCE_MODE) {
         return (
@@ -46,6 +54,10 @@ const Layout = () => {
     // says whether a verified session issued it. A session that dies later (the
     // refresh answered 401) brings the same screen back.
     if (STANDALONE && (data.loginType !== 'email' || signedIn === false)) {
+        // The sign-in screen reports its own URL to analytics, and an unknown
+        // path is whatever was typed: sign in from the home page instead. The
+        // search params (campaign, flow) are kept.
+        if (notFound) return <Navigate to="/" replace />;
         return withGeoBlock(<Register />);
     }
 
@@ -60,7 +72,7 @@ const Layout = () => {
         >
             <AnalyticsProvider
                 platform={platform}
-                location={location.pathname}
+                location={notFound ? NOT_FOUND_PATH : location.pathname}
                 flowId={data.flowId}
                 userId={data.userId}
             >

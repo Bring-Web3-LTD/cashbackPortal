@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom';
 import Layout from './layout/Layout';
 import { HomeDispatcher, HistoryDispatcher, PendingDispatcher, FaqDispatcher, WhatsThisDispatcher } from './dispatchers';
 import ErrorMessage from './components/ErrorMessage/ErrorMessage';
+import NotFound from './pages/NotFound/NotFound';
 import i18n from 'i18next';
 import { loadPlatformNamespace } from './utils/i18n';
 import fetchToken from './api/fetchToken';
@@ -233,6 +234,12 @@ const router = createBrowserRouter([
             {
                 path: 'whats-this',
                 element: <WhatsThisDispatcher />,
+            },
+            {
+                // Under the root, so an unknown path still gets the session,
+                // the theme and the layout instead of the bare error screen.
+                path: '*',
+                element: <NotFound />,
             },
         ],
     },
