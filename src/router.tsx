@@ -14,6 +14,7 @@ import { basePlatform, loadStylesheet, normalizePlatform } from './utils/loadSty
 import { selectVariant } from './utils/ABTest/platform-variants';
 import { enableSessionCookies } from './api/request';
 import { landingRedirect } from './utils/campaignId';
+import { publicPath } from './utils/publicPath';
 
 const rootLoader = async () => {
     const params = new URLSearchParams(document.location.search)
@@ -95,10 +96,10 @@ const rootLoader = async () => {
             res.info.isTester = !!res.info.isTester
         }
 
-        const iconsBase = useMobilePortal ? `/${stylePlatform}/mobile/icons` : `/${stylePlatform}/icons`
-        const defaultIconsBase = useMobilePortal ? `/DEFAULT/mobile/icons` : `/DEFAULT/icons`
+        const iconsBase = publicPath(useMobilePortal ? `/${stylePlatform}/mobile/icons` : `/${stylePlatform}/icons`)
+        const defaultIconsBase = publicPath(useMobilePortal ? `/DEFAULT/mobile/icons` : `/DEFAULT/icons`)
         const baseStylePlatform = basePlatform(stylePlatform)
-        const baseIconsBase = baseStylePlatform && (useMobilePortal ? `/${baseStylePlatform}/mobile/icons` : `/${baseStylePlatform}/icons`)
+        const baseIconsBase = baseStylePlatform && publicPath(useMobilePortal ? `/${baseStylePlatform}/mobile/icons` : `/${baseStylePlatform}/icons`)
 
         const userId = getUserId(res.info.platform)
         const variant = selectVariant(userId, platform)
@@ -166,10 +167,10 @@ const rootLoader = async () => {
         setCurrencyFormat(devPlatform)
         await loadPlatformNamespace(devPlatform, useMobilePortal)
 
-        const iconsBase = useMobilePortal ? `/${stylePlatform}/mobile/icons` : `/${stylePlatform}/icons`
-        const defaultIconsBase = useMobilePortal ? `/DEFAULT/mobile/icons` : `/DEFAULT/icons`
+        const iconsBase = publicPath(useMobilePortal ? `/${stylePlatform}/mobile/icons` : `/${stylePlatform}/icons`)
+        const defaultIconsBase = publicPath(useMobilePortal ? `/DEFAULT/mobile/icons` : `/DEFAULT/icons`)
         const baseStylePlatform = basePlatform(stylePlatform)
-        const baseIconsBase = baseStylePlatform && (useMobilePortal ? `/${baseStylePlatform}/mobile/icons` : `/${baseStylePlatform}/icons`)
+        const baseIconsBase = baseStylePlatform && publicPath(useMobilePortal ? `/${baseStylePlatform}/mobile/icons` : `/${baseStylePlatform}/icons`)
 
 
         const userId = getUserId(dev.platform)
@@ -243,6 +244,9 @@ const router = createBrowserRouter([
             },
         ],
     },
-]);
+], {
+    // `/` normally; `/<env>` when built with `vite build --base=/<env>/`
+    basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
+});
 
 export default router;
