@@ -10,6 +10,7 @@ import { ChangeEvent, KeyboardEvent, useEffect, useMemo, useRef, useState } from
 import { useRouteLoaderData } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { searchCountries } from '../../utils/countries'
+import { countryName } from '../../utils/countryCodes'
 import { clearCountrySaveError, saveCountry, useCountrySave } from '../../hooks/useCountrySave'
 
 export interface CountryPickerProps {
@@ -96,8 +97,8 @@ export const useCountryPicker = ({ currentCountry, onBack }: CountryPickerProps)
             search: t('countrySearch', 'Search country'),
             list: t('countryList', 'Countries'),
             noResults: t('countryNoResults', 'No countries found'),
-            saving: t('countrySaving', 'Saving your country'),
-            error: t('countryPickerError', 'We couldn’t save your country. Please try again.'),
+            saving: t('countrySaving', 'Saving {{country}}...', { country: savingCode ? countryName(savingCode) || savingCode : '' }),
+            error: t('countryPickerError', 'Couldn’t save your country. Please try again.'),
         },
     }
 }

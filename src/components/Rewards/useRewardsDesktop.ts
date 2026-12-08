@@ -12,7 +12,7 @@ import { useNavigate } from '../../utils/carryParams'
 import { useTranslation } from 'react-i18next'
 import { formatCurrency } from '../../pages/History/helpers'
 import { useRequestIdentity } from '../../hooks/useRequestIdentity'
-import { useBalance, selectEligible, selectPending } from '../../hooks/useBalance'
+import { useBalance, selectEligible, selectPending, selectEligibleAssets, selectPendingAssets, MultiAsset } from '../../hooks/useBalance'
 import { useClaim } from '../../hooks/useClaim'
 
 // Floors from the Figma master (Summary Card v2 - CORE). The name, the badge
@@ -73,13 +73,16 @@ const useCardFit = (hasName: boolean) => {
     return { ref, amountRef, nameRef, badgeRef, actionRef, fit }
 }
 
-const toCard = (token: Token | undefined, fallbackSymbol: string) => ({
+// With two or more assets the card shows their symbols and the summed dollar
+// value instead (multi), with no name and no $ badge.
+const toCard = (token: Token | undefined, fallbackSymbol: string, assets: MultiAsset | undefined) => ({
     // Rounding the raw number renders 0.006 as "0.01", which reads as
     // claimable when it is under the minimum.
     amount: token?.tokenAmountDisplay ?? '0.00',
     symbol: token?.tokenSymbol || fallbackSymbol,
-    name: token?.displayName ?? null,
+    name: assets ? null : token?.displayName ?? null,
     usd: formatCurrency(token?.totalEstimatedUsd ?? 0),
+    multi: assets ? { symbols: assets.symbols, total: formatCurrency(assets.totalUsd) } : null,
 })
 
 export const useRewardsDesktop = () => {
@@ -98,8 +101,8 @@ export const useRewardsDesktop = () => {
     const currentCryptoSymbol = eligible?.tokenSymbol || cryptoSymbols[0]
     const minimumClaimThreshold = eligible?.minimumClaimThreshold ?? -1
 
-    const pendingValues = toCard(pending, currentCryptoSymbol)
-    const claimableValues = toCard(eligible, currentCryptoSymbol)
+    const pendingValues = toCard(pending, currentCryptoSymbol, selectPendingAssets(balance))
+    const claimableValues = toCard(eligible, currentCryptoSymbol, selectEligibleAssets(balance))
 
     const pendingCard = useCardFit(pendingValues.name !== null)
     const claimableCard = useCardFit(claimableValues.name !== null)

@@ -30,13 +30,47 @@ export const useBalance = (): UseQueryResult<BalanceResponse> => {
     })
 }
 
-/** First eligible (claimable) token from the cache, or `undefined`. */
-export const selectEligible = (data: BalanceResponse | undefined) =>
-    data?.data?.eligible?.[0]
+// The cache keeps a row at 0 for an asset the user has claimed all of, so the
+// first row can be empty while a later one holds the balance.
+const firstHeld = (tokens: Token[] | undefined) =>
+    tokens?.find(token => token.tokenAmount > 0) ?? tokens?.[0]
 
-/** First pending token from the cache, or `undefined`. */
+/** First eligible (claimable) token with a balance, else the first, or `undefined`. */
+export const selectEligible = (data: BalanceResponse | undefined) =>
+    firstHeld(data?.data?.eligible)
+
+/** First pending token with a balance, else the first, or `undefined`. */
 export const selectPending = (data: BalanceResponse | undefined) =>
-    data?.data?.totalPendings?.[0]
+    firstHeld(data?.data?.totalPendings)
+
+export interface MultiAsset {
+    /** The symbols, comma separated, in the backend's order */
+    symbols: string
+    /** The sum of the assets' dollar values */
+    totalUsd: number
+}
+
+/**
+ * Two or more assets with a balance: the cards then show the symbols and the
+ * summed dollar value in place of one asset's amount. Undefined with one asset
+ * or none, where the card shows that asset as before.
+ */
+const toMultiAsset = (tokens: Token[] | undefined): MultiAsset | undefined => {
+    const held = (tokens ?? []).filter(token => token.tokenAmount > 0)
+    if (held.length < 2) return undefined
+    return {
+        symbols: held.map(token => token.tokenSymbol).join(', '),
+        totalUsd: held.reduce((sum, token) => sum + (token.totalEstimatedUsd || 0), 0),
+    }
+}
+
+/** The claimable assets, when there are two or more. */
+export const selectEligibleAssets = (data: BalanceResponse | undefined) =>
+    toMultiAsset(data?.data?.eligible)
+
+/** The pending assets, when there are two or more. */
+export const selectPendingAssets = (data: BalanceResponse | undefined) =>
+    toMultiAsset(data?.data?.totalPendings)
 
 /**
  * Aggregate "total earned" token (pending + claimable + claimed) from the

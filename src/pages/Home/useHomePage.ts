@@ -42,6 +42,12 @@ export const useHomePage = () => {
     // Amount snapshotted when the claim goes in-flight so the success overlay
     // keeps showing it after the balance query refetches to 0.
     const [claimedDisplay, setClaimedDisplay] = useState('0.00')
+    // The asset and amount the claim went in for. The submit and the result use
+    // these, not the live balance: a refetch meanwhile can make the first asset
+    // with a balance another one (or none, after the claim).
+    const [claimed, setClaimed] = useState<{ symbol: string; amount: number } | null>(null)
+    const claimedRef = useRef(claimed)
+    claimedRef.current = claimed
     const [claimExplorerLink, setClaimExplorerLink] = useState<string | null>(null)
     const claimExplorerLinkRef = useRef(claimExplorerLink)
     useEffect(() => { claimExplorerLinkRef.current = claimExplorerLink }, [claimExplorerLink])
@@ -63,15 +69,17 @@ export const useHomePage = () => {
         adoptCouponsIframeSrc(balanceCouponsSrc)
     }, [balanceCouponsSrc, couponsIframeSrc, adoptCouponsIframeSrc])
     const eligible = selectEligible(balance)
-    const currentCryptoSymbol = eligible?.tokenSymbol ?? cryptoSymbols?.[0] ?? ''
+    const liveCryptoSymbol = eligible?.tokenSymbol ?? cryptoSymbols?.[0] ?? ''
     const claimAmount = eligible?.tokenAmount ?? 0
     const minimumClaimThreshold = eligible?.minimumClaimThreshold ?? 0
     const liveClaimDisplay = eligible?.tokenAmountDisplay ?? '0.00'
-    // Once claiming, freeze the displayed amount (the balance drops to 0 once
-    // the post-claim refetch lands); the live value only drives confirm/minimum.
+    // Once claiming, freeze the displayed amount and asset (the balance drops
+    // to 0 once the post-claim refetch lands, and another asset can come
+    // first); the live value only drives confirm/minimum.
     const claimInFlight =
         claimState === 'processing' || claimState === 'success' || claimState === 'failure'
     const claimDisplay = claimInFlight ? claimedDisplay : liveClaimDisplay
+    const currentCryptoSymbol = claimInFlight && claimed ? claimed.symbol : liveCryptoSymbol
 
     // Only the committed chip filters the API. The typed query
     // drives the autocomplete dropdown via local filtering of the already-
@@ -156,16 +164,19 @@ export const useHomePage = () => {
 
     const handleConfirmClaim = async () => {
         if (isHub || !walletAddress || !eligible) return
-        // Snapshot the amount being claimed before the balance refetches to 0.
+        // Snapshot what is being claimed before the balance refetches.
+        const claiming = { symbol: liveCryptoSymbol, amount: claimAmount }
         setClaimedDisplay(liveClaimDisplay)
+        setClaimed(claiming)
+        claimedRef.current = claiming
         setClaimState('processing')
 
         const initiated = await claimInitiate({
             platform,
             walletAddress,
             targetWalletAddress: walletAddress,
-            tokenSymbol: currentCryptoSymbol,
-            tokenAmount: claimAmount,
+            tokenSymbol: claiming.symbol,
+            tokenAmount: claiming.amount,
             userId,
             flowId,
         })
@@ -181,9 +192,9 @@ export const useHomePage = () => {
         awaitingSignatureRef.current = true
         message({
             messageToSign: initiated.messageToSign,
-            amount: claimAmount,
+            amount: claiming.amount,
             action: 'SIGN_MESSAGE',
-            tokenSymbol: currentCryptoSymbol,
+            tokenSymbol: claiming.symbol,
         })
     }
 
@@ -201,7 +212,8 @@ export const useHomePage = () => {
 
             if (event.data.action !== 'SIGNATURE') return
             awaitingSignatureRef.current = false
-            if (isHub || !walletAddress || !eligible) {
+            const claiming = claimedRef.current
+            if (isHub || !walletAddress || !claiming) {
                 setClaimState('failure')
                 return
             }
@@ -209,8 +221,8 @@ export const useHomePage = () => {
             const body: Parameters<typeof claimSubmit>[0] = {
                 walletAddress,
                 targetWalletAddress: walletAddress,
-                tokenSymbol: currentCryptoSymbol,
-                tokenAmount: claimAmount,
+                tokenSymbol: claiming.symbol,
+                tokenAmount: claiming.amount,
                 signature: event.data.signature,
                 message: event.data.message,
                 platform,
@@ -235,9 +247,6 @@ export const useHomePage = () => {
         window.addEventListener('message', handleMessage)
         return () => window.removeEventListener('message', handleMessage)
     }, [
-        claimAmount,
-        currentCryptoSymbol,
-        eligible,
         flowId,
         isHub,
         platform,

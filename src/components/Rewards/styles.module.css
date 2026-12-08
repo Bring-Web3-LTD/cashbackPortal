@@ -38,6 +38,16 @@
     white-space: nowrap;
 }
 
+/* Several assets: the block shrinks (down to its 120px floor) so the symbols
+   truncate before the button has to drop */
+.values_multi {
+    flex-shrink: 1;
+}
+
+.values_multi .asset_row {
+    max-width: 100%;
+}
+
 .card_label {
     font-size: var(--dashboard-card-label-f-s);
     font-weight: var(--dashboard-card-label-f-w);
@@ -55,18 +65,32 @@
     white-space: nowrap;
 }
 
-.asset_name {
+.asset_name,
+.asset_symbols {
     font-size: var(--dashboard-card-name-f-s, var(--dashboard-card-amount-f-s));
     font-weight: var(--dashboard-card-name-f-w, var(--dashboard-card-amount-f-w));
     line-height: var(--dashboard-card-name-l-h, var(--dashboard-card-amount-l-h));
     color: var(--dashboard-card-name-f-c, var(--dashboard-card-amount-f-c));
 }
 
-.amount {
+/* Several assets: the symbols are what gives way, with "…" */
+.asset_symbols {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.amount,
+.total {
     font-size: var(--dashboard-card-amount-f-s);
     font-weight: var(--dashboard-card-amount-f-w);
     line-height: var(--dashboard-card-amount-l-h);
     color: var(--dashboard-card-amount-f-c);
+}
+
+/* The total never drops or shrinks */
+.total {
+    flex-shrink: 0;
 }
 
 .badge {

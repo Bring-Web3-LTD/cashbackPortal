@@ -10,8 +10,11 @@ import {
     useBalance,
     selectEligible,
     selectPending,
+    selectEligibleAssets,
+    selectPendingAssets,
     selectFirstTimeUser,
     selectCanPairWallet,
+    MultiAsset,
 } from '../../hooks/useBalance'
 export type DashboardMode = 'cashback' | 'coupons'
 
@@ -42,12 +45,14 @@ const formatUsdBadge = (usd: number) => {
     return Math.max(0, usd).toLocaleString('en-US', { style: 'currency', currency: 'USD', ...digits })
 }
 
-// Both tiles show the $ badge (Figma dev note).
-const toTile = (token: Token | undefined, fallbackSymbol: string) => ({
+// Both tiles show the $ badge (Figma dev note). With two or more assets a
+// tile shows their symbols and "Total $x" below instead (multi), no badge.
+const toTile = (token: Token | undefined, fallbackSymbol: string, assets: MultiAsset | undefined) => ({
     amount: token?.tokenAmountDisplay ?? '0.00',
     symbol: token?.tokenSymbol ?? fallbackSymbol,
     name: token?.displayName ?? null,
     usd: formatUsdBadge(token?.totalEstimatedUsd ?? 0),
+    multi: assets ? { symbols: assets.symbols, total: formatUsdBadge(assets.totalUsd) } : null,
 })
 
 export const useDashboard = () => {
@@ -71,6 +76,7 @@ export const useDashboard = () => {
         coupons: t('coupons'),
         cashback: t('cashback'),
         pending: t('pending'),
+        total: (amount: string) => t('assetsTotal', 'Total {{amount}}', { amount }),
         // On a noClaim platform the tile opens the claim flow, which shows
         // the coming-soon sheet.
         claim: t('claim'),
@@ -87,8 +93,8 @@ export const useDashboard = () => {
         isHub: !!isHub,
         // Per-platform backend switch (/cache canPairWallet).
         showPairWallet: canPairOverride ?? selectCanPairWallet(data),
-        pending: toTile(pending, fallbackSymbol),
-        claim: toTile(eligible, fallbackSymbol),
+        pending: toTile(pending, fallbackSymbol, selectPendingAssets(data)),
+        claim: toTile(eligible, fallbackSymbol, selectEligibleAssets(data)),
         labels,
         goToPending: () => navigate('/pending'),
         goToMore: () => navigate('/history'),

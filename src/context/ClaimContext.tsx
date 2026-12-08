@@ -47,6 +47,11 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
     // back with the post-claim figure - zero - which then replaces the number
     // the user just claimed.
     const [submittedAmount, setSubmittedAmount] = useState<number | null>(null)
+    // The asset and amount the signature was asked for. The submit and the
+    // result use these, not the live balance: a refetch meanwhile can make the
+    // first asset with a balance another one (or none, after the claim).
+    const claimingRef = useRef<{ symbol: string; amount: number } | null>(null)
+    const [submittedSymbol, setSubmittedSymbol] = useState<string | null>(null)
     // SIGNATURE is a broadcast: the wallet answers the page, and the reply
     // carries nothing tying it to the request that asked for it. This provider
     // wraps the whole desktop tree, so without this gate it also answers the
@@ -87,17 +92,21 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
             if (!awaitingSignatureRef.current) return
             if (event.data.action === 'SIGNATURE') {
                 awaitingSignatureRef.current = false
+                const claiming = claimingRef.current
+                if (!claiming) return
+                const claimAmount = claiming.amount
                 sendAnalyticsEvent('claim_submit', {
                     category: 'user_action',
                     details: claimAmount,
                     process: 'submit'
                 })
                 setSubmittedAmount(claimAmount)
+                setSubmittedSymbol(claiming.symbol)
                 setStatusOpen(true)
                 const body: Parameters<typeof claimSubmit>[0] = {
                     walletAddress,
                     targetWalletAddress: walletAddress,
-                    tokenSymbol: currentCryptoSymbol,
+                    tokenSymbol: claiming.symbol,
                     tokenAmount: claimAmount,
                     signature: event.data.signature,
                     message: event.data.message,
@@ -134,7 +143,7 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
         window.addEventListener('message', handleMessage);
         return () => window.removeEventListener('message', handleMessage);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [claimAmount, currentCryptoSymbol, platform, queryClient, sendAnalyticsEvent, walletAddress]);
+    }, [platform, queryClient, sendAnalyticsEvent, walletAddress]);
 
     // Asks the API for the message to sign, then hands it to the parent page.
     const signMessage = async () => {
@@ -166,6 +175,7 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
 
         // Armed only here, so the listener answers this request and no other.
         awaitingSignatureRef.current = true
+        claimingRef.current = { symbol: currentCryptoSymbol, amount: claimAmount }
         message({ messageToSign, amount: claimAmount, action: 'SIGN_MESSAGE', tokenSymbol: currentCryptoSymbol })
     }
 
@@ -186,10 +196,10 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
             {children}
             <StatusModal
                 status={claimStatus}
-                tokenSymbol={currentCryptoSymbol}
+                tokenSymbol={claimStatus === 'claim' ? currentCryptoSymbol : submittedSymbol ?? currentCryptoSymbol}
                 amount={claimStatus === 'claim'
                     ? `${eligibleTokenAmount} ${currentCryptoSymbol}`
-                    : `${submittedAmount ?? claimAmount} ${currentCryptoSymbol}`}
+                    : `${submittedAmount ?? claimAmount} ${submittedSymbol ?? currentCryptoSymbol}`}
                 usdValue={eligibleTotalEstimatedUsd || undefined}
                 claimUrl={chromeStoreUrl}
                 address={walletAddress}
@@ -198,6 +208,7 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
                     setStatusOpen(false)
                     setClaimStatus('loading')
                     setSubmittedAmount(null)
+                    setSubmittedSymbol(null)
                 }}
             />
         </ClaimContext.Provider>
