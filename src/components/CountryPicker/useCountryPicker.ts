@@ -92,7 +92,7 @@ export const useCountryPicker = ({ currentCountry, onBack }: CountryPickerProps)
         labels: {
             back: t('back', 'Back'),
             title: t('countryPickerTitle', 'Country of residence'),
-            text: t('countryPickerText', 'Select your country of residence to see the assets available there.'),
+            text: t('countryPickerText', 'Select your country of residence. It decides which asset your rewards are paid in.'),
             search: t('countrySearch', 'Search country'),
             list: t('countryList', 'Countries'),
             noResults: t('countryNoResults', 'No countries found'),
