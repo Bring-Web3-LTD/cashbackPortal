@@ -43,7 +43,7 @@
   "countrySelectResidence": "Select country of residence",
   "countryChange": "{{country}}, change country of residence",
   "countryPickerTitle": "Country of residence",
-  "countryPickerText": "Select the country you’re in now to see the assets available there.",
+  "countryPickerText": "Select your country of residence to see the assets available there.",
   "countrySearch": "Search country",
   "countryList": "Countries",
   "countryNoResults": "No countries found",
