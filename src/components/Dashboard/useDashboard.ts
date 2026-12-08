@@ -10,9 +10,11 @@ import message from '../../utils/message'
 import { useBalance, selectFirstTimeUser, selectCanPairWallet } from '../../hooks/useBalance'
 import { useSkeletonPreview } from '../../hooks/useSkeletonPreview'
 import { ENV } from '../../config'
+import { useAssetCopy } from '../../hooks/useAssetCopy'
 
 export const useDashboard = () => {
     const { t } = useTranslation()
+    const asset = useAssetCopy()
     const {
         isHub,
         couponsEnabled,
@@ -79,7 +81,7 @@ export const useDashboard = () => {
             couponsTab: t('couponsTab'),
             cashbackTab: t('cashbackTab'),
             welcomeTitle: t('welcomeTitle'),
-            welcomeText: t('welcomeText'),
+            welcomeText: t('welcomeText', asset),
             pairWallet: t('pairWallet'),
             whatsThis: t('whatsThis'),
         },

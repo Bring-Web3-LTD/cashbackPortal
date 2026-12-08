@@ -120,7 +120,8 @@ export const useClaimModal = ({
         claimYourToken: t('claimYourToken', { symbol: tokenSymbol }),
         downloadWallet: t('downloadWallet'),
         comingSoonTitle: t('noClaimTitle'),
-        comingSoonMsg: t('noClaimText'),
+        // The balance being claimed, which can be another asset than the country's
+        comingSoonMsg: t('noClaimText', { context: tokenSymbol, symbol: tokenSymbol }),
         // Own key, not the shared gotIt: the mobile sheet's Figma says "Got It".
         noClaimBtn: t('noClaimBtn', 'Got It'),
     }

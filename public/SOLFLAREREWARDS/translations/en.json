@@ -2,6 +2,8 @@
   "title": "Rewards",
   "subtitle": "Shop online with any card. Earn rewards in PAX Gold (PAXG).",
   "noClaimTitle": "Claiming is coming soon",
-  "noClaimText": "Until then, your Gold is here and you are invited to keep earning.",
-  "welcomeText": "Start earning GOLD as part of your everyday shopping"
+  "noClaimText": "Until then, your {{symbol}} is here and you are invited to keep earning.",
+  "noClaimText_PAXG": "Until then, your Gold is here and you are invited to keep earning.",
+  "welcomeText": "Start earning {{symbol}} as part of your everyday shopping",
+  "welcomeText_PAXG": "Start earning GOLD as part of your everyday shopping"
 }
