@@ -9,9 +9,11 @@
 import { useRouteLoaderData } from 'react-router-dom'
 import { useNavigate } from '../../utils/carryParams'
 import { useTranslation } from 'react-i18next'
+import { useAssetCopy } from '../../hooks/useAssetCopy'
 
 export const useWhatsThis = () => {
     const { t } = useTranslation()
+    const asset = useAssetCopy()
     const navigate = useNavigate()
     const { chromeStoreUrl, isHub, noClaim, couponsEnabled } = useRouteLoaderData('root') as LoaderData
 
@@ -30,7 +32,7 @@ export const useWhatsThis = () => {
             { icon: 'shopping-bag.svg', title: t('cashback'), text: t('whatsThisCashback') },
             // A noClaim platform pays out itself: the claim card explains that.
             noClaim
-                ? { icon: 'wallet.svg', title: t('noClaimTitle'), text: t('noClaimText') }
+                ? { icon: 'wallet.svg', title: t('noClaimTitle'), text: t('noClaimText', asset) }
                 : { icon: 'wallet.svg', title: t('claim'), text: t('whatsThisClaim') },
         ],
         close,

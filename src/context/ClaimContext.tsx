@@ -186,6 +186,7 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
             {children}
             <StatusModal
                 status={claimStatus}
+                tokenSymbol={currentCryptoSymbol}
                 amount={claimStatus === 'claim'
                     ? `${eligibleTokenAmount} ${currentCryptoSymbol}`
                     : `${submittedAmount ?? claimAmount} ${currentCryptoSymbol}`}

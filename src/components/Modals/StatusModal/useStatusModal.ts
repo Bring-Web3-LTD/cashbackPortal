@@ -8,6 +8,7 @@
 import { useTranslation } from 'react-i18next'
 import message from '../../../utils/message'
 import { shortenWalletAddress } from '../../../utils/claimFlow'
+import { useAssetCopy } from '../../../hooks/useAssetCopy'
 
 export const CLAIM_STEPS = [1, 2, 3, 4] as const
 
@@ -17,10 +18,14 @@ interface Args {
     usdValue?: string | number
     /** `pairFailed` only: key for the reason, defaulting to email-not-found. */
     messageKey?: string
+    /** `comingSoon`: the token being claimed. Without it, the user's current asset. */
+    tokenSymbol?: string
 }
 
-export const useStatusModal = ({ closeFn, address, usdValue, messageKey }: Args) => {
+export const useStatusModal = ({ closeFn, address, usdValue, messageKey, tokenSymbol }: Args) => {
     const { t } = useTranslation()
+    const userAsset = useAssetCopy()
+    const asset = tokenSymbol ? { context: tokenSymbol, symbol: tokenSymbol } : userAsset
 
     return {
         close: () => {
@@ -47,7 +52,7 @@ export const useStatusModal = ({ closeFn, address, usdValue, messageKey }: Args)
             claimTitle: t('claimGuideTitle'),
             claimCta: t('claimGuideCta'),
             comingSoonTitle: t('noClaimTitle'),
-            comingSoonMsg: t('noClaimText'),
+            comingSoonMsg: t('noClaimText', asset),
             noClaimBtn: t('noClaimBtn', 'Keep Earning'),
         },
     }

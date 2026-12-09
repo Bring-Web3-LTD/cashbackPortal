@@ -28,6 +28,8 @@ interface Props extends Omit<ComponentProps<typeof Modal>, 'children' | 'label'>
     messageKey?: string
     /** `pairFailed` only: makes "Try Again" restart the flow rather than close. */
     onRetry?: () => void
+    /** `comingSoon`: the token being claimed, named in its text. */
+    tokenSymbol?: string
 }
 
 interface StatusProps { closeFn: () => void, labels: StatusLabels }
@@ -212,8 +214,8 @@ const shellOverrides = {
     '--custom-modal-radius': 'var(--modal-status-radius, var(--modal-radius))',
 }
 
-const StatusModal = ({ open, closeFn, status, amount, address, usdValue, claimUrl, messageKey, onRetry }: Props) => {
-    const { close, claimSteps, labels } = useStatusModal({ closeFn, address, usdValue, messageKey })
+const StatusModal = ({ open, closeFn, status, amount, address, usdValue, claimUrl, messageKey, onRetry, tokenSymbol }: Props) => {
+    const { close, claimSteps, labels } = useStatusModal({ closeFn, address, usdValue, messageKey, tokenSymbol })
 
     // What a screen reader announces as the dialog opens: the headline of the
     // card on show. Pair failed has no headline, so its message stands in.

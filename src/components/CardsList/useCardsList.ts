@@ -12,9 +12,11 @@ import fetchTerms from '../../utils/fetchTerms'
 import formatCashback from '../../utils/formatCashback'
 import injectCashback from '../../utils/injectCashback'
 import { injectSupportUrl } from '../../utils/supportUrl'
+import { isCountryCode, setKitCountry } from '../../utils/kitCountry'
 import { useRequestIdentity } from '../../hooks/useRequestIdentity'
 import { useAnalytics } from '../../hooks/useAnalytics'
 import type { RetailersMetadata } from '../../hooks/useRetailers'
+import { useResidencyCountry } from '../../hooks/useResidencyCountry'
 
 export interface CardsListProps {
     retailers: Retailer[]
@@ -34,7 +36,8 @@ export const useCardsList = ({
     hasNextPage,
     onFetchNextPage,
 }: CardsListProps) => {
-    const { platform, cryptoSymbols, flowId, supportUrl } = useRouteLoaderData('root') as LoaderData
+    const { platform, cryptoSymbols, flowId, supportUrl, isCab, extensionId, countryOfResidence, kitCountry } = useRouteLoaderData('root') as LoaderData
+    const residencyCountry = useResidencyCountry()
     const { identity, isIdentified } = useRequestIdentity()
     const { sendAnalyticsEvent } = useAnalytics()
 
@@ -128,6 +131,7 @@ export const useCardsList = ({
             itemId: activeRetailer.id,
             flowId,
             tokenSymbol: cryptoSymbols[0],
+            countryOfResidence: residencyCountry,
             ...identity,
         })
             .then((res) => {
@@ -140,7 +144,7 @@ export const useCardsList = ({
         return () => {
             cancelled = true
         }
-    }, [activeRetailer, isIdentified, identity, platform, flowId, cryptoSymbols])
+    }, [activeRetailer, isIdentified, identity, platform, flowId, cryptoSymbols, residencyCountry])
 
     // ── Handlers ──────────────────────────────────────────────────────
     const handleCardClick = (retailer: Retailer) => {
@@ -168,6 +172,15 @@ export const useCardsList = ({
             action: 'click',
             details: activeRetailer.displayName,
         })
+        // CAB: the first activation declares the country the portal showed.
+        // The desktop flow sends it with PORTAL_ACTIVATE; this flow posts no
+        // such message, so it hands the kit the country directly, and only
+        // when the kit answered at load that it has none: a stored country is
+        // the user's own and is never replaced from here. No answer is not
+        // "none": then nothing is sent.
+        if (isCab && kitCountry === 'none' && isCountryCode(countryOfResidence)) {
+            void setKitCountry(extensionId, countryOfResidence, countryOfResidence)
+        }
         setActiveRetailer(null)
         setActiveTerms('')
         setRedirectLink('')

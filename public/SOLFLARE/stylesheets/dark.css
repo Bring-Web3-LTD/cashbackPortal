@@ -263,6 +263,9 @@
     --modal-popup-terms-l-h: 16px;
     --modal-popup-terms-f-c: #66686E;
     --modal-popup-terms-link-f-c: #FFFFFF;
+    /* The country line under the terms line (rewards portal only). Its own
+       color: the terms line's gray is too dim for a new line of small text. */
+    --modal-popup-declaration-f-c: #B1B4BB;
 
     --modal-pair-title-f-s: 20px;
     --modal-pair-title-f-w: 700;

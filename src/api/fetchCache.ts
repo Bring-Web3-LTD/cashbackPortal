@@ -4,6 +4,8 @@ import { apiFetch, setSignedIn } from "./request"
 interface Body extends BackendRequestBody {
     type?: "default" | "aggregated"
     platform: string
+    /** Rewards platforms: the user's country of residence (useResidencyCountry) */
+    countryOfResidence?: string
 }
 
 interface Data {

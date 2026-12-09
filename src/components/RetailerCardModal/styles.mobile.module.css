@@ -343,6 +343,38 @@
     text-underline-position: from-font;
 }
 
+/* Country line under the terms line (rewards platforms): same size. It may
+   wrap, a long sentence must not push the sheet wider. The color is its own
+   token and falls back to the terms box's text color, not to the disclaimer's:
+   some themes draw the disclaimer dimmer than small text may be. */
+.footer .declaration {
+    font-size: var(--retailer-modal-disclaimer-f-s);
+    line-height: var(--retailer-modal-disclaimer-l-h);
+    color: var(--retailer-modal-declaration-f-c, var(--retailer-modal-terms-body-f-c));
+}
+
+/* Country picker: takes the body's place under the header and fills the
+   sheet. Its colors are the sheet's own tokens. */
+.picker {
+    box-sizing: border-box;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    padding: 8px 16px 16px;
+    --country-picker-back-f-c: var(--retailer-modal-terms-body-f-c);
+    --country-picker-back-hover-f-c: var(--retailer-modal-header-title-f-c);
+    --country-picker-title-f-c: var(--retailer-modal-header-title-f-c);
+    --country-picker-text-f-c: var(--retailer-modal-terms-body-f-c);
+    --country-picker-row-f-c: var(--retailer-modal-name-f-c);
+    --country-picker-row-hover-bg: var(--search-dropdown-hover-bg);
+    /* The field has no fill, so its border is the only edge it has: the text
+       color, not the search bar's border, which is too faint to be that edge.
+       The placeholder likewise, to stay readable. */
+    --country-picker-search-border-c: var(--retailer-modal-terms-body-f-c);
+    --country-picker-search-radius: var(--search-bar-radius, 8px);
+    --country-picker-placeholder-f-c: var(--retailer-modal-terms-body-f-c);
+}
+
 /* Focused only so a screen reader announces the sheet and Tab starts inside
    it. It is not a control, so it draws no ring. */
 .panel:focus {

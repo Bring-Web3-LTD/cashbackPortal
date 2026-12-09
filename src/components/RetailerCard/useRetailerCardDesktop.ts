@@ -17,6 +17,7 @@ import { getInitials } from '../../utils/getInitials'
 import { useAnalytics } from '../../hooks/useAnalytics'
 import { useWalletAddress } from '../../hooks/useWalletAddress'
 import { useRequestIdentity } from '../../hooks/useRequestIdentity'
+import { useResidencyCountry } from '../../hooks/useResidencyCountry'
 
 const isBigCashback = (symbol: string, amount: number) => {
     switch (symbol) {
@@ -74,6 +75,7 @@ export const useRetailerCardDesktop = ({
 }: Args) => {
     const { t } = useTranslation()
     const { platform, cryptoSymbols, flowId, iconsPath, supportUrl, isCab } = useRouteLoaderData('root') as LoaderData
+    const countryOfResidence = useResidencyCountry()
     const { isTester } = useWalletAddress()
     const { identity, isIdentified } = useRequestIdentity()
     const { sendAnalyticsEvent } = useAnalytics()
@@ -112,6 +114,7 @@ export const useRetailerCardDesktop = ({
             itemId: id,
             flowId,
             tokenSymbol: cryptoSymbols[0],
+            countryOfResidence,
             ...identity,
         }
 

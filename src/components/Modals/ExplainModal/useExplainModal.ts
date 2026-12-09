@@ -8,11 +8,13 @@
  */
 import { useTranslation } from 'react-i18next'
 import { useRouteLoaderData } from 'react-router-dom'
+import { useAssetCopy } from '../../../hooks/useAssetCopy'
 
 const CARDS = ['coupons', 'cashback', 'claim'] as const
 
 export const useExplainModal = () => {
     const { t } = useTranslation()
+    const asset = useAssetCopy()
     const { noClaim, couponsEnabled } = useRouteLoaderData('root') as LoaderData
 
     return {
@@ -21,7 +23,7 @@ export const useExplainModal = () => {
             icon: `explain-${card}.svg`,
             // A noClaim platform pays out itself: the claim card explains that.
             title: noClaim && card === 'claim' ? t('noClaimTitle') : t(`explain_${card}_title`),
-            text: noClaim && card === 'claim' ? t('noClaimText') : t(`explain_${card}_text`),
+            text: noClaim && card === 'claim' ? t('noClaimText', asset) : t(`explain_${card}_text`),
         })),
         labels: {
             title: couponsEnabled ? t('explainTitle') : t('explainCashbackTitle'),
