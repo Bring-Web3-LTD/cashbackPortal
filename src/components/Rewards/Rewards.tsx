@@ -11,11 +11,20 @@ import { useRewardsDesktop } from './useRewardsDesktop'
 type CardFit = ReturnType<typeof useRewardsDesktop>['pendingCard']
 type CardValues = ReturnType<typeof useRewardsDesktop>['pendingValues']
 
-/** Label over the asset row: name, token amount, $ badge on one baseline. */
+/**
+ * Label over the asset row: name, token amount, $ badge on one baseline. With
+ * two or more assets: their symbols, which truncate first, then the total,
+ * which never drops (it takes the amount's place in the fit).
+ */
 const Values = ({ card, label, values }: { card: CardFit; label: string; values: CardValues }) => (
-    <div className={styles.values}>
+    <div className={`${styles.values} ${values.multi ? styles.values_multi : ''}`}>
         <div className={styles.card_label}>{label}</div>
-        <div className={styles.asset_row}>
+        {values.multi ? (
+            <div className={styles.asset_row}>
+                <span className={styles.asset_symbols} title={values.multi.symbols}>{values.multi.symbols}</span>
+                <span ref={card.amountRef} className={styles.total}>{values.multi.total}</span>
+            </div>
+        ) : <div className={styles.asset_row}>
             {card.fit.name && values.name ? (
                 <span ref={card.nameRef} className={styles.asset_name}>{values.name}</span>
             ) : null}
@@ -25,7 +34,7 @@ const Values = ({ card, label, values }: { card: CardFit; label: string; values:
             {card.fit.badge ? (
                 <span ref={card.badgeRef} className={styles.badge}>{values.usd}</span>
             ) : null}
-        </div>
+        </div>}
     </div>
 )
 

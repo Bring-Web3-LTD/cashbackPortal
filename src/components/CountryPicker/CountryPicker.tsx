@@ -65,9 +65,16 @@ const CountryPicker = (props: CountryPickerProps) => {
                     onKeyDown={onSearchKeyDown}
                 />
             </div>
+            {/* Seen only: the status below is what a screen reader hears */}
+            {savingCode &&
+                <p className={styles.saving} aria-hidden="true">
+                    <span className={styles.spinner} />
+                    {labels.saving}
+                </p>
+            }
             {failed && <p className={styles.error} role="alert">{labels.error}</p>}
             {/* Always on the page, so a screen reader hears it fill in */}
-            <p className={countries.length ? 'sr_only' : styles.empty} role="status">
+            <p className={countries.length || savingCode ? 'sr_only' : styles.empty} role="status">
                 {savingCode ? labels.saving : countries.length ? '' : labels.noResults}
             </p>
             <ul
@@ -96,7 +103,6 @@ const CountryPicker = (props: CountryPickerProps) => {
                                 <img loading="lazy" decoding="async" src={flag} alt="" width={20} height={20} />
                             </span>
                             <span className={styles.name}>{name}</span>
-                            {savingCode === code && <span className={styles.spinner} aria-hidden="true" />}
                         </button>
                     </li>
                 ))}

@@ -105,6 +105,13 @@
     --dashboard-card-amount-f-w: 600;
     --dashboard-card-amount-l-h: 18px;
     --dashboard-card-amount-f-c: #A8ADBF;
+    /* Several assets: as the name and the amount (DEFAULT sets Core's) */
+    --dashboard-card-symbols-f-s: 18px;
+    --dashboard-card-symbols-l-h: 24px;
+    --dashboard-card-total-f-s: 13px;
+    --dashboard-card-total-f-w: 600;
+    --dashboard-card-total-l-h: 18px;
+    --dashboard-card-total-f-c: #A8ADBF;
 
     --dashboard-badge-bg: #1A1A1A;
     --dashboard-badge-radius: 8px;

@@ -392,6 +392,13 @@
     --dashboard-card-amount-f-w: 700;
     --dashboard-card-amount-l-h: 18px;
     --dashboard-card-amount-f-c: #AEB0BB;
+    /* Several assets (Figma), over DEFAULT's Core values */
+    --dashboard-card-symbols-f-s: 17px;
+    --dashboard-card-symbols-l-h: 21px;
+    --dashboard-card-total-f-s: 14px;
+    --dashboard-card-total-f-w: 600;
+    --dashboard-card-total-l-h: 17px;
+    --dashboard-card-total-f-c: #AEB0BB;
     --dashboard-card-label-disabled-f-w: 700;
     --dashboard-card-label-disabled-l-h: 20px;
     --dashboard-card-label-disabled-f-c: #66686E;

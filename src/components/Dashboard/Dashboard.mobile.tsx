@@ -6,6 +6,31 @@ import styles from './styles.mobile.module.css'
 
 const TABS: DashboardMode[] = ['coupons', 'cashback']
 
+type Tile = ReturnType<typeof useDashboard>['pending']
+
+/**
+ * One asset: its amount and symbol, its name below, the $ badge in the corner.
+ * Two or more: their symbols (cut with "…") and "Total $x" below, no badge.
+ */
+const TileValue = ({ tile, total }: { tile: Tile; total: (amount: string) => string }) =>
+    tile.multi ? (
+        <span className={styles.tileValue}>
+            <span className={styles.symbols}>{tile.multi.symbols}</span>
+            <span className={styles.total}>{total(tile.multi.total)}</span>
+        </span>
+    ) : (
+        <>
+            <span className={styles.usd}>{tile.usd}</span>
+            <span className={styles.tileValue}>
+                <span className={styles.amountRow}>
+                    <span className={styles.amount}>{tile.amount}</span>
+                    <span className={styles.symbol}>{tile.symbol}</span>
+                </span>
+                {tile.name ? <span className={styles.name}>{tile.name}</span> : null}
+            </span>
+        </>
+    )
+
 const Dashboard = ({ mode, onModeChange, onClaim, onPairWallet }: DashboardProps) => {
     const {
         firstTimeUser,
@@ -72,25 +97,11 @@ const Dashboard = ({ mode, onModeChange, onClaim, onPairWallet }: DashboardProps
                 <>
                     <button type="button" className={styles.tile} onClick={goToPending}>
                         <span className={styles.tileLabel}>{labels.pending}</span>
-                        <span className={styles.usd}>{pending.usd}</span>
-                        <span className={styles.tileValue}>
-                            <span className={styles.amountRow}>
-                                <span className={styles.amount}>{pending.amount}</span>
-                                <span className={styles.symbol}>{pending.symbol}</span>
-                            </span>
-                            {pending.name ? <span className={styles.name}>{pending.name}</span> : null}
-                        </span>
+                        <TileValue tile={pending} total={labels.total} />
                     </button>
                     <button type="button" className={`${styles.tile} ${styles.tileClaim}`} onClick={onClaim}>
                         <span className={styles.tileLabel}>{labels.claim}</span>
-                        <span className={styles.usd}>{claim.usd}</span>
-                        <span className={styles.tileValue}>
-                            <span className={styles.amountRow}>
-                                <span className={styles.amount}>{claim.amount}</span>
-                                <span className={styles.symbol}>{claim.symbol}</span>
-                            </span>
-                            {claim.name ? <span className={styles.name}>{claim.name}</span> : null}
-                        </span>
+                        <TileValue tile={claim} total={labels.total} />
                     </button>
                 </>
             )}

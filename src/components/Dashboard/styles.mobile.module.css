@@ -149,6 +149,26 @@
     overflow-wrap: anywhere;
 }
 
+/* Several assets: the symbols on one line, cut with "…" */
+.symbols {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--dashboard-amount-f-c, #F5F8FF);
+    font-size: var(--dashboard-symbols-f-s, var(--dashboard-amount-f-s, 15px));
+    font-weight: var(--dashboard-symbols-f-w, var(--dashboard-amount-f-w, 500));
+    line-height: var(--dashboard-symbols-l-h, var(--dashboard-amount-l-h, 20px));
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* "Total $x" under the symbols, in the asset name's place */
+.total {
+    color: var(--dashboard-symbol-f-c, #B1B4BB);
+    font-size: var(--dashboard-name-f-s, 10px);
+    line-height: var(--dashboard-name-l-h, 12px);
+    white-space: nowrap;
+}
+
 /* $ value badge, pinned to the label row (Figma: ignores auto layout). */
 .usd {
     position: absolute;
