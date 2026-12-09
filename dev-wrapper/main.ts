@@ -55,6 +55,8 @@ const PROVIDER_API: Record<string, { url?: string; key?: string }> = {
     // SolflareRewards portal key (platform 13, SOLFLAREREWARDS theme, claimType noClaim) — the
     // in-repo stand-in for the standalone portal on rewrds.xyz.
     solflareRewards: { url: env.VITE_PORTAL_API_SOLFLAREREWARDS, key: env.VITE_PORTAL_API_KEY_SOLFLAREREWARDS },
+    // EckoRewards key (platform 14): the CAB, no wallet. The wrapper plays the kit.
+    eckoRewards: { url: env.VITE_PORTAL_API_ECKOREWARDS, key: env.VITE_PORTAL_API_KEY_ECKOREWARDS },
 }
 
 // The API URL has the shape `https://host/<stage>/v1/extension/check/portal`.
@@ -724,11 +726,12 @@ function applyPortalFlags(flags: Record<string, boolean>) {
         backendFlags[name] = value
         if (!overrides.has(name)) el.checked = value
     }
-    // CAB: the kit answers the portal's GET_USER_ID with the userId it created
-    // at install. That request is posted inside the iframe, so the wrapper
-    // cannot hear it; PORTAL_FLAGS proves the portal is up and listening, so
-    // answer unasked here. The portal keeps the first userId it gets.
-    if (overrides.get('isCab')) postToPortal({ action: 'USER_ID', userId: CAB_USER_ID }, 'kit userId')
+    // CAB (the eckoRewards provider, or the isCab flag on any other): the kit
+    // answers the portal's GET_USER_ID with the userId it created at install.
+    // That request is posted inside the iframe, so the wrapper cannot hear it;
+    // PORTAL_FLAGS proves the portal is up and listening, so answer unasked
+    // here. The portal keeps the first userId it gets.
+    if (overrides.get('isCab') || activeProvider === 'eckoRewards') postToPortal({ action: 'USER_ID', userId: CAB_USER_ID }, 'kit userId')
 }
 
 const startConnectedEl = $<HTMLInputElement>('startConnected')
@@ -900,7 +903,7 @@ const wallet = createMockWallet({
 // `wallet` above is the in-page mock. The bridge always talks to a single
 // `MockWallet` reference, so we wrap a proxy that forwards to whichever
 // adapter the user picks in the sidebar (mock | nightly | ...).
-type WalletProviderId = 'mock' | 'nightly' | 'solflare' | 'yoroi' | 'gero' | 'casper' | 'ecko' | 'ready' | 'solflareRewards'
+type WalletProviderId = 'mock' | 'nightly' | 'solflare' | 'yoroi' | 'gero' | 'casper' | 'ecko' | 'ready' | 'solflareRewards' | 'eckoRewards'
 const WALLET_PROVIDER_KEY = 'bring-dev-wrapper:wallet-provider'
 
 const mockAdapter = wallet
@@ -978,8 +981,11 @@ const solflareRewardsAdapter: MockWallet = {
     },
 }
 
-// 'bring' was renamed to 'solflareRewards' (TODO#736): keep a saved selection working
-const savedProvider = localStorage.getItem(WALLET_PROVIDER_KEY)
+// ?provider= picks the provider on load (how an automated run opens one), else the
+// saved one. 'bring' was renamed to 'solflareRewards' (TODO#736): keep a saved selection working
+const urlProvider = new URLSearchParams(location.search).get('provider')
+const savedProvider = ([...walletProviderEl.options].some(o => o.value === urlProvider) ? urlProvider : null)
+    ?? localStorage.getItem(WALLET_PROVIDER_KEY)
 const initialProvider = ((savedProvider === 'bring' ? 'solflareRewards' : savedProvider) as WalletProviderId | null) ?? 'mock'
 walletProviderEl.value = initialProvider
 let activeProvider: WalletProviderId = initialProvider
@@ -1138,12 +1144,14 @@ const applyProviderUi = () => {
     standaloneRowEl.hidden = !standalone
     hintWrapperEl.hidden = standalone
     hintStandaloneEl.hidden = !standalone
+    // The CAB has no wallet either: the kit's userId is its shopper (applyPortalFlags)
+    const noWallet = standalone || activeProvider === 'eckoRewards'
     // identityStart is left to syncIdentityUi, the one place its rule lives
     for (const id of ['wallet', 'startConnected', 'manualConnect', 'walletName', 'walletEmoji']) {
-        $<HTMLInputElement | HTMLButtonElement>(id).disabled = standalone
+        $<HTMLInputElement | HTMLButtonElement>(id).disabled = noWallet
     }
     // No sign-in to simulate: on rewrds.xyz the portal signs in by itself (#702)
-    walletBtn.hidden = standalone
+    walletBtn.hidden = noWallet
     setWalletButton(walletBtn.dataset.state === 'connected' ? walletEl.value.trim() || null : null)
     walletLabelEl.textContent = isSolflareRewards() ? 'Email' : 'Wallet address'
     if (isSolflareRewards()) {
@@ -1153,6 +1161,10 @@ const applyProviderUi = () => {
         return
     }
     walletEl.type = 'text'
+    if (activeProvider === 'eckoRewards') {
+        walletEl.placeholder = '(no wallet: the CAB is the kit userId)'
+        return
+    }
     const isExternal = activeProvider !== 'mock'
     // External wallets supply their own address; the input becomes a display.
     walletEl.readOnly = isExternal
@@ -1249,8 +1261,8 @@ if (startConnected) {
             setWalletButton(DEFAULT_WALLET.trim())
             void mockAdapter.connect(DEFAULT_WALLET.trim())
         }
-    } else if (activeProvider === 'solflareRewards') {
-        // Standalone: the portal fetches its own session, no wallet to bring up
+    } else if (activeProvider === 'solflareRewards' || activeProvider === 'eckoRewards') {
+        // Standalone, or the CAB: no wallet to bring up
     } else {
         iframeEl.addEventListener('load', () => { void bridge.connect(connectOverride()) }, { once: true })
     }

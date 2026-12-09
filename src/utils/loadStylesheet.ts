@@ -8,6 +8,8 @@
    Calling again with a different `theme` swaps the tags so the
  * UI re-paints (used by `SESSION_UPDATE` re-syncs).
  */
+import { publicPath } from './publicPath'
+
 const ALLOWED_THEMES = ['light', 'dark'] as const
 type Theme = (typeof ALLOWED_THEMES)[number]
 export type StylesheetMode = 'desktop' | 'mobile'
@@ -36,7 +38,8 @@ export const loadStylesheet = (theme: string, platform: string, mode: Stylesheet
     const safePlatform = normalizePlatform(platform)
     const base = basePlatform(safePlatform)
 
-    const set = (id: string, href: string, beforeId?: string) => {
+    const set = (id: string, path: string, beforeId?: string) => {
+        const href = publicPath(path)
         const existing = document.getElementById(id) as HTMLLinkElement | null
         if (existing) {
             if (existing.href.endsWith(href)) return

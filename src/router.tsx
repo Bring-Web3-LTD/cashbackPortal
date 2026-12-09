@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router-dom';
 import Layout from './layout/Layout';
 import { HomeDispatcher, HistoryDispatcher, PendingDispatcher, FaqDispatcher, WhatsThisDispatcher } from './dispatchers';
 import ErrorMessage from './components/ErrorMessage/ErrorMessage';
+import NotFound from './pages/NotFound/NotFound';
 import i18n from 'i18next';
 import { loadPlatformNamespace } from './utils/i18n';
 import fetchToken from './api/fetchToken';
@@ -13,6 +14,7 @@ import { basePlatform, loadStylesheet, normalizePlatform } from './utils/loadSty
 import { selectVariant } from './utils/ABTest/platform-variants';
 import { enableSessionCookies } from './api/request';
 import { landingRedirect } from './utils/campaignId';
+import { publicPath } from './utils/publicPath';
 import { askKitCountry } from './utils/kitCountry';
 
 // How long the CAB's second verify (with the extension's country) may hold the first render
@@ -118,10 +120,10 @@ const rootLoader = async () => {
             res.info.isTester = !!res.info.isTester
         }
 
-        const iconsBase = useMobilePortal ? `/${stylePlatform}/mobile/icons` : `/${stylePlatform}/icons`
-        const defaultIconsBase = useMobilePortal ? `/DEFAULT/mobile/icons` : `/DEFAULT/icons`
+        const iconsBase = publicPath(useMobilePortal ? `/${stylePlatform}/mobile/icons` : `/${stylePlatform}/icons`)
+        const defaultIconsBase = publicPath(useMobilePortal ? `/DEFAULT/mobile/icons` : `/DEFAULT/icons`)
         const baseStylePlatform = basePlatform(stylePlatform)
-        const baseIconsBase = baseStylePlatform && (useMobilePortal ? `/${baseStylePlatform}/mobile/icons` : `/${baseStylePlatform}/icons`)
+        const baseIconsBase = baseStylePlatform && publicPath(useMobilePortal ? `/${baseStylePlatform}/mobile/icons` : `/${baseStylePlatform}/icons`)
 
         const userId = getUserId(res.info.platform)
         const variant = selectVariant(userId, platform)
@@ -190,10 +192,10 @@ const rootLoader = async () => {
         setCurrencyFormat(devPlatform)
         await loadPlatformNamespace(devPlatform, useMobilePortal)
 
-        const iconsBase = useMobilePortal ? `/${stylePlatform}/mobile/icons` : `/${stylePlatform}/icons`
-        const defaultIconsBase = useMobilePortal ? `/DEFAULT/mobile/icons` : `/DEFAULT/icons`
+        const iconsBase = publicPath(useMobilePortal ? `/${stylePlatform}/mobile/icons` : `/${stylePlatform}/icons`)
+        const defaultIconsBase = publicPath(useMobilePortal ? `/DEFAULT/mobile/icons` : `/DEFAULT/icons`)
         const baseStylePlatform = basePlatform(stylePlatform)
-        const baseIconsBase = baseStylePlatform && (useMobilePortal ? `/${baseStylePlatform}/mobile/icons` : `/${baseStylePlatform}/icons`)
+        const baseIconsBase = baseStylePlatform && publicPath(useMobilePortal ? `/${baseStylePlatform}/mobile/icons` : `/${baseStylePlatform}/icons`)
 
 
         const userId = getUserId(dev.platform)
@@ -260,8 +262,17 @@ const router = createBrowserRouter([
                 path: 'whats-this',
                 element: <WhatsThisDispatcher />,
             },
+            {
+                // Under the root, so an unknown path still gets the session,
+                // the theme and the layout instead of the bare error screen.
+                path: '*',
+                element: <NotFound />,
+            },
         ],
     },
-]);
+], {
+    // `/` normally; `/<env>` when built with `vite build --base=/<env>/`
+    basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
+});
 
 export default router;
