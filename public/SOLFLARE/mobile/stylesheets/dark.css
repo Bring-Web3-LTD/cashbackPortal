@@ -283,6 +283,10 @@
     --dashboard-amount-f-s: 14px;
     --dashboard-amount-f-w: 700;
     --dashboard-amount-l-h: 20px;
+    /* Several assets: the symbols line (Figma) */
+    --dashboard-symbols-f-s: 13px;
+    --dashboard-symbols-f-w: 700;
+    --dashboard-symbols-l-h: 16px;
     --dashboard-brand-f-s: 12px;
     --dashboard-brand-f-w: 700;
     --dashboard-brand-l-h: 15px;

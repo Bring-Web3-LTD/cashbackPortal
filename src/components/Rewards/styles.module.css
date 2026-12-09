@@ -65,32 +65,40 @@
     white-space: nowrap;
 }
 
-.asset_name,
-.asset_symbols {
+.asset_name {
     font-size: var(--dashboard-card-name-f-s, var(--dashboard-card-amount-f-s));
     font-weight: var(--dashboard-card-name-f-w, var(--dashboard-card-amount-f-w));
     line-height: var(--dashboard-card-name-l-h, var(--dashboard-card-amount-l-h));
     color: var(--dashboard-card-name-f-c, var(--dashboard-card-amount-f-c));
 }
 
-/* Several assets: the symbols are what gives way, with "…" */
+/* Several assets: the symbols are what gives way, with "…". Styled as the
+   asset name unless the theme sets its own symbols style */
 .asset_symbols {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+    font-size: var(--dashboard-card-symbols-f-s, var(--dashboard-card-name-f-s, var(--dashboard-card-amount-f-s)));
+    font-weight: var(--dashboard-card-symbols-f-w, var(--dashboard-card-name-f-w, var(--dashboard-card-amount-f-w)));
+    line-height: var(--dashboard-card-symbols-l-h, var(--dashboard-card-name-l-h, var(--dashboard-card-amount-l-h)));
+    color: var(--dashboard-card-symbols-f-c, var(--dashboard-card-name-f-c, var(--dashboard-card-amount-f-c)));
 }
 
-.amount,
-.total {
+.amount {
     font-size: var(--dashboard-card-amount-f-s);
     font-weight: var(--dashboard-card-amount-f-w);
     line-height: var(--dashboard-card-amount-l-h);
     color: var(--dashboard-card-amount-f-c);
 }
 
-/* The total never drops or shrinks */
+/* The total never drops or shrinks. Styled as the amount unless the theme
+   sets its own total style */
 .total {
     flex-shrink: 0;
+    font-size: var(--dashboard-card-total-f-s, var(--dashboard-card-amount-f-s));
+    font-weight: var(--dashboard-card-total-f-w, var(--dashboard-card-amount-f-w));
+    line-height: var(--dashboard-card-total-l-h, var(--dashboard-card-amount-l-h));
+    color: var(--dashboard-card-total-f-c, var(--dashboard-card-amount-f-c));
 }
 
 .badge {

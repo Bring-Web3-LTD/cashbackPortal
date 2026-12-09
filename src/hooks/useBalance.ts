@@ -44,7 +44,7 @@ export const selectPending = (data: BalanceResponse | undefined) =>
     firstHeld(data?.data?.totalPendings)
 
 export interface MultiAsset {
-    /** The symbols, comma separated, in the backend's order */
+    /** The symbols, comma separated, alphabetical so every card lists them alike */
     symbols: string
     /** The sum of the assets' dollar values */
     totalUsd: number
@@ -59,7 +59,8 @@ const toMultiAsset = (tokens: Token[] | undefined): MultiAsset | undefined => {
     const held = (tokens ?? []).filter(token => token.tokenAmount > 0)
     if (held.length < 2) return undefined
     return {
-        symbols: held.map(token => token.tokenSymbol).join(', '),
+        // The backend orders pending by purchase and claimable by symbol
+        symbols: held.map(token => token.tokenSymbol).sort((a, b) => a.localeCompare(b)).join(', '),
         totalUsd: held.reduce((sum, token) => sum + (token.totalEstimatedUsd || 0), 0),
     }
 }
