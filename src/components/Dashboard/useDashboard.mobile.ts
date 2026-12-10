@@ -47,19 +47,30 @@ const formatUsdBadge = (usd: number) => {
 
 // Both tiles show the $ badge (Figma dev note). With two or more assets a
 // tile shows their symbols and "Total $x" below instead (multi), no badge.
-const toTile = (token: Token | undefined, fallbackSymbol: string, assets: MultiAsset | undefined) => ({
-    amount: token?.tokenAmountDisplay ?? '0.00',
-    symbol: token?.tokenSymbol ?? fallbackSymbol,
-    name: token?.displayName ?? null,
-    usd: formatUsdBadge(token?.totalEstimatedUsd ?? 0),
-    multi: assets ? { symbols: assets.symbols, total: formatUsdBadge(assets.totalUsd) } : null,
-})
+// With no balance there is no token row, so the name comes from the
+// platform's asset list in the portal token (Figma shows it at 0 too).
+const toTile = (
+    token: Token | undefined,
+    fallbackSymbol: string,
+    assets: MultiAsset | undefined,
+    cryptoTokens: CryptoToken[] | undefined,
+) => {
+    const symbol = token?.tokenSymbol ?? fallbackSymbol
+    return {
+        amount: token?.tokenAmountDisplay ?? '0.00',
+        symbol,
+        name: token?.displayName ?? cryptoTokens?.find(ct => ct.symbol === symbol)?.displayName ?? null,
+        usd: formatUsdBadge(token?.totalEstimatedUsd ?? 0),
+        multi: assets ? { symbols: assets.symbols, total: formatUsdBadge(assets.totalUsd) } : null,
+    }
+}
 
 export const useDashboard = () => {
     const { t } = useTranslation()
     const navigate = useNavigate()
     const {
         cryptoSymbols,
+        cryptoTokens,
         couponsEnabled,
         isHub,
         firstTimeUser: firstTimeOverride,
@@ -93,8 +104,8 @@ export const useDashboard = () => {
         isHub: !!isHub,
         // Per-platform backend switch (/cache canPairWallet).
         showPairWallet: canPairOverride ?? selectCanPairWallet(data),
-        pending: toTile(pending, fallbackSymbol, selectPendingAssets(data)),
-        claim: toTile(eligible, fallbackSymbol, selectEligibleAssets(data)),
+        pending: toTile(pending, fallbackSymbol, selectPendingAssets(data), cryptoTokens),
+        claim: toTile(eligible, fallbackSymbol, selectEligibleAssets(data), cryptoTokens),
         labels,
         goToPending: () => navigate('/pending'),
         goToMore: () => navigate('/history'),
