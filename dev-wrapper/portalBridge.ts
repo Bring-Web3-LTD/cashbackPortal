@@ -7,7 +7,7 @@
  * passed in (MetaMask, ethers signer, …).
  *
  * Protocol summary:
- *   ← from portal: { from: 'bringweb3', action: 'LOGIN' | 'SIGN_MESSAGE' | 'POPUP_CLOSED' | 'PORTAL_FLAGS', ... }
+ *   ← from portal: { from: 'bringweb3', action: 'LOGIN' | 'SIGN_MESSAGE' | 'POPUP_CLOSED' | 'RELOAD' | 'PORTAL_FLAGS', ... }
  *   → to portal:   { to:   'bringweb3', action: 'SESSION_UPDATE' | 'SIGNATURE' | 'ABORT_SIGN_MESSAGE', ... }
  */
 
@@ -113,6 +113,8 @@ export function createPortalBridge(opts: PortalBridgeOptions) {
     const onMessage = (event: MessageEvent) => {
         const data = event.data as { from?: string; to?: string; action?: string; [k: string]: unknown }
         if (!data || data.from !== PORTAL_TAG || !data.action) return
+        // Only the portal iframe drives the wrapper.
+        if (event.source !== iframe.contentWindow) return
         // Ignore our own outbound messages echoed back.
         if (data.to === PORTAL_TAG) return
 
@@ -127,6 +129,11 @@ export function createPortalBridge(opts: PortalBridgeOptions) {
                 break
             case 'POPUP_CLOSED':
                 // Visibility only.
+                break
+            case 'RELOAD':
+                // Back from installing the extension: a fresh page and token,
+                // like the real wrappers do.
+                window.location.reload()
                 break
             case 'PORTAL_FLAGS': {
                 const flags: Record<string, boolean> = {}

@@ -76,7 +76,7 @@ export const useRetailerCardDesktop = ({
     const { t } = useTranslation()
     const { platform, cryptoSymbols, flowId, iconsPath, supportUrl, isCab } = useRouteLoaderData('root') as LoaderData
     const countryOfResidence = useResidencyCountry()
-    const { isTester } = useWalletAddress()
+    const { isTester, kitMissing } = useWalletAddress()
     const { identity, isIdentified } = useRequestIdentity()
     const { sendAnalyticsEvent } = useAnalytics()
     const [fallbackLogo, setFallbackLogo] = useState('')
@@ -136,6 +136,11 @@ export const useRetailerCardDesktop = ({
         if (!isIdentified) {
             // The CAB has no wallet to connect: open the card with its shop
             // button still loading, and activate once the kit's userId lands.
+            // With no kit to answer, ask the user to install the extension.
+            if (isCab && kitMissing) {
+                setLoginModalState('open')
+                return
+            }
             if (isCab) {
                 setModalState('loading')
                 setReopenAfterConnect(true)
@@ -160,6 +165,24 @@ export const useRetailerCardDesktop = ({
         handleClick()
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [reopenAfterConnect, isIdentified])
+
+    // CAB: the card was opened while the kit was still being asked, and the
+    // kit never answered. Swap the loading card for the install popup.
+    useEffect(() => {
+        if (!isCab || !kitMissing || !reopenAfterConnect) return
+        setReopenAfterConnect(false)
+        setModalState('close')
+        setLoginModalState('open')
+    }, [isCab, kitMissing, reopenAfterConnect])
+
+    // CAB: the kit answered after all while the install popup was up (a slow
+    // extension start). The extension is there, so go on to the store card.
+    useEffect(() => {
+        if (!isCab || !isIdentified || loginModalState === 'close') return
+        setLoginModalState('close')
+        handleClick()
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isCab, isIdentified, loginModalState])
 
     useEffect(() => {
         if (!termsUrl || terms.length || modalState === 'close') return
@@ -204,5 +227,6 @@ export const useRetailerCardDesktop = ({
         loginOpen: loginModalState !== 'close',
         onConnect: () => setReopenAfterConnect(true),
         closeLogin: () => setLoginModalState('close'),
+        installPrompt: isCab,
     }
 }
