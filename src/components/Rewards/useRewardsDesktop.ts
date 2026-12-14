@@ -75,20 +75,30 @@ const useCardFit = (hasName: boolean) => {
 
 // With two or more assets the card shows their symbols and the summed dollar
 // value instead (multi), with no name and no $ badge.
-const toCard = (token: Token | undefined, fallbackSymbol: string, assets: MultiAsset | undefined) => ({
-    // Rounding the raw number renders 0.006 as "0.01", which reads as
-    // claimable when it is under the minimum.
-    amount: token?.tokenAmountDisplay ?? '0.00',
-    symbol: token?.tokenSymbol || fallbackSymbol,
-    name: assets ? null : token?.displayName ?? null,
-    usd: formatCurrency(token?.totalEstimatedUsd ?? 0),
-    multi: assets ? { symbols: assets.symbols, total: formatCurrency(assets.totalUsd) } : null,
-})
+// With no balance there is no token row, so the name comes from the
+// platform's asset list in the portal token.
+const toCard = (
+    token: Token | undefined,
+    fallbackSymbol: string,
+    assets: MultiAsset | undefined,
+    cryptoTokens: CryptoToken[] | undefined,
+) => {
+    const symbol = token?.tokenSymbol || fallbackSymbol
+    return {
+        // Rounding the raw number renders 0.006 as "0.01", which reads as
+        // claimable when it is under the minimum.
+        amount: token?.tokenAmountDisplay ?? '0.00',
+        symbol,
+        name: assets ? null : token?.displayName ?? cryptoTokens?.find(ct => ct.symbol === symbol)?.displayName ?? null,
+        usd: formatCurrency(token?.totalEstimatedUsd ?? 0),
+        multi: assets ? { symbols: assets.symbols, total: formatCurrency(assets.totalUsd) } : null,
+    }
+}
 
 export const useRewardsDesktop = () => {
     const { t } = useTranslation()
     const navigate = useNavigate()
-    const { cryptoSymbols, autoclaim, isCab } = useRouteLoaderData('root') as LoaderData
+    const { cryptoSymbols, cryptoTokens, autoclaim, isCab } = useRouteLoaderData('root') as LoaderData
     const { isIdentified } = useRequestIdentity()
     // The signature round-trip and the status modal it drives live in one
     // place, because the What's This modal offers the same action.
@@ -101,8 +111,8 @@ export const useRewardsDesktop = () => {
     const currentCryptoSymbol = eligible?.tokenSymbol || cryptoSymbols[0]
     const minimumClaimThreshold = eligible?.minimumClaimThreshold ?? -1
 
-    const pendingValues = toCard(pending, currentCryptoSymbol, selectPendingAssets(balance))
-    const claimableValues = toCard(eligible, currentCryptoSymbol, selectEligibleAssets(balance))
+    const pendingValues = toCard(pending, currentCryptoSymbol, selectPendingAssets(balance), cryptoTokens)
+    const claimableValues = toCard(eligible, currentCryptoSymbol, selectEligibleAssets(balance), cryptoTokens)
 
     const pendingCard = useCardFit(pendingValues.name !== null)
     const claimableCard = useCardFit(claimableValues.name !== null)

@@ -28,6 +28,8 @@ interface Category {
 interface CryptoToken {
     symbol: string
     name: string
+    // User-friendly asset name, e.g. "PAX Gold". `null` when not configured.
+    displayName?: string | null
     icon: string
 }
 
