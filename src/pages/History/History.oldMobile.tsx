@@ -2,7 +2,7 @@ import styles from './styles.oldMobile.module.css'
 import { useRouteLoaderData } from 'react-router-dom'
 import { Link, useNavigate } from '../../utils/carryParams'
 import { useState } from 'react'
-import { createDescription, formatCurrency, formatDate, formatStatus } from './helpers'
+import { createDescription, formatCurrency, formatDate, formatStatus, isPendingStatus } from './helpers'
 import { useAnalytics } from '../../hooks/useAnalytics'
 import { useTranslation } from 'react-i18next'
 import { useBalance } from '../../hooks/useBalance'
@@ -11,6 +11,8 @@ import { getInitials } from '../../utils/getInitials'
 
 interface HistoryMobile {
     status: string
+    /** Styled as pending: taken from the API status, since the status text is translated. */
+    pending?: boolean
     tokenAmount: string;
     imgSrc: string
     /** Tried in order when `imgSrc` fails to load. */
@@ -37,7 +39,7 @@ interface ClaimsRes {
     [key: string]: ClaimToken
 }
 
-const Row = ({ isActive, toggleFn, tokenSymbol, imgSrc, imgSrcFallbacks, status, tokenAmount, totalEstimatedUsd, imgBg, retailerName, description }: RowProps): JSX.Element => {
+const Row = ({ isActive, toggleFn, tokenSymbol, imgSrc, imgSrcFallbacks, status, pending, tokenAmount, totalEstimatedUsd, imgBg, retailerName, description }: RowProps): JSX.Element => {
     const [fallbackLogo, setFallbackLogo] = useState('')
     const { t } = useTranslation()
     // The claims aggregate: the row with no retailer behind it, not every row
@@ -99,7 +101,7 @@ const Row = ({ isActive, toggleFn, tokenSymbol, imgSrc, imgSrcFallbacks, status,
             <hr className={styles.breakline} />
             <div className={styles.status_row}>
                 <div className={styles.status_label}>{t('historyColStatus')}:</div>
-                <div className={`${styles.status} ${status.toLowerCase().startsWith('in ') ? styles.pending : styles[status.toLowerCase()] || ''}`}>{status}</div>
+                <div className={`${styles.status} ${pending ? styles.pending : styles[status.toLowerCase()] || ''}`}>{status}</div>
             </div>
             {isActive && (
                 <div className={styles.description_container}>
@@ -183,6 +185,7 @@ const HistoryMobile = () => {
             status: noClaim && deal.status === 'claimable'
                 ? t('statusApproved')
                 : formatStatus(deal.status, deal.eligibleDate),
+            pending: isPendingStatus(deal.status),
             retailerName: deal.retailerDisplayName,
             imgSrc: `${retailerIconBasePath}${deal.retailerIconPath}`,
             imgBg: deal.retailerBackgroundColor,

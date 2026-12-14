@@ -133,7 +133,8 @@ interface Deal {
     tokenSymbol: string
     tokenAmount: number
     startDate: string
-    eligibleDate: string
+    /** Null on a pending purchase whose approval date is unknown. */
+    eligibleDate: string | null
     status: string
     tokenName: string
     retailerName: string

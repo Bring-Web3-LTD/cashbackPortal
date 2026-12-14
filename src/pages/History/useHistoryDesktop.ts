@@ -12,11 +12,13 @@ import { useTranslation } from 'react-i18next'
 import { useAnalytics } from '../../hooks/useAnalytics'
 import { useBalance } from '../../hooks/useBalance'
 import { usePortalView } from '../../hooks/usePortalView'
-import { createDescription, formatCurrency, formatDate, formatShortDate, formatStatus } from './helpers'
+import { createDescription, formatCurrency, formatDate, formatShortDate, formatStatus, isPendingStatus } from './helpers'
 import { tokenIcon, type TokenIcon } from '../../utils/tokenIcon'
 
 export interface HistoryRow {
     status: string
+    /** Styled as pending: taken from the API status, since the status text is translated. */
+    pending?: boolean
     tokenAmount: string
     date: string
     imgSrc: string
@@ -99,6 +101,7 @@ export const useHistoryDesktop = () => {
             status: noClaim && deal.status === 'claimable'
                 ? t('statusApproved')
                 : formatStatus(deal.status, deal.eligibleDate),
+            pending: isPendingStatus(deal.status),
             retailerName: deal.retailerDisplayName,
             imgSrc: `${retailerIconBasePath}${deal.retailerIconPath}`,
             imgBg: deal.retailerBackgroundColor,
