@@ -45,6 +45,10 @@ const Dashboard = ({ mode, onModeChange, onClaim, onPairWallet }: DashboardProps
         goToWhatsThis,
     } = useDashboard()
 
+    // The Hub without coupons, and any platform with neither coupons nor the
+    // Pair Wallet pill, shows the Smart Cashback logo and a narrow What's This.
+    const showBrand = !couponsEnabled && (isHub || !showPairWallet)
+
     return (
         <section className={styles.root} aria-label={labels.rewards}>
             {couponsEnabled ? (
@@ -66,7 +70,7 @@ const Dashboard = ({ mode, onModeChange, onClaim, onPairWallet }: DashboardProps
 
             {firstTimeUser ? (
                 <>
-                    {isHub && !couponsEnabled ? (
+                    {showBrand ? (
                         <div className={styles.brand}>
                             <Icon
                                 name="smart-cashback.svg"
@@ -87,7 +91,7 @@ const Dashboard = ({ mode, onModeChange, onClaim, onPairWallet }: DashboardProps
                     ) : null}
                     <button
                         type="button"
-                        className={`${styles.pill} ${isHub ? styles.pillNarrow : ''}`}
+                        className={`${styles.pill} ${isHub || showBrand ? styles.pillNarrow : ''}`}
                         onClick={goToWhatsThis}
                     >
                         {labels.whatsThis}
