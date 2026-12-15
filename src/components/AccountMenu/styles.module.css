@@ -1,0 +1,152 @@
+/* Shares the tokens of the header's overflow button and menu: same surfaces. */
+.account {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.button {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    background: var(--header-more-bg);
+    border: 1px solid var(--header-more-border-c);
+    border-radius: 100px;
+    color: var(--header-more-dot-c);
+    cursor: pointer;
+    transition: .2s;
+}
+
+@media (hover: hover) {
+    .button:hover {
+        background: var(--header-more-hover-bg, var(--header-more-bg));
+    }
+}
+
+.button[aria-expanded='true'] {
+    border-color: currentColor;
+}
+
+.button::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    -webkit-mask: url('/shared/icons/user.svg') center / contain no-repeat;
+    mask: url('/shared/icons/user.svg') center / contain no-repeat;
+}
+
+.menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 3;
+    box-sizing: border-box;
+    width: 240px;
+    padding: 8px 6px;
+    background: var(--header-menu-bg);
+    border: var(--header-menu-border-w) solid var(--header-menu-border-c);
+    border-radius: var(--header-menu-radius);
+    box-shadow: var(--header-menu-shadow);
+}
+
+.email {
+    margin: 0;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--header-menu-border-c);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 44px;
+    color: var(--header-menu-email-f-c);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.logout {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    background: transparent;
+    border: none;
+    border-radius: var(--header-menu-item-radius);
+    font-size: var(--header-menu-item-f-s);
+    font-weight: var(--header-menu-item-f-w);
+    color: var(--header-menu-item-f-c);
+    cursor: pointer;
+}
+
+.logout::before {
+    content: '';
+    width: 18px;
+    height: 18px;
+    background: currentColor;
+    -webkit-mask: url('/shared/icons/sign-out.svg') center / contain no-repeat;
+    mask: url('/shared/icons/sign-out.svg') center / contain no-repeat;
+}
+
+@media (hover: hover) {
+    .logout:hover:enabled {
+        background: var(--header-menu-item-hover-bg);
+    }
+}
+
+.logout:active:enabled {
+    background: var(--header-menu-item-pressed-bg, var(--header-menu-item-hover-bg));
+}
+
+.logout:disabled {
+    opacity: .5;
+}
+
+.error {
+    margin: 0;
+    padding: 4px 12px 8px;
+    font-size: 13px;
+    line-height: 18px;
+    color: var(--header-menu-item-f-c);
+}
+
+/* Mobile home header: 46 high, button 7 from the top and 16 from the edge. */
+.mobile {
+    position: absolute;
+    top: 7px;
+    right: 16px;
+}
+
+.mobile .button {
+    width: 32px;
+    height: 32px;
+}
+
+.mobile .button::before {
+    width: 14px;
+    height: 14px;
+}
+
+/* 44px touch target around the 32px circle */
+.mobile .button::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+}
+
+.mobile .menu {
+    z-index: 10;
+    width: 245px;
+}
+
+.overlay {
+    position: fixed;
+    inset: 46px 0 0;
+    z-index: 9;
+    background: rgba(0, 0, 0, .5);
+}

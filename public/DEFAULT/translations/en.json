@@ -53,6 +53,8 @@
   "whatsThis": "What’s This?",
   "moreActions": "More",
   "skipToMain": "Skip to main content",
+  "account": "Account",
+  "logOut": "Log out",
   "close": "Close",
   "search": "Search",
   "retailerCardLabel": "{{name}}, up to {{cashback}} cashback",

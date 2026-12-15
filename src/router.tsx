@@ -23,7 +23,8 @@ const REVERIFY_TIMEOUT_MS = 3000
 const rootLoader = async () => {
     const params = new URLSearchParams(document.location.search)
     // Standalone mode has no wrapper to put the token on the URL: fetch it here
-    const token = STANDALONE ? await checkPortal(params.get('flowId')) : params.get('token')
+    const session = STANDALONE ? await checkPortal(params.get('flowId')) : null
+    const token = session ? session.token : params.get('token')
     // URL-provided values are kept as a fallback for backward compatibility.
     // The token (verify response) is the newer source of truth and wins when
     // it carries the value.
@@ -137,6 +138,7 @@ const rootLoader = async () => {
 
         return {
             ...res.info,
+            email: session?.email,
             iconsPath: `${iconsBase}/${theme}`,
             defaultIconsPath: `${defaultIconsBase}/${theme}`,
             baseIconsPath: baseIconsBase ? `${baseIconsBase}/${theme}` : undefined,

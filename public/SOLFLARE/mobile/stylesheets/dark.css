@@ -332,6 +332,23 @@
     --header-border-c: rgba(138, 142, 148, 0.3);
     --header-title-f-c: #F5F8FF;
     --header-title-f-s: 18px;
+
+    /* ── Hub account button and menu (AccountMenu) ── */
+    --header-more-bg: #090C11;
+    --header-more-hover-bg: #282B30;
+    --header-more-border-c: #66686E;
+    --header-more-dot-c: #F5F8FF;
+    --header-menu-bg: #12151A;
+    --header-menu-border-w: 1px;
+    --header-menu-border-c: #66686E;
+    --header-menu-radius: 12px;
+    --header-menu-shadow: 0 8px 12px rgba(0, 0, 0, 0.4);
+    --header-menu-email-f-c: #B1B4BB;
+    --header-menu-item-f-s: 15px;
+    --header-menu-item-f-w: 500;
+    --header-menu-item-f-c: #F5F8FF;
+    --header-menu-item-hover-bg: rgba(255, 255, 255, 0.08);
+    --header-menu-item-radius: 12px;
     --home-title-f-s: 18px;
     --history-amount-bg: rgba(177, 180, 187, 0.15);
     --history-amount-cancelled-bg: rgba(218, 73, 63, 0.15);

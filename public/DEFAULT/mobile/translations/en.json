@@ -1,6 +1,8 @@
 {
     "title": "Cashback",
     "back": "Back",
+    "account": "Account",
+    "logOut": "Log out",
     "rewards": "Rewards",
     "rewardsHub": "Rewards Hub",
     "coupons": "Coupons",

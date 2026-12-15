@@ -49,6 +49,23 @@
     --header-action-hover-bg: rgba(71, 85, 105, 0.8);
     --header-action-icon-c: #F8FAFC;
 
+    /* ── Hub account button and menu (AccountMenu) ── */
+    --header-more-bg: #0F172A;
+    --header-more-hover-bg: #1E293B;
+    --header-more-border-c: #64748B;
+    --header-more-dot-c: #F8FAFC;
+    --header-menu-bg: #1E293B;
+    --header-menu-border-w: 1px;
+    --header-menu-border-c: #64748B;
+    --header-menu-radius: 12px;
+    --header-menu-shadow: 0 8px 12px rgba(0, 0, 0, 0.4);
+    --header-menu-email-f-c: #94A3B8;
+    --header-menu-item-f-s: 15px;
+    --header-menu-item-f-w: 500;
+    --header-menu-item-f-c: #F8FAFC;
+    --header-menu-item-hover-bg: rgba(255, 255, 255, 0.08);
+    --header-menu-item-radius: 8px;
+
     /* ── Rewards / balance card (Claimable + Pending) ── */
 
     --balance-card-bg:
