@@ -14,6 +14,7 @@ import { basePlatform, loadStylesheet, normalizePlatform } from './utils/loadSty
 import { selectVariant } from './utils/ABTest/platform-variants';
 import { enableSessionCookies } from './api/request';
 import { landingRedirect } from './utils/campaignId';
+import { clearDeclaredCountry } from './utils/declaredCountry';
 import { publicPath } from './utils/publicPath';
 import { askKitCountry } from './utils/kitCountry';
 
@@ -58,6 +59,10 @@ const rootLoader = async () => {
     if (token) {
         let res = await fetchToken({ token });
         if (!res || res.status !== 200 || !res.info || !Object.keys(res.info).length) throw Error('There was an error while loading the page')
+        // The signed-in check carried the landing page's declared country and
+        // the backend has used it: it must not reach an account that signs up
+        // later in this tab
+        if (STANDALONE && res.info.loginType === 'email') clearDeclaredCountry()
         // CAB: the wrapper's token was issued for the detected country. The
         // country of residence lives in the extension; when it differs, verify
         // again with it, so the asset (first in cryptoSymbols) and
