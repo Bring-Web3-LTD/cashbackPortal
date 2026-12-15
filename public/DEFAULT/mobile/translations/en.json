@@ -111,6 +111,8 @@
     "statusClaimed": "Claimed",
     "statusClaimable": "Claimable",
     "statusPending": "Pending",
+    "statusPendingApproval": "Pending Approval",
+    "historyPurchaseExpired": "Reward expired: no confirmation was received from the retailer.",
     "statusCancelled": "Cancelled",
     "emptyHistory": "No reward history found."
 }

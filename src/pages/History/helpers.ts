@@ -1,3 +1,4 @@
+import i18n from 'i18next'
 import { currencyFormat } from "../../config"
 
 export const formatCurrency = (amount: number | undefined) => {
@@ -54,24 +55,34 @@ export const daysLeft = (date: string): number => {
     return Math.max(1, Math.ceil(timeDifference / (1000 * 60 * 60 * 24)))
 }
 
-export const formatStatus = (status: string, eligibleDate?: string) => {
-    let days: number | undefined = undefined
-    if (eligibleDate) {
-        days = daysLeft(eligibleDate)
-    }
+/**
+ * A pending purchase completes when its network approves it. The countdown
+ * runs only toward an approval date the network gave; with no date, or once
+ * that date has passed, the purchase is waiting on the network.
+ */
+const pendingStatus = (eligibleDate?: string | null): string => {
+    const date = eligibleDate ? new Date(eligibleDate) : null
+    if (!date || Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) return i18n.t('statusPendingApproval', 'Pending Approval')
 
+    const days = daysLeft(eligibleDate as string)
+    return `In ${days} ${days > 1 ? "days" : "day"}`
+}
+
+/** Whether formatStatus renders this API status as pending (a countdown or Pending Approval). */
+export const isPendingStatus = (status: string): boolean =>
+    !["claimed", "claimable", "cancelled"].includes(status)
+
+export const formatStatus = (status: string, eligibleDate?: string | null) => {
     switch (status) {
         case "claimed":
             return "Claimed";
         // An APPROVED purchase: eligible, not yet claimed.
         case "claimable":
             return "Claimable";
-        case "pending":
-            return `In ${days} ${days && days > 1 ? "days" : "day"}`;
         case "cancelled":
             return "Canceled";
         default:
-            return `In ${days} ${days && days > 1 ? "days" : "day"}`;
+            return pendingStatus(eligibleDate);
     }
 }
 
@@ -101,6 +112,9 @@ export const createDescription = (item: Item) => {
                 [formatDate(item.date),
                 `${item.tokenAmount + " " + item.tokenSymbol} — purchase corrected. ${item.correctionReason ? item.correctionReason : ""}`]
             )
+        // The API sends this text as the description; this covers a row without one.
+        case "PURCHASE_EXPIRED":
+            return [formatDate(item.date), i18n.t('historyPurchaseExpired', 'Reward expired: no confirmation was received from the retailer.')]
         default:
             return ['']
     }

@@ -15,7 +15,7 @@ interface RowProps extends HistoryRow {
     detailsLabel: string
 }
 
-const Row = ({ isActive, toggleFn, panelId, detailsLabel, claimLabel, token, imgSrc, imgSrcFallbacks, status, tokenAmount, date, totalEstimatedUsd, imgBg, retailerName, description }: RowProps): JSX.Element => {
+const Row = ({ isActive, toggleFn, panelId, detailsLabel, claimLabel, token, imgSrc, imgSrcFallbacks, status, pending, tokenAmount, date, totalEstimatedUsd, imgBg, retailerName, description }: RowProps): JSX.Element => {
     const [fallbackLogo, setFallbackLogo] = useState('')
     // The claims aggregate: one row standing for every claim of a token. It is
     // the row with no retailer behind it — not every row whose status reads
@@ -82,7 +82,7 @@ const Row = ({ isActive, toggleFn, panelId, detailsLabel, claimLabel, token, img
                     </div>
                 </div>
                 <div className={styles.cell}>
-                    <div className={`${styles.status} ${status.toLowerCase().startsWith('in ') ? styles.pending : styles[status.toLowerCase()] || ''}`}>{status}</div>
+                    <div className={`${styles.status} ${pending ? styles.pending : styles[status.toLowerCase()] || ''}`}>{status}</div>
                 </div>
                 <div className={`${styles.cell} ${styles.cell_details}`}>
                     {/* The keyboard's way into the row: it has no handler of

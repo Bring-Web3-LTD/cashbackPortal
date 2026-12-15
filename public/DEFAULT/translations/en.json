@@ -10,6 +10,8 @@
   "noClaimText": "Until then, your {{symbol}} is here and you are invited to keep earning.",
   "noClaimText_PAXG": "Until then, your Gold is here and you are invited to keep earning.",
   "statusApproved": "Approved",
+  "statusPendingApproval": "Pending Approval",
+  "historyPurchaseExpired": "Reward expired: no confirmation was received from the retailer.",
   "frequentlyAskedQuestion": "Missing a reward?",
   "searchPlaceholder": "Brand, product, destination...",
   "signNow": "Sign Now",
