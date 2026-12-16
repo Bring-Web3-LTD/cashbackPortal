@@ -40,7 +40,7 @@ const LoginModal = ({
             <div className={styles.content}>
                 <div className={styles.icon_area}>
                     <div className={styles.icon}>
-                        <Icon className={styles.icon_img} name="wallet.svg" alt="" />
+                        <Icon className={styles.icon_img} name={install ? 'download.svg' : 'wallet.svg'} alt="" />
                     </div>
                 </div>
                 <div className={styles.paragraph}>
