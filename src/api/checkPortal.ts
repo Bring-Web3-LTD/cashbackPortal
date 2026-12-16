@@ -1,6 +1,7 @@
 import { API_URL_PLATFORMS, STANDALONE_API_KEY } from "../config"
 import { refreshSession } from "./request"
 import { campaignId } from "../utils/campaignId"
+import { declaredCountry } from "../utils/declaredCountry"
 
 // Standalone mode only: the session token a wrapper would otherwise have put on
 // the iframe URL. The portal key decides the platform (and isHub).
@@ -19,7 +20,13 @@ const checkPortal = async (flowId: string | null): Promise<{ token: string, emai
         },
         // campaignId: a preview campaign (a partner review link) skips the
         // platform's deactivated geos (TODO#802)
-        body: JSON.stringify({ flowId: flowId || undefined, campaignId: campaignId || undefined })
+        // declaredCountry: the country picked on the landing page, saved as a
+        // Hub user's country of residence on their first signed-in check
+        body: JSON.stringify({
+            flowId: flowId || undefined,
+            campaignId: campaignId || undefined,
+            declaredCountry: declaredCountry || undefined,
+        })
     })
     let res = await send()
     // 401: the ID cookie's token expired (hourly) while the cookie itself lives
