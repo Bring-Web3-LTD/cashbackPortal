@@ -53,6 +53,7 @@ const RetailerCard = ({
         loginOpen,
         onConnect,
         closeLogin,
+        installPrompt,
     } = useRetailerCardDesktop({
         id, name, displayName, section, maxCashback, cashbackSymbol, cashbackCurrency,
         campaignId, termsUrl, campaignUrl, topGeneralTerms, generalTerms, search, isDemo,
@@ -108,6 +109,7 @@ const RetailerCard = ({
                 open={loginOpen}
                 onConnect={onConnect}
                 closeFn={closeLogin}
+                install={installPrompt}
             />
         </>
     )

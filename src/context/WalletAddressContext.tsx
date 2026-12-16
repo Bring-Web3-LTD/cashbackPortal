@@ -25,6 +25,9 @@ interface WalletContextType {
     /** CAB only: the userId the extension kit created at install, which
      *  stands in for the wallet. Null until the kit has answered. */
     kitUserId: string | null;
+    /** CAB only: the kit did not answer any of the asks, so the extension is
+     *  most likely not installed. Cleared if an answer still comes in. */
+    kitMissing: boolean;
 }
 
 export const WalletContext = createContext<WalletContextType | undefined>(undefined);
@@ -75,6 +78,7 @@ export function WalletProvider({
     const queryClient = useQueryClient()
     const [walletAddress, setWalletAddress] = useState<string | null>(initialWalletAddress);
     const [kitUserId, setKitUserId] = useState<string | null>(null)
+    const [kitMissing, setKitMissing] = useState(false)
 
     // CAB: the identity lives in the extension. Ask its content script, which
     // runs in this very window, and take the first answer. Outside prod the
@@ -90,6 +94,8 @@ export function WalletProvider({
             ask()
         }, KIT_ASK_INTERVAL_MS)
         ask()
+        // One interval after the last ask with no answer: no kit in this page.
+        const missingTimer = setTimeout(() => setKitMissing(true), KIT_ASK_INTERVAL_MS * (KIT_ASK_ATTEMPTS + 1))
 
         const onUserId = (event: MessageEvent) => {
             const fromKit = event.source === window && event.origin === window.location.origin
@@ -100,12 +106,15 @@ export function WalletProvider({
             if (typeof data.userId !== 'string' || !data.userId) return
             // First answer wins: the identity never changes for the visit
             clearInterval(timer)
+            clearTimeout(missingTimer)
             window.removeEventListener('message', onUserId)
             setKitUserId(data.userId)
+            setKitMissing(false)
         }
         window.addEventListener('message', onUserId)
         return () => {
             clearInterval(timer)
+            clearTimeout(missingTimer)
             window.removeEventListener('message', onUserId)
         }
     }, [isCab, extensionId])
@@ -177,7 +186,7 @@ export function WalletProvider({
     }, [mode, isHub, queryClient])
 
     return (
-        <WalletContext.Provider value={{ isTester, walletAddress, setWalletAddress, walletName, walletEmoji, couponsIframeSrc, adoptCouponsIframeSrc, kitUserId }}>
+        <WalletContext.Provider value={{ isTester, walletAddress, setWalletAddress, walletName, walletEmoji, couponsIframeSrc, adoptCouponsIframeSrc, kitUserId, kitMissing }}>
             {children}
         </WalletContext.Provider>
     );

@@ -8,6 +8,8 @@ interface Props extends Omit<ComponentProps<typeof Modal>, 'children' | 'label'>
     backgroundColor?: string | undefined,
     /** Fired only when the user hits "connect" — not when the modal is dismissed. */
     onConnect?: () => void,
+    /** CAB with no extension: ask to install it instead of connecting a wallet. */
+    install?: boolean,
 }
 
 const shellOverrides = {
@@ -18,10 +20,11 @@ const shellOverrides = {
 const LoginModal = ({
     open,
     closeFn,
-    onConnect
+    onConnect,
+    install,
 }: Props) => {
 
-    const { onClose, promptLogin, labels } = useLoginModal({ closeFn, onConnect })
+    const { onClose, promptLogin, storeUrl, onInstall, labels } = useLoginModal({ closeFn, onConnect, install })
 
     return (
         <Modal
@@ -37,7 +40,7 @@ const LoginModal = ({
             <div className={styles.content}>
                 <div className={styles.icon_area}>
                     <div className={styles.icon}>
-                        <Icon className={styles.icon_img} name="wallet.svg" alt="" />
+                        <Icon className={styles.icon_img} name={install ? 'download.svg' : 'wallet.svg'} alt="" />
                     </div>
                 </div>
                 <div className={styles.paragraph}>
@@ -46,7 +49,20 @@ const LoginModal = ({
                 </div>
             </div>
             <div className={styles.footer}>
-                <button id="login-modal-btn" className={styles.btn} onClick={promptLogin}>{labels.connect}</button>
+                {/* A link, not window.open: a click on it is never blocked, and
+                    a new top-level tab because the portal runs in an iframe. */}
+                {storeUrl ? (
+                    <a
+                        id="login-modal-install-btn"
+                        className={styles.btn}
+                        href={storeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={onInstall}
+                    >{labels.connect}</a>
+                ) : (
+                    <button id="login-modal-btn" className={styles.btn} onClick={promptLogin}>{labels.connect}</button>
+                )}
             </div>
         </Modal>
     )
