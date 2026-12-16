@@ -115,9 +115,11 @@
     color: var(--header-menu-item-f-c);
 }
 
-/* Mobile home header: 46 high, button 7 from the top and 16 from the edge. */
+/* Mobile home header: 46 high, button 7 from the top and 16 from the edge.
+   Above the open search list (20), below the sheets (50+). */
 .mobile {
     position: absolute;
+    z-index: 30;
     top: 7px;
     right: 16px;
 }

@@ -20,7 +20,7 @@ export const useAccountMenu = () => {
     useEffect(() => {
         if (!open) return
         const close = () => setOpen(false)
-        const onPointerDown = (e: PointerEvent) => {
+        const onOutside = (e: Event) => {
             if (!rootRef.current?.contains(e.target as Node)) close()
         }
         const onKeyDown = (e: KeyboardEvent) => {
@@ -28,12 +28,15 @@ export const useAccountMenu = () => {
             close()
             buttonRef.current?.focus()
         }
-        document.addEventListener('pointerdown', onPointerDown)
+        document.addEventListener('pointerdown', onOutside)
+        // Tab past Log out: the page under the overlay must not take the keyboard
+        document.addEventListener('focusin', onOutside)
         document.addEventListener('keydown', onKeyDown)
         // A click inside the coupons iframe reaches this page only as a blur
         window.addEventListener('blur', close)
         return () => {
-            document.removeEventListener('pointerdown', onPointerDown)
+            document.removeEventListener('pointerdown', onOutside)
+            document.removeEventListener('focusin', onOutside)
             document.removeEventListener('keydown', onKeyDown)
             window.removeEventListener('blur', close)
         }
