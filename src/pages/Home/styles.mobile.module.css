@@ -2,6 +2,7 @@
    the top; only the retailer list scrolls. */
 
 .header {
+    position: relative;
     flex: 0 0 auto;
     display: flex;
     align-items: center;

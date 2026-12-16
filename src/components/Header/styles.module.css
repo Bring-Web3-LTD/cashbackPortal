@@ -75,6 +75,12 @@
     white-space: nowrap;
 }
 
+.side {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 .help {
     position: relative;
     display: flex;

@@ -1,5 +1,6 @@
 /** Mobile portal home page: title + dashboard bar + filter row (categories /
  * search / chip) + retailer list + claim modal. Pure UI — logic in useHomePage. */
+import AccountMenu from '../../components/AccountMenu/AccountMenu'
 import MobileDashboard from '../../components/Dashboard/Dashboard.mobile'
 import MobileCategories from '../../components/Categories/Categories.mobile'
 import MobileSearchBar from '../../components/Search/Search.mobile'
@@ -93,6 +94,7 @@ const MobileHome = () => {
         <div className={styles.root} data-testid="mobile-home">
             <header className={styles.header}>
                 <h1 className={styles.title}>{labels.title}</h1>
+                <AccountMenu mobile />
             </header>
             <main className={styles.content}>
                 <MobileDashboard

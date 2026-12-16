@@ -5,6 +5,7 @@
  */
 import styles from './styles.module.css'
 import { Link } from '../../utils/carryParams'
+import AccountMenu from '../AccountMenu/AccountMenu'
 import ExplainModal from '../Modals/ExplainModal/ExplainModal'
 import { useHeaderDesktop, type Action } from './useHeaderDesktop'
 
@@ -85,25 +86,28 @@ const Header = () => {
                     {title}
                 </div>
             ) : title}
-            <div className={styles.help} ref={helpRef}>
-                <nav className={styles.actions}>
-                    {barActions.map(action => renderAction(action, styles.btn, 'link'))}
-                </nav>
-                <button
-                    id="header-more-btn"
-                    className={styles.more}
-                    aria-label={labels.moreActions}
-                    aria-haspopup="menu"
-                    aria-expanded={menuOpen}
-                    onClick={toggleMenu}
-                >
-                    <span className={styles.dots} />
-                </button>
-                {menuOpen && (
-                    <div className={styles.menu} role="menu">
-                        {menuActions.map(action => renderAction(action, styles.menu_row, 'row'))}
-                    </div>
-                )}
+            <div className={styles.side}>
+                <div className={styles.help} ref={helpRef}>
+                    <nav className={styles.actions}>
+                        {barActions.map(action => renderAction(action, styles.btn, 'link'))}
+                    </nav>
+                    <button
+                        id="header-more-btn"
+                        className={styles.more}
+                        aria-label={labels.moreActions}
+                        aria-haspopup="menu"
+                        aria-expanded={menuOpen}
+                        onClick={toggleMenu}
+                    >
+                        <span className={styles.dots} />
+                    </button>
+                    {menuOpen && (
+                        <div className={styles.menu} role="menu">
+                            {menuActions.map(action => renderAction(action, styles.menu_row, 'row'))}
+                        </div>
+                    )}
+                </div>
+                <AccountMenu />
             </div>
             <ExplainModal open={explainOpen} closeFn={closeExplain} />
         </header>

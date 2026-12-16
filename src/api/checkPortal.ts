@@ -4,7 +4,7 @@ import { campaignId } from "../utils/campaignId"
 
 // Standalone mode only: the session token a wrapper would otherwise have put on
 // the iframe URL. The portal key decides the platform (and isHub).
-const checkPortal = async (flowId: string | null): Promise<string> => {
+const checkPortal = async (flowId: string | null): Promise<{ token: string, email?: string }> => {
     // Without a key API Gateway 403s with no CORS headers, which the browser
     // only reports as "Failed to fetch"
     if (!STANDALONE_API_KEY) throw Error('Standalone mode needs VITE_STANDALONE_API_KEY')
@@ -28,7 +28,8 @@ const checkPortal = async (flowId: string | null): Promise<string> => {
     if (res.status === 401 && await refreshSession()) res = await send()
     const data = await res.json()
     if (!res.ok || typeof data.token !== 'string') throw Error('There was an error while loading the page')
-    return data.token
+    // email: the signed-in user's own, next to the token and never inside it
+    return { token: data.token, email: data.email }
 }
 
 export default checkPortal

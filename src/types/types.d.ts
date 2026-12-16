@@ -89,6 +89,8 @@ interface LoaderData {
     supportUrl?: string
     /** `email` when a verified email session issued the token (standalone sign-in). */
     loginType?: 'email' | 'wallet'
+    /** Standalone only: the address the user is signed in with, for the account menu. */
+    email?: string
 }
 
 
