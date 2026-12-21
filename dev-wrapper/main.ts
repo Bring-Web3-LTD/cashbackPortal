@@ -57,6 +57,8 @@ const PROVIDER_API: Record<string, { url?: string; key?: string }> = {
     solflareRewards: { url: env.VITE_PORTAL_API_SOLFLAREREWARDS, key: env.VITE_PORTAL_API_KEY_SOLFLAREREWARDS },
     // EckoRewards key (platform 14): the CAB, no wallet. The wrapper plays the kit.
     eckoRewards: { url: env.VITE_PORTAL_API_ECKOREWARDS, key: env.VITE_PORTAL_API_KEY_ECKOREWARDS },
+    // KuCoin portal key (platform 15, KUCOIN theme, USDC on Solana, manual claim)
+    kucoin: { url: env.VITE_PORTAL_API_KUCOIN, key: env.VITE_PORTAL_API_KEY_KUCOIN },
 }
 
 // The API URL has the shape `https://host/<stage>/v1/extension/check/portal`.
@@ -903,7 +905,7 @@ const wallet = createMockWallet({
 // `wallet` above is the in-page mock. The bridge always talks to a single
 // `MockWallet` reference, so we wrap a proxy that forwards to whichever
 // adapter the user picks in the sidebar (mock | nightly | ...).
-type WalletProviderId = 'mock' | 'nightly' | 'solflare' | 'yoroi' | 'gero' | 'casper' | 'ecko' | 'ready' | 'solflareRewards' | 'eckoRewards'
+type WalletProviderId = 'mock' | 'nightly' | 'solflare' | 'yoroi' | 'gero' | 'casper' | 'ecko' | 'ready' | 'solflareRewards' | 'eckoRewards' | 'kucoin'
 const WALLET_PROVIDER_KEY = 'bring-dev-wrapper:wallet-provider'
 
 const mockAdapter = wallet
@@ -1111,6 +1113,8 @@ const pickAdapter = (): MockWallet => {
     switch (activeProvider) {
         case 'nightly': return getNightlyAdapter()
         case 'solflare': return getSolflareAdapter()
+        // The KuCoin app's wallet is not on desktop: any Solana wallet signs the same way
+        case 'kucoin': return getSolflareAdapter()
         case 'yoroi': return getYoroiAdapter()
         case 'gero': return getGeroAdapter()
         case 'casper': return getCasperAdapter()
