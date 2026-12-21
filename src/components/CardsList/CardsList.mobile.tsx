@@ -2,6 +2,7 @@
  * in useCardsList. */
 import MobileRetailerCard from '../RetailerCard/RetailerCard.mobile'
 import MobileRetailerCardModal from '../RetailerCardModal/RetailerCardModal.mobile'
+import LoginModal from '../Modals/LoginModal/LoginModal'
 import { useCardsList, CardsListProps } from './useCardsList'
 import styles from './styles.mobile.module.css'
 
@@ -18,6 +19,9 @@ const CardsList = (props: CardsListProps) => {
         handleCardClick,
         handleCancel,
         handleGoToShop,
+        loginOpen,
+        onConnect,
+        closeLogin,
     } = useCardsList(props)
 
     if (isLoading || !metadata) {
@@ -68,6 +72,7 @@ const CardsList = (props: CardsListProps) => {
                 onCancel={handleCancel}
                 onGoToShop={handleGoToShop}
             />
+            <LoginModal open={loginOpen} onConnect={onConnect} closeFn={closeLogin} />
         </>
     )
 }

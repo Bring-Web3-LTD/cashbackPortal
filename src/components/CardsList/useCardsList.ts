@@ -53,6 +53,12 @@ export const useCardsList = ({
     const [activeTerms, setActiveTerms] = useState('')
     // Retailer redirect URL, pre-fetched via activate() when the modal opens.
     const [redirectLink, setRedirectLink] = useState('')
+    // Connect prompt for a store tapped before the wallet was connected: the
+    // store it was tapped for, and the one to open once the session lands
+    // (set only when the user hits Connect, not when they dismiss it).
+    const [loginOpen, setLoginOpen] = useState(false)
+    const clickedRetailer = useRef<Retailer | null>(null)
+    const [pendingRetailer, setPendingRetailer] = useState<Retailer | null>(null)
 
     // ── Infinite scroll ───────────────────────────────────────────────
     // Observe the sentinel against its own scroll container (.list) and start
@@ -147,7 +153,7 @@ export const useCardsList = ({
     }, [activeRetailer, isIdentified, identity, platform, flowId, cryptoSymbols, residencyCountry])
 
     // ── Handlers ──────────────────────────────────────────────────────
-    const handleCardClick = (retailer: Retailer) => {
+    const openRetailer = (retailer: Retailer) => {
         sendAnalyticsEvent('retailer_open', {
             category: 'user_action',
             action: 'click',
@@ -157,6 +163,26 @@ export const useCardsList = ({
         setActiveTerms('')
         setActiveRetailer(retailer)
     }
+
+    // A wallet platform with no wallet connected yet: without an address the
+    // shop link can never be fetched, so ask to connect first and open the
+    // store once the wrapper sends the session. The CAB keeps its own flow:
+    // the sheet waits for the kit's userId.
+    const handleCardClick = (retailer: Retailer) => {
+        if (!isIdentified && !isCab) {
+            clickedRetailer.current = retailer
+            setLoginOpen(true)
+            return
+        }
+        openRetailer(retailer)
+    }
+
+    useEffect(() => {
+        if (!pendingRetailer || !isIdentified) return
+        setPendingRetailer(null)
+        openRetailer(pendingRetailer)
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [pendingRetailer, isIdentified])
 
     const handleCancel = () => {
         setActiveRetailer(null)
@@ -199,5 +225,8 @@ export const useCardsList = ({
         handleCardClick,
         handleCancel,
         handleGoToShop,
+        loginOpen,
+        onConnect: () => setPendingRetailer(clickedRetailer.current),
+        closeLogin: () => setLoginOpen(false),
     }
 }
