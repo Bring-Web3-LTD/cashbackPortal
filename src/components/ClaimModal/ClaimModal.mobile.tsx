@@ -2,6 +2,7 @@
  * failure / instructions / comingSoon). Pure UI — logic in useClaimModal. */
 import { createPortal } from 'react-dom'
 import Icon from '../Icon/Icon'
+import { tokenIcon } from '../../utils/tokenIcon'
 import { useClaimModal, ClaimModalProps } from './useClaimModal'
 import styles from './styles.mobile.module.css'
 
@@ -200,7 +201,8 @@ const ClaimModal = (props: ClaimModalProps) => {
                                     <span className={styles.rowLeft}>
                                         {cryptoToken && (
                                             <span className={styles.coinIcon}>
-                                                <img src={cryptoToken.icon} alt={cryptoToken.name} />
+                                                {/* The bundled symbol first: the backend leaves some icons empty (USDC on Solana). */}
+                                                <img src={tokenIcon(tokenSymbol)?.src || cryptoToken.icon} alt={cryptoToken.name} />
                                             </span>
                                         )}
                                         <span className={styles.rowLabel}>{cryptoToken?.name || tokenSymbol}</span>

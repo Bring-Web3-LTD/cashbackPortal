@@ -28,10 +28,15 @@ export const normalizePlatform = (platform: string): string => {
     return SAFE_PLATFORM.test(upper) ? upper : 'DEFAULT'
 }
 
+// Platforms built on another platform's theme without its `REWARDS` name
+const BASE_PLATFORMS: Record<string, string> = {
+    KUCOIN: 'SOLFLARE', // the SolflareRewards look: Solflare's assets plus its own overrides
+}
+
 // A `<PLATFORM>REWARDS` platform uses `<PLATFORM>`'s assets (styles, icons,
-// translations) unless it ships its own.
+// translations) unless it ships its own; so does a platform in BASE_PLATFORMS.
 export const basePlatform = (platform: string): string | null =>
-    /^(.+)REWARDS$/.exec(platform)?.[1] ?? null
+    BASE_PLATFORMS[platform] ?? /^(.+)REWARDS$/.exec(platform)?.[1] ?? null
 
 export const loadStylesheet = (theme: string, platform: string, mode: StylesheetMode = 'desktop') => {
     const safeTheme = normalizeTheme(theme)
