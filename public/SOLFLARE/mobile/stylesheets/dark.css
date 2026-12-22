@@ -249,9 +249,14 @@
        wraps on the narrowest ones, and a 44px touch target. */
     --login-modal-w: calc(100% - 32px);
     --login-modal-min-w: 0;
+    --login-modal-h: auto;
     --login-modal-text-h: auto;
     --login-modal-text-wrap: normal;
     --login-modal-close-size: 44px;
+
+    /* Keyboard focus outline. The default is the button's own text color, dark
+       on this dark surface. */
+    --focus-ring-c: #F5F8FF;
 
     --primary-btn-bg: #FFEF46;
     --primary-btn-hover-bg: rgba(255, 239, 70, 0.85);

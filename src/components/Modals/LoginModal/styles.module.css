@@ -8,7 +8,7 @@
     min-width: var(--login-modal-min-w, 420px);
     flex-direction: column;
     justify-content: flex-start;
-    height: 288px;
+    height: var(--login-modal-h, 288px);
     min-height: 288px;
     padding: 0 0 24px;
     overflow: hidden;
