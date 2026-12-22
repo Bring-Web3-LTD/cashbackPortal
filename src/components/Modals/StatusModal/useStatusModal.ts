@@ -2,7 +2,7 @@
  * Logic hook for the status modal. Resolves every state's copy and wraps the
  * close so the host hears about it — so the view is pure UI.
  *
- * One hook for all seven states rather than one per card: they are variants of
+ * One hook for all the states rather than one per card: they are variants of
  * the same dialog, and the view picks between them on `status`.
  */
 import { useTranslation } from 'react-i18next'
@@ -14,6 +14,8 @@ export const CLAIM_STEPS = [1, 2, 3, 4] as const
 
 interface Args {
     closeFn: () => void
+    /** `confirm`: what is being claimed, named in its title. */
+    amount?: string
     address?: string | null
     usdValue?: string | number
     /** `pairFailed` only: key for the reason, defaulting to email-not-found. */
@@ -22,7 +24,7 @@ interface Args {
     tokenSymbol?: string
 }
 
-export const useStatusModal = ({ closeFn, address, usdValue, messageKey, tokenSymbol }: Args) => {
+export const useStatusModal = ({ closeFn, amount, address, usdValue, messageKey, tokenSymbol }: Args) => {
     const { t } = useTranslation()
     const userAsset = useAssetCopy()
     const asset = tokenSymbol ? { context: tokenSymbol, symbol: tokenSymbol } : userAsset
@@ -35,6 +37,10 @@ export const useStatusModal = ({ closeFn, address, usdValue, messageKey, tokenSy
         claimSteps: CLAIM_STEPS.map(n => ({ n, text: t(`claimGuideStep${n}`) })),
         labels: {
             close: t('statusCloseBtn'),
+            confirmTitle: t('claimConfirmTitle', { amount }),
+            confirmMsg: t('claimConfirmMsg', { address: shortenWalletAddress(address) }),
+            confirmBtn: t('confirm'),
+            cancelBtn: t('close'),
             processingTitle: t('statusProcessingTitle'),
             processingMsg: t('statusProcessingMsg'),
             processingMsg2: t('statusProcessingMsg2'),

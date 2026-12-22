@@ -2,6 +2,8 @@
   "title": "Crypto Cashback",
   "subtitle": "Shop online with any card. Get cashback in Crypto.",
   "claimCashback": "Claim cashback",
+  "claimConfirmTitle": "Claim {{amount}}",
+  "claimConfirmMsg": "Your reward will be sent to your wallet, {{address}}.",
   "gotIt": "Got it",
   "noClaimBtn": "Keep Earning",
   "viewRewards": "View Rewards",

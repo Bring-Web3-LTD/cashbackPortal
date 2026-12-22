@@ -47,7 +47,7 @@ export const useClaimModal = ({
     onClose,
 }: ClaimModalProps) => {
     const { t } = useTranslation()
-    const { cryptoTokens, chromeStoreUrl } = useRouteLoaderData('root') as LoaderData
+    const { cryptoTokens, chromeStoreUrl, claimWithoutSignature } = useRouteLoaderData('root') as LoaderData
     const cryptoToken = cryptoTokens?.find(ct => ct.symbol === tokenSymbol)
     const open = !!state
     // Escape does what a tap on the backdrop does.
@@ -77,7 +77,10 @@ export const useClaimModal = ({
     const shortAddress = shortenWalletAddress(walletAddress)
 
     const titles: Record<ClaimModalState, string> = {
-        confirm: t('claimRewardsTitle'),
+        // No wallet window follows, so this one has to name what is claimed.
+        confirm: claimWithoutSignature
+            ? t('claimConfirmTitle', { amount: `${tokenAmountDisplay} ${tokenSymbol}` })
+            : t('claimRewardsTitle'),
         minimum: t('minimumClaimTitle'),
         success: t('rewardClaimedHeader'),
         failure: t('claimFailedHeader'),
@@ -92,7 +95,7 @@ export const useClaimModal = ({
         close: t('close'),
         confirm: t('confirm'),
         tryAgain: t('tryAgain'),
-        claimIntro: t('claimIntro'),
+        claimIntro: claimWithoutSignature ? t('claimConfirmMsg') : t('claimIntro'),
         walletDisplay: walletName || t('address'),
         networkFee: t('networkFee'),
         networkFeeWaived: t('networkFeeWaived'),

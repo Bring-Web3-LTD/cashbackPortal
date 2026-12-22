@@ -53,6 +53,8 @@
     "tryAgain": "Try Again",
     "showInExplorer": "Show in explorer",
     "claimRewardsTitle": "Claim Rewards",
+    "claimConfirmTitle": "Claim {{amount}}",
+    "claimConfirmMsg": "Your reward will be sent to your wallet.",
     "claimFailedHeader": "Claim Failed",
     "claimTitle": "Claim",
     "claimNow": "Claim Now",
