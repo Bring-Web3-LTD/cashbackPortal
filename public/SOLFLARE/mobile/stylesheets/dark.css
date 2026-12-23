@@ -220,6 +220,53 @@
 
     --claim-modal-btn-primary-bg: #FFEF46;
     --claim-modal-btn-primary-f-c: #1F2018;
+
+    /* The shared popup (Modal, LoginModal), which the desktop layout also
+       uses: same values as the desktop stylesheet. */
+    --modal-bg: #1B1E24;
+    --modal-radius: 20px;
+    --modal-border-w: 0;
+    --modal-border-c: transparent;
+    --modal-overlay-bg: rgba(8, 10, 14, 0.75);
+    --modal-close-radius: 8px;
+    --modal-close-hover-bg: #2C2F36;
+    --modal-close-hover-f-c: #F5F8FF;
+    --modal-close-icon-src: url('/SOLFLARE/icons/dark/x-mark.svg');
+    --modal-popup-frame-bg: #161B26;
+    --modal-popup-radius: 12px;
+    --modal-popup-title-f-s: 18px;
+    --modal-popup-title-f-w: 700;
+    --modal-popup-title-l-h: 22px;
+    --modal-popup-title-f-c: #F5F8FF;
+    --modal-popup-text-f-s: 16px;
+    --modal-popup-text-f-w: 500;
+    --modal-popup-text-l-h: 20px;
+    --modal-popup-text-f-c: #F5F8FF;
+    --modal-popup-btn-f-s: 18px;
+    --modal-popup-btn-f-w: 700;
+    --modal-popup-btn-l-h: 22px;
+    /* The connect popup on a phone: a 16px margin on both sides, text that
+       wraps on the narrowest ones, and a 44px touch target. */
+    --login-modal-w: calc(100% - 32px);
+    --login-modal-min-w: 0;
+    --login-modal-h: auto;
+    --login-modal-text-h: auto;
+    --login-modal-text-wrap: normal;
+    --login-modal-close-size: 44px;
+
+    /* Keyboard focus outline. The default is the button's own text color, dark
+       on this dark surface. */
+    --focus-ring-c: #F5F8FF;
+
+    --primary-btn-bg: #FFEF46;
+    --primary-btn-hover-bg: rgba(255, 239, 70, 0.85);
+    --primary-btn-disabled-bg: rgba(255, 239, 70, 0.3);
+    --primary-btn-f-c: #1F2018;
+    --primary-btn-disabled-f-c: #1F2018;
+    --primary-btn-radius: 100px;
+    --primary-btn-border-w: 0;
+    --primary-btn-border-c: transparent;
+
     --modal-backdrop-bg: rgba(9, 12, 17, 0.75);
     /* Figma `Surface/Overlay` (#090C11 @ 75%) for the page sheets, which
        darken via a solid layer + opacity instead of one rgba. */

@@ -1,10 +1,14 @@
 /* Type A shell: the sections span its full width and only the 24px bottom
    exposes the frame colour behind them. The 10px inset belongs to the content,
-   not here - header and footer run edge to edge. */
+   not here - header and footer run edge to edge.
+   The --login-modal-* variables let a platform's mobile stylesheet fit the card
+   to a phone, which is narrower than the 420px. */
 .overlay .shell {
+    width: var(--login-modal-w, 100%);
+    min-width: var(--login-modal-min-w, 420px);
     flex-direction: column;
     justify-content: flex-start;
-    height: 288px;
+    height: var(--login-modal-h, 288px);
     min-height: 288px;
     padding: 0 0 24px;
     overflow: hidden;
@@ -22,6 +26,8 @@
 .overlay .close {
     top: 16px;
     right: 16px;
+    width: var(--login-modal-close-size, 40px);
+    height: var(--login-modal-close-size, 40px);
 }
 
 .overlay .close img {
@@ -80,12 +86,12 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    height: 57px;
+    height: var(--login-modal-text-h, 57px);
     width: 100%;
     padding-top: 5px;
     box-sizing: border-box;
     text-align: center;
-    white-space: nowrap;
+    white-space: var(--login-modal-text-wrap, nowrap);
 }
 
 .title {

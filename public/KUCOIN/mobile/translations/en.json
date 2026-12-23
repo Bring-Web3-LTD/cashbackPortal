@@ -1,5 +1,12 @@
 {
     "title": "Rewards",
     "rewardsHub": "Rewards",
-    "claimStep1": "Open your KuCoin wallet"
+    "claimStep1": "Open your KuCoin wallet",
+
+    "connect": "Connect",
+
+    "minimumOnWayTitle": "Not Enough to Claim",
+    "minimumOnWayMsg1": "Keep shopping until you exceed {{amount}} {{symbol}} in rewards",
+    "minimumOnWayMsg2": "",
+    "minimumKeepShopping": ""
 }
