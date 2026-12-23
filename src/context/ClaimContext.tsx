@@ -16,7 +16,7 @@ import claimSubmit from '../api/claim/submit'
 import message from '../utils/message'
 import { useAnalytics } from '../hooks/useAnalytics'
 import { useWalletAddress } from '../hooks/useWalletAddress'
-import { useBalance, selectEligible } from '../hooks/useBalance'
+import { useBalance, useFreshEligible, selectEligible } from '../hooks/useBalance'
 import { useClaimPreview } from '../hooks/useDevPreview'
 import { formatCurrency } from '../pages/History/helpers'
 import { ENV } from '../config'
@@ -32,7 +32,7 @@ export interface ClaimContextType {
 export const ClaimContext = createContext<ClaimContextType | undefined>(undefined)
 
 export const ClaimProvider = ({ children }: { children: ReactNode }) => {
-    const { platform, cryptoSymbols, userId, flowId, isHub, noClaim, chromeStoreUrl } = useRouteLoaderData('root') as LoaderData
+    const { platform, cryptoSymbols, userId, flowId, isHub, noClaim, chromeStoreUrl, claimWithoutSignature } = useRouteLoaderData('root') as LoaderData
     const { walletAddress } = useWalletAddress()
     const { sendAnalyticsEvent } = useAnalytics()
     const queryClient = useQueryClient()
@@ -58,15 +58,18 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
     // signature the pairing flow asked for and submits a claim with it.
     // A ref, not `loading`: the listener's closure would hold a stale copy.
     const awaitingSignatureRef = useRef(false)
+    const confirmingRef = useRef(false)
 
     const { data: balance, isLoading } = useBalance()
+    const getFreshEligible = useFreshEligible()
     const eligible = selectEligible(balance)
     const claimPreview = useClaimPreview()
 
     const currentCryptoSymbol = eligible?.tokenSymbol || cryptoSymbols[0]
     // Only read once claiming is allowed, which means there is a balance row.
     const tokenAmount = eligible?.tokenAmount ?? 0
-    const claimAmount = ENV === 'prod' ? tokenAmount : Math.min(tokenAmount, +limit)
+    // Without a signature only the whole balance can be claimed, so no test limit.
+    const claimAmount = ENV === 'prod' || claimWithoutSignature ? tokenAmount : Math.min(tokenAmount, +limit)
 
     // Rounding the raw number renders 0.006 as "0.01", which reads as claimable
     // when it is under the minimum - so the guide shows the backend's string.
@@ -83,6 +86,56 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
         loading
     )
 
+    /** Submits the claim held in `claimingRef` and shows its result. */
+    const submitClaim = async (approval: { message: string; signature?: string; key?: string }) => {
+        const claiming = claimingRef.current
+        if (!claiming) return
+        const claimAmount = claiming.amount
+        sendAnalyticsEvent('claim_submit', {
+            category: 'user_action',
+            details: claimAmount,
+            process: 'submit'
+        })
+        const res = await claimSubmit({
+            walletAddress,
+            targetWalletAddress: walletAddress,
+            tokenSymbol: claiming.symbol,
+            tokenAmount: claimAmount,
+            ...approval,
+            platform,
+            userId,
+            flowId
+        })
+
+        if (res?.ok) {
+            setClaimStatus('success')
+            sendAnalyticsEvent('claim_accepted', {
+                category: 'system',
+                action: 'request',
+                details: claimAmount,
+            })
+        } else {
+            setClaimStatus('failure')
+            sendAnalyticsEvent('claim_failed', {
+                category: 'system',
+                action: 'request',
+                details: `${claimAmount}, ${res}`,
+            })
+        }
+        // Without a signature the claim must be for the whole balance, so a
+        // refusal can mean the balance has changed since it was loaded.
+        if (res?.ok || claimWithoutSignature) queryClient.invalidateQueries({ queryKey: ["balance", walletAddress] })
+        if (claimWithoutSignature) reopenStatus()
+        setLoading(false)
+    }
+
+    /** Shows the result also when the user closed the processing card meanwhile. */
+    const reopenStatus = () => {
+        setSubmittedAmount(claimingRef.current?.amount ?? null)
+        setSubmittedSymbol(claimingRef.current?.symbol ?? null)
+        setStatusOpen(true)
+    }
+
     useEffect(() => {
         const handleMessage = async (event: MessageEvent) => {
             if (event.data?.to !== 'bringweb3' || event.origin === window.location.origin) {
@@ -94,46 +147,11 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
                 awaitingSignatureRef.current = false
                 const claiming = claimingRef.current
                 if (!claiming) return
-                const claimAmount = claiming.amount
-                sendAnalyticsEvent('claim_submit', {
-                    category: 'user_action',
-                    details: claimAmount,
-                    process: 'submit'
-                })
-                setSubmittedAmount(claimAmount)
+                setSubmittedAmount(claiming.amount)
                 setSubmittedSymbol(claiming.symbol)
                 setStatusOpen(true)
-                const body: Parameters<typeof claimSubmit>[0] = {
-                    walletAddress,
-                    targetWalletAddress: walletAddress,
-                    tokenSymbol: claiming.symbol,
-                    tokenAmount: claimAmount,
-                    signature: event.data.signature,
-                    message: event.data.message,
-                    platform,
-                    userId,
-                    flowId
-                }
-                if (event.data.key) body.key = event.data.key
-                const res = await claimSubmit(body)
-
-                if (res?.ok) {
-                    setClaimStatus('success')
-                    sendAnalyticsEvent('claim_accepted', {
-                        category: 'system',
-                        action: 'request',
-                        details: claimAmount,
-                    })
-                    queryClient.invalidateQueries({ queryKey: ["balance", walletAddress] })
-                } else {
-                    setClaimStatus('failure')
-                    sendAnalyticsEvent('claim_failed', {
-                        category: 'system',
-                        action: 'request',
-                        details: `${claimAmount}, ${res}`,
-                    })
-                }
-                setLoading(false)
+                const { signature, message, key } = event.data
+                await submitClaim({ signature, message, ...(key && { key }) })
             } else if (event.data.action === 'ABORT_SIGN_MESSAGE') {
                 awaitingSignatureRef.current = false
                 setLoading(false)
@@ -179,6 +197,61 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
         message({ messageToSign, amount: claimAmount, action: 'SIGN_MESSAGE', tokenSymbol: currentCryptoSymbol })
     }
 
+    // Without a wallet window our confirmation is the only place the user sees
+    // the amount, so it opens on a balance that is up to date.
+    const openConfirm = async () => {
+        setLoading(true)
+        const { eligible: token, failed } = await getFreshEligible()
+        setLoading(false)
+        // Too little left (the last claim went through after all): the Claim
+        // button now shows that by itself.
+        if (!failed && !(token && token.tokenAmount > 0 && token.tokenAmount >= token.minimumClaimThreshold)) return
+        if (!failed) {
+            sendAnalyticsEvent('claim_open', {
+                category: 'user_action',
+                action: 'click',
+                details: token?.tokenAmount,
+                process: 'initiate'
+            })
+        }
+        setClaimStatus(failed ? 'failure' : 'confirm')
+        setStatusOpen(true)
+    }
+
+    // The wallet cannot sign, so the user's Confirm in our own dialog submits.
+    const confirmClaim = async () => {
+        // A ref: a fast second click lands before `loading` re-renders.
+        if (confirmingRef.current) return
+        confirmingRef.current = true
+        const claiming = { symbol: currentCryptoSymbol, amount: claimAmount }
+        claimingRef.current = claiming
+        setSubmittedAmount(claiming.amount)
+        setSubmittedSymbol(claiming.symbol)
+        setLoading(true)
+        setClaimStatus('loading')
+        try {
+            const res = await claimInitiate({
+                platform,
+                walletAddress,
+                targetWalletAddress: walletAddress,
+                tokenSymbol: claiming.symbol,
+                tokenAmount: claiming.amount,
+                userId,
+                flowId
+            })
+            if (res?.messageToSign) return await submitClaim({ message: res.messageToSign })
+        } catch (error) {
+            console.error('Claim failed', error)
+        } finally {
+            confirmingRef.current = false
+        }
+        // Refused or unreachable: the balance may have changed, so load it again.
+        setClaimStatus('failure')
+        reopenStatus()
+        setLoading(false)
+        queryClient.invalidateQueries({ queryKey: ["balance", walletAddress] })
+    }
+
     // The platform pays out itself (and the backend refuses claims), so the
     // button explains that claiming is coming soon. Otherwise, no wallet to
     // sign with in the hub, so claiming there opens the guide to installing
@@ -186,7 +259,9 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
     const claim = () => {
         // Dev preview only enables the look; there is no balance to sign for.
         if (claimPreview) return
-        if (!noClaim && !isHub) return signMessage()
+        if (!noClaim && !isHub) {
+            return claimWithoutSignature ? openConfirm() : signMessage()
+        }
         setClaimStatus(noClaim ? 'comingSoon' : 'claim')
         setStatusOpen(true)
     }
@@ -197,7 +272,8 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
             <StatusModal
                 status={claimStatus}
                 tokenSymbol={claimStatus === 'claim' ? currentCryptoSymbol : submittedSymbol ?? currentCryptoSymbol}
-                amount={claimStatus === 'claim'
+                onConfirm={confirmClaim}
+                amount={claimStatus === 'claim' || claimStatus === 'confirm'
                     ? `${eligibleTokenAmount} ${currentCryptoSymbol}`
                     : `${submittedAmount ?? claimAmount} ${submittedSymbol ?? currentCryptoSymbol}`}
                 usdValue={eligibleTotalEstimatedUsd || undefined}

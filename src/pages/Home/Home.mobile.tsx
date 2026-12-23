@@ -52,6 +52,7 @@ const MobileHome = () => {
         handleOpenClaim,
         handleCloseClaim,
         handleConfirmClaim,
+        handleTryAgain,
         pairOpen,
         handleOpenPair,
         handleClosePair,
@@ -142,7 +143,7 @@ const MobileHome = () => {
                 explorerLink={claimExplorerLink}
                 onClose={handleCloseClaim}
                 onConfirm={handleConfirmClaim}
-                onTryAgain={handleConfirmClaim}
+                onTryAgain={handleTryAgain}
             />
             <MobilePairWalletModal open={pairOpen} onClose={handleClosePair} />
         </div>

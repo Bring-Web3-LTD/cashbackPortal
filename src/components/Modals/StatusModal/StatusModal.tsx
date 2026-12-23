@@ -1,5 +1,6 @@
 /**
- * Claim and pairing outcomes: processing, success, failure, paired, pair
+ * Claim confirmation (for wallets that cannot sign), and claim and pairing
+ * outcomes: processing, success, failure, paired, pair
  * failed, the guide to installing a wallet, and the coming-soon note that
  * stands in for a claim on noClaim platforms.
  * Pure UI — logic in useStatusModal.
@@ -10,7 +11,7 @@ import Modal from '../../Modal/Modal'
 import Icon from '../../Icon/Icon'
 import { useStatusModal, type StatusLabels } from './useStatusModal'
 
-export type StatusModalState = 'success' | 'failure' | 'loading' | 'paired' | 'pairFailed' | 'claim' | 'comingSoon'
+export type StatusModalState = 'success' | 'failure' | 'loading' | 'paired' | 'pairFailed' | 'claim' | 'comingSoon' | 'confirm'
 
 interface ClaimInfo {
     amount?: string
@@ -28,6 +29,8 @@ interface Props extends Omit<ComponentProps<typeof Modal>, 'children' | 'label'>
     messageKey?: string
     /** `pairFailed` only: makes "Try Again" restart the flow rather than close. */
     onRetry?: () => void
+    /** `confirm` only: submits the claim. */
+    onConfirm?: () => void
     /** `comingSoon`: the token being claimed, named in its text. */
     tokenSymbol?: string
 }
@@ -49,6 +52,28 @@ const Loading = ({ closeFn, labels }: StatusProps) => (
             onClick={() => closeFn()}
             className={styles.btn}
         >{labels.close}</button>
+    </div>
+)
+
+/* Confirming is not a close: the modal stays and moves on to processing. */
+const Confirm = ({ closeFn, labels, onConfirm }: StatusProps & Pick<Props, 'onConfirm'>) => (
+    <div className={styles.card}>
+        <div className={`${styles.title} ${styles.title_confirm}`}>{labels.confirmTitle}</div>
+        <div className={styles.msg}>{labels.confirmMsg}</div>
+        <div className={styles.confirm_actions}>
+            <button
+                id="status-modal-cancel-btn"
+                type="button"
+                onClick={() => closeFn()}
+                className={styles.btn}
+            >{labels.cancelBtn}</button>
+            <button
+                id="status-modal-confirm-btn"
+                type="button"
+                onClick={onConfirm}
+                className={`${styles.btn} ${styles.btn_strong}`}
+            >{labels.confirmBtn}</button>
+        </div>
     </div>
 )
 
@@ -214,8 +239,8 @@ const shellOverrides = {
     '--custom-modal-radius': 'var(--modal-status-radius, var(--modal-radius))',
 }
 
-const StatusModal = ({ open, closeFn, status, amount, address, usdValue, claimUrl, messageKey, onRetry, tokenSymbol }: Props) => {
-    const { close, claimSteps, labels } = useStatusModal({ closeFn, address, usdValue, messageKey, tokenSymbol })
+const StatusModal = ({ open, closeFn, status, amount, address, usdValue, claimUrl, messageKey, onRetry, onConfirm, tokenSymbol }: Props) => {
+    const { close, claimSteps, labels } = useStatusModal({ closeFn, amount, address, usdValue, messageKey, tokenSymbol })
 
     // What a screen reader announces as the dialog opens: the headline of the
     // card on show. Pair failed has no headline, so its message stands in.
@@ -227,6 +252,7 @@ const StatusModal = ({ open, closeFn, status, amount, address, usdValue, claimUr
         pairFailed: labels.pairFailedMsg,
         claim: labels.claimTitle,
         comingSoon: labels.comingSoonTitle,
+        confirm: labels.confirmTitle,
     }
 
     return (
@@ -253,7 +279,9 @@ const StatusModal = ({ open, closeFn, status, amount, address, usdValue, claimUr
                                     <Claim amount={amount} claimUrl={claimUrl} steps={claimSteps} closeFn={close} labels={labels} />
                                     : status === 'comingSoon' ?
                                         <ComingSoon closeFn={close} labels={labels} />
-                                        : null
+                                        : status === 'confirm' ?
+                                            <Confirm closeFn={close} labels={labels} onConfirm={onConfirm} />
+                                            : null
             }
         </Modal>
     )

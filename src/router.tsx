@@ -176,6 +176,7 @@ const rootLoader = async () => {
             platform: params.get('platform'),
             cryptoSymbols: params.get('cryptoSymbols')?.split(','),
             isCountryAvailable: true,
+            claimWithoutSignature: params.get('claimWithoutSignature') === 'true',
             // Mobile Portal — wallet identity normally embedded in the JWT.
             // In dev mode (no token) source them from URL params instead.
             walletName: params.get('walletName') || undefined,

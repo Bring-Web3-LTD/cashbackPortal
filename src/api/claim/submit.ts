@@ -6,7 +6,8 @@ interface Body extends BackendRequestBody {
     targetWalletAddress: string | null
     tokenSymbol: string
     tokenAmount: number
-    signature: string
+    /** Left out when the wallet cannot sign (`claimWithoutSignature`). */
+    signature?: string
     key?: string
     message: string
     platform: string

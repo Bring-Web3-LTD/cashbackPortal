@@ -56,6 +56,9 @@ interface LoaderData {
      *  history shows approved rewards as Approved, never as claimable, and the
      *  Claim button opens a "coming soon" dialog instead of a claim. */
     noClaim: boolean
+    /** From the token: the platform's wallet cannot sign, so the portal shows its
+     *  own confirmation and submits the claim without asking for a signature. */
+    claimWithoutSignature?: boolean
     // Dashboard state. `isHub` and `couponsEnabled` come from /verify,
     // `firstTimeUser` / `canPairWallet` from /cache. The dev wrapper can pin
     // any of them via a URL override outside prod.

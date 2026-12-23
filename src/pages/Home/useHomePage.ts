@@ -4,14 +4,14 @@
  * listener, and derives the autocomplete suggestions so the page .tsx is pure
  * UI (it only decides which filter-row variant to render).
  */
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useRouteLoaderData } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { CategoriesItem } from '../../components/Categories/useCategories'
 import { useCategories, selectCategories, selectSearchTerms } from './useCategories'
 import { useRetailers, selectRetailers, selectRetailersMetadata } from '../../hooks/useRetailers'
-import { useBalance, selectEligible } from '../../hooks/useBalance'
+import { useBalance, useFreshEligible, selectEligible } from '../../hooks/useBalance'
 import { useWalletAddress } from '../../hooks/useWalletAddress'
 import { usePortalView } from '../../hooks/usePortalView'
 import { useClaimPreview } from '../../hooks/useDevPreview'
@@ -26,7 +26,7 @@ const SEARCH_MIN_CHARS = 2
 
 export const useHomePage = () => {
     const { t } = useTranslation()
-    const { platform, userId, flowId, cryptoSymbols, noClaim, isHub } = useRouteLoaderData('root') as LoaderData
+    const { platform, userId, flowId, cryptoSymbols, noClaim, isHub, claimWithoutSignature } = useRouteLoaderData('root') as LoaderData
     const { walletAddress, walletName, walletEmoji, couponsIframeSrc, adoptCouponsIframeSrc } = useWalletAddress()
     const queryClient = useQueryClient()
 
@@ -56,6 +56,10 @@ export const useHomePage = () => {
     // the signature the pairing flow asked for (usePairWallet gates its own the
     // same way) and submits a claim with it.
     const awaitingSignatureRef = useRef(false)
+    const confirmingRef = useRef(false)
+    // The confirmation being opened, until its balance is loaded or it is closed.
+    const openingRef = useRef<object | null>(null)
+    const getFreshEligible = useFreshEligible()
 
     const { data: filters, isLoading: isLoadingCategories } = useCategories()
     const categories = selectCategories(filters)
@@ -148,6 +152,10 @@ export const useHomePage = () => {
             setClaimState('instructions')
             return
         }
+        if (claimWithoutSignature) {
+            openFreshConfirm()
+            return
+        }
         if (!eligible || claimAmount <= 0) return
         if (claimAmount < minimumClaimThreshold) {
             setClaimState('minimum')
@@ -156,13 +164,56 @@ export const useHomePage = () => {
         setClaimState('confirm')
     }
 
+    // Without a wallet window our confirmation is the only place the user sees
+    // the amount, so it opens on a balance that is up to date. Used by Claim
+    // and by Try Again, which goes back to the confirmation.
+    const openFreshConfirm = async () => {
+        if (openingRef.current) return
+        const opening = openingRef.current = {}
+        const { eligible: token, failed } = await getFreshEligible()
+        // Closed meanwhile: do not bring the dialog back.
+        if (openingRef.current !== opening) return
+        openingRef.current = null
+        if (failed) return setClaimState('failure')
+        // Nothing left to claim (it went through after all, or is in process).
+        if (!token || token.tokenAmount <= 0) return handleCloseClaim()
+        setClaimState(token.tokenAmount < token.minimumClaimThreshold ? 'minimum' : 'confirm')
+    }
+
     const handleCloseClaim = () => {
+        openingRef.current = null
         awaitingSignatureRef.current = false
         setClaimState(null)
         setClaimExplorerLink(null)
     }
 
-    const handleConfirmClaim = async () => {
+    /** Submits the claim snapshotted in `claimedRef` and shows its result. */
+    const submitClaim = useCallback(async (approval: { message: string; signature?: string; key?: string }) => {
+        const claiming = claimedRef.current
+        if (isHub || !walletAddress || !claiming) {
+            setClaimState('failure')
+            return
+        }
+
+        const submitted = await claimSubmit({
+            walletAddress,
+            targetWalletAddress: walletAddress,
+            tokenSymbol: claiming.symbol,
+            tokenAmount: claiming.amount,
+            ...approval,
+            platform,
+            userId,
+            flowId,
+        })
+
+        setClaimExplorerLink(submitted?.explorerLink ?? claimExplorerLinkRef.current)
+        setClaimState(submitted?.ok ? 'success' : 'failure')
+        // Without a signature the claim must be for the whole balance, so a
+        // refusal can mean the balance has changed since it was loaded.
+        if (submitted?.ok || claimWithoutSignature) queryClient.invalidateQueries({ queryKey: ['balance', walletAddress] })
+    }, [claimWithoutSignature, flowId, isHub, platform, queryClient, userId, walletAddress])
+
+    const startClaim = async () => {
         if (isHub || !walletAddress || !eligible) return
         // Snapshot what is being claimed before the balance refetches.
         const claiming = { symbol: liveCryptoSymbol, amount: claimAmount }
@@ -185,6 +236,14 @@ export const useHomePage = () => {
 
         if (!initiated?.messageToSign) {
             setClaimState('failure')
+            // The claim must be for the whole balance: it may have changed since it was loaded.
+            if (claimWithoutSignature) queryClient.invalidateQueries({ queryKey: ['balance', walletAddress] })
+            return
+        }
+
+        // The wallet cannot sign: the user's Confirm is all the claim needs.
+        if (claimWithoutSignature) {
+            await submitClaim({ message: initiated.messageToSign })
             return
         }
 
@@ -197,6 +256,25 @@ export const useHomePage = () => {
             tokenSymbol: claiming.symbol,
         })
     }
+
+    const handleConfirmClaim = async () => {
+        // A ref: a fast second tap lands before the dialog leaves "confirm".
+        if (confirmingRef.current) return
+        confirmingRef.current = true
+        try {
+            await startClaim()
+        } catch (error) {
+            // The signed flow keeps its behavior; here nothing else would end "processing".
+            if (!claimWithoutSignature) throw error
+            setClaimState('failure')
+            // The claim may have gone through with only the answer lost.
+            queryClient.invalidateQueries({ queryKey: ['balance', walletAddress] })
+        } finally {
+            confirmingRef.current = false
+        }
+    }
+
+    const handleTryAgain = () => claimWithoutSignature ? openFreshConfirm() : handleConfirmClaim()
 
     useEffect(() => {
         const handleMessage = async (event: MessageEvent) => {
@@ -212,48 +290,13 @@ export const useHomePage = () => {
 
             if (event.data.action !== 'SIGNATURE') return
             awaitingSignatureRef.current = false
-            const claiming = claimedRef.current
-            if (isHub || !walletAddress || !claiming) {
-                setClaimState('failure')
-                return
-            }
-
-            const body: Parameters<typeof claimSubmit>[0] = {
-                walletAddress,
-                targetWalletAddress: walletAddress,
-                tokenSymbol: claiming.symbol,
-                tokenAmount: claiming.amount,
-                signature: event.data.signature,
-                message: event.data.message,
-                platform,
-                userId,
-                flowId,
-            }
-            if (event.data.key) body.key = event.data.key
-
-            const submitted = await claimSubmit(body)
-
-            if (submitted?.ok) {
-                setClaimExplorerLink(submitted.explorerLink ?? claimExplorerLinkRef.current)
-                setClaimState('success')
-                queryClient.invalidateQueries({ queryKey: ['balance', walletAddress] })
-                return
-            }
-
-            setClaimExplorerLink(submitted?.explorerLink ?? claimExplorerLinkRef.current)
-            setClaimState('failure')
+            const { signature, message, key } = event.data
+            await submitClaim({ signature, message, ...(key && { key }) })
         }
 
         window.addEventListener('message', handleMessage)
         return () => window.removeEventListener('message', handleMessage)
-    }, [
-        flowId,
-        isHub,
-        platform,
-        queryClient,
-        userId,
-        walletAddress,
-    ])
+    }, [submitClaim])
 
     return {
         // dashboard
@@ -300,6 +343,7 @@ export const useHomePage = () => {
         handleOpenClaim,
         handleCloseClaim,
         handleConfirmClaim,
+        handleTryAgain,
         // pair wallet
         pairOpen,
         handleOpenPair: () => setPairOpen(true),

@@ -175,6 +175,10 @@
     color: var(--modal-status-title-success-f-c);
 }
 
+.title_confirm {
+    color: var(--modal-status-msg-f-c);
+}
+
 .title_error {
     color: var(--modal-status-title-failure-f-c);
 }
@@ -273,6 +277,14 @@
 
 .btn_strong {
     font-weight: var(--modal-status-btn-strong-f-w, 700);
+}
+
+/* Wraps rather than overflows when the page is zoomed. */
+.confirm_actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
 }
 
 /* Coming-soon copy is drawn 285 wide, which sets where its two lines break. */

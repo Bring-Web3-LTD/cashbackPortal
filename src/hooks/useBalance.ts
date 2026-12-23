@@ -39,6 +39,22 @@ const firstHeld = (tokens: Token[] | undefined) =>
 export const selectEligible = (data: BalanceResponse | undefined) =>
     firstHeld(data?.data?.eligible)
 
+/**
+ * The claimable token to confirm a claim with. Waits when the balance is
+ * reloading or its last load failed, so a user never confirms an amount that
+ * has changed. `failed` when no fresh balance could be loaded.
+ */
+export const useFreshEligible = () => {
+    const { data, fetchStatus, isError, refetch } = useBalance()
+
+    return async (): Promise<{ eligible?: Token; failed: boolean }> => {
+        if (fetchStatus === 'idle' && !isError) return { eligible: selectEligible(data), failed: false }
+        // Joins the reload that is already running instead of starting another
+        const fresh = await refetch({ cancelRefetch: false })
+        return { eligible: selectEligible(fresh.data), failed: fresh.isError }
+    }
+}
+
 /** First pending token with a balance, else the first, or `undefined`. */
 export const selectPending = (data: BalanceResponse | undefined) =>
     firstHeld(data?.data?.totalPendings)
