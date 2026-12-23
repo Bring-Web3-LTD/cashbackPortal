@@ -2,6 +2,8 @@
 
 Rules for every change in this repo. GDPR and accessibility sections are mandatory, not advisory.
 
+This repo is public. Describe only what the portal itself does, here and in comments, commits and pull requests: never how the backend works inside. Some older comments still do: do not copy or extend them.
+
 ## Project
 
 - Cashback Portal: React 18 + Vite + TypeScript, CSS Modules. Runs hosted or inside a partner iframe (see README.md).
@@ -19,14 +21,14 @@ Personal data this app handles (wallet addresses are pseudonymous personal data 
 | `walletAddress` | session (from `fetchToken`), analytics payload | identify user for cashback/claims |
 | `userId` (UUID) | `localStorage` key `bring_<platform>_id` via `src/utils/getUserId.ts`; analytics payload | stable per-browser id |
 | `flowId` (UUID) | memory, analytics payload | per-session correlation |
-| session JWT | URL query param, memory | auth with Bring backend |
+| session JWT | URL query param, memory | the user's session |
 | page URL (no query string) / path / title | analytics `page_view` | usage analytics |
-| kit `userId` (CAB only) | memory (`WalletProvider`), asked from the extension kit on load (`GET_USER_ID` / `USER_ID` messages); sent instead of `walletAddress` in `activate` and `cache` bodies | identify a CAB user, who has no wallet |
-| country of residence (rewards platforms) | memory only (loader data, from the verify answer); on the CAB asked from the extension kit on load, and once more when a pick got no answer in time (`GET_COUNTRY_OF_RESIDENCE` / `COUNTRY_OF_RESIDENCE` messages, `src/utils/kitCountry.ts`), sent on `verify` and (CAB) on `cache`, and back to the kit on activation and when the user picks another country in the Go Shopping popup (`SET_COUNTRY_OF_RESIDENCE`, after which the page reloads); shown in that popup's country line (CAB and Hub); never stored by the portal (except the landing page's pick, `rh_declared_country` below), never in analytics. The picker's flags are files of the build (`circle-flags` package), no third-party request | pick the asset the user earns in, which depends on their country |
-| session cookies `rh_id`, `rh_refresh` | HttpOnly, set and cleared by the Bring backend at sign-in / refresh / logout; the portal only sends them (`credentials: 'include'`), and only in hub and standalone mode via `src/api/request.ts` | identify a hub user who has no wallet |
-| `email` | memory only: typed on the standalone sign-in screen and sent to `/v1/auth/otp/*`, or read from the standalone `check/portal` answer (loader data) and shown in the Hub account menu; never stored, never in analytics | email sign-up / sign-in; show the user which account they are signed in with |
-| `rh_flow_id`, `rh_click_id`, `rh_campaign_id` | `sessionStorage` (`src/utils/flow.ts`, `clickId.ts`, `campaignId.ts`), cleared when the tab closes; sent on the sign-in calls and the funnel events `page_view` / `close` (`src/utils/rhAnalytics.ts`), the latter only with a campaign id; `rh_campaign_id` also on the standalone `/check/portal`; the default campaign's id (`VITE_DEFAULT_LANDING_URL`) is stored but never sent | tie one sign-in visit together; attribute a landing-page visitor's sign-up to the campaign and the publisher's click; let a preview campaign skip the deactivated geos (TODO#802); not redirect a visitor to the landing page twice (TODO#542) |
-| `rh_declared_country` | `sessionStorage` (`src/utils/declaredCountry.ts`), from the landing page's `?residence=` (always removed from the address bar on load), cleared after the first signed-in check and when the tab closes; sent only as `declaredCountry` on the standalone `/check/portal`, never in analytics | save the country of residence the user declared on the landing page as their country at sign-up |
+| kit `userId` (CAB only) | memory (`WalletProvider`), asked from the extension kit on load (`GET_USER_ID` / `USER_ID` messages); sent instead of `walletAddress` | identify a CAB user, who has no wallet |
+| country of residence (rewards platforms) | memory only; on the CAB asked from the extension kit (`GET_COUNTRY_OF_RESIDENCE` / `COUNTRY_OF_RESIDENCE` messages, `src/utils/kitCountry.ts`) and sent back to it on activation when the kit has none, and when the user picks another one (`SET_COUNTRY_OF_RESIDENCE`); sent to Bring only by the existing calls in `src/api/` that take it, do not add it to others; never stored by the portal (except the landing page's pick, `rh_declared_country` below), never in analytics. The picker's flags are files of the build (`circle-flags` package), no third-party request | the asset the user earns in, and whether the portal is available to them, depend on their country |
+| session cookies | HttpOnly: the portal never reads them, only sends them (`credentials: 'include'`), and only in hub and standalone mode (`src/api/request.ts`, `src/api/checkPortal.ts`) | identify a hub user who has no wallet |
+| `email` | memory only: typed by the user to sign in or to pair a wallet, or read from the loader data and shown in the Hub account menu; sent to Bring only for those two (`src/api/signIn.ts`, `src/api/pair.ts`); never stored, never in analytics | email sign-up / sign-in; pair a wallet with the account; show the user which account they are signed in with |
+| `rh_flow_id`, `rh_click_id`, `rh_campaign_id` | `sessionStorage` (`src/utils/flow.ts`, `clickId.ts`, `campaignId.ts`), cleared when the tab closes; sent on the sign-in calls and the funnel events (`src/utils/rhAnalytics.ts`), the latter only with a campaign id; `rh_campaign_id` also on the standalone portal check (`src/api/checkPortal.ts`). The default campaign's id is stored but never sent: use the `campaignId` export, not the stored value | tie one sign-in visit together and to the campaign it came from; not redirect a visitor to the landing page twice |
+| `rh_declared_country` | `sessionStorage` (`src/utils/declaredCountry.ts`), from the landing page's `?residence=` (always removed from the address bar on load), cleared after the first signed-in check and when the tab closes; sent to Bring only on the standalone portal check (`src/api/checkPortal.ts`); never in analytics | save the country the user declared on the landing page as their country of residence |
 
 Rules:
 
@@ -38,7 +40,7 @@ Rules:
 6. **`postMessage` always uses an explicit target origin.** Never `'*'`. Validate `event.data.action` before acting on incoming messages.
 7. **Privacy and Terms links** (`privacy`, `bringTou` from the session) must stay visible and reachable on every page and theme. Do not hide them behind breakpoints.
 8. **No consent banner, by design.** This portal must stay consent-free, so it may only do strictly necessary processing. Anything that would legally require consent is out of scope: marketing, profiling, cross-site tracking, third-party cookies, non-essential storage. Reject such requests and say why; do not add a consent UI to unlock them.
-9. **Respect geo gating.** Honour `isCountryAvailable`; do not bypass it except via the existing `isTester` path.
+9. **Respect geo gating.** Honour `isCountryAvailable`; do not add a way around it.
 10. **Erasure path.** Anything stored client-side that is tied to a wallet must be clearable on disconnect.
 
 ## Accessibility (WCAG 2.2 AA)
