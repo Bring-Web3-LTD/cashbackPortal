@@ -60,9 +60,7 @@ interface Args {
     maxCashback: number
     cashbackSymbol: string
     cashbackCurrency: string
-    campaignId?: number
     termsUrl: string
-    campaignUrl?: string
     topGeneralTerms: string
     generalTerms: string
     search: ReactSelectOptionType | null
@@ -71,10 +69,10 @@ interface Args {
 
 export const useRetailerCardDesktop = ({
     id, name, displayName, section, maxCashback, cashbackSymbol, cashbackCurrency,
-    campaignId, termsUrl, campaignUrl, topGeneralTerms, generalTerms, search, isDemo,
+    termsUrl, topGeneralTerms, generalTerms, search, isDemo,
 }: Args) => {
     const { t } = useTranslation()
-    const { platform, cryptoSymbols, flowId, iconsPath, supportUrl, isCab } = useRouteLoaderData('root') as LoaderData
+    const { platform, cryptoSymbols, flowId, supportUrl, isCab } = useRouteLoaderData('root') as LoaderData
     const countryOfResidence = useResidencyCountry()
     const { isTester, kitMissing } = useWalletAddress()
     const { identity, isIdentified } = useRequestIdentity()
@@ -93,7 +91,6 @@ export const useRetailerCardDesktop = ({
     const label = displayName || name
     const cashback = useMemo(() => formatCashback(maxCashback, cashbackSymbol, cashbackCurrency), [cashbackCurrency, cashbackSymbol, maxCashback])
     const isBig = useMemo(() => isBigCashback(cashbackSymbol, maxCashback), [cashbackSymbol, maxCashback])
-    const isCampaign = Boolean(campaignId)
     const offerName = useMemo(
         () => buildOfferName(label, section, Boolean(search)),
         [label, section, search],
@@ -101,8 +98,8 @@ export const useRetailerCardDesktop = ({
     // The card's accessible name. In full, because the printed name can be cut
     // short, or be the section alone with only the logo saying whose it is.
     const cardLabel = t(
-        isCampaign ? 'retailerCardLabelCampaign' : 'retailerCardLabel',
-        isCampaign ? '{{name}}, {{cashback}} cashback' : '{{name}}, up to {{cashback}} cashback',
+        'retailerCardLabel',
+        '{{name}}, up to {{cashback}} cashback',
         { name: section ? `${label} / ${section}` : label, cashback },
     )
 
@@ -187,25 +184,20 @@ export const useRetailerCardDesktop = ({
     useEffect(() => {
         if (!termsUrl || terms.length || modalState === 'close') return
 
-        const fetches = [fetchTerms(termsUrl)]
-        if (campaignUrl) fetches.push(fetchTerms(campaignUrl))
-
-        Promise.all(fetches)
-            .then(([retailerTerms, campaignTerms]) => {
-                setTerms(injectSupportUrl(injectCashback(campaignTerms || topGeneralTerms + retailerTerms + generalTerms, cashback), supportUrl))
+        fetchTerms(termsUrl)
+            .then((retailerTerms) => {
+                setTerms(injectSupportUrl(injectCashback(topGeneralTerms + retailerTerms + generalTerms, cashback), supportUrl))
             })
             .catch(console.error)
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [modalState])
 
     return {
-        iconsPath,
         label,
         cashback,
         offerName,
         cardLabel,
         isBig,
-        isCampaign,
         fallbackLogo,
         useFallbackLogo: () => setFallbackLogo(getInitials(label)),
         handleClick,

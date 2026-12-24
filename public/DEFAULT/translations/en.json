@@ -65,7 +65,6 @@
   "close": "Close",
   "search": "Search",
   "retailerCardLabel": "{{name}}, up to {{cashback}} cashback",
-  "retailerCardLabelCampaign": "{{name}}, {{cashback}} cashback",
   "pairEmailInvalid": "Enter a valid email address",
   "explainTitle": "Coupons & Cashback",
   "explainCashbackTitle": "Cashback",
