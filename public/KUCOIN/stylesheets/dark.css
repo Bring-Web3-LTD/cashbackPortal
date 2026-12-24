@@ -35,6 +35,7 @@
 
 :root {
     --bg: #090C11;
+    --open-in-app-accent-c: #FFEF46;
     --skeleton-sweep: linear-gradient(90deg, rgba(34, 38, 45, 0) 0%, #22262D 50%, rgba(34, 38, 45, 0) 100%);
     --title-l-h: 28px;
     --header-logo-radius: 100px;

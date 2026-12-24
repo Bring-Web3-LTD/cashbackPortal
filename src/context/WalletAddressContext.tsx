@@ -5,6 +5,9 @@ import fetchToken from '../api/fetchToken';
 import { ENV, STANDALONE } from '../config';
 import { loadStylesheet } from '../utils/loadStylesheet';
 import type { StylesheetMode } from '../utils/loadStylesheet';
+import { isMobileDevice } from '../utils/isMobileDevice';
+import { safeHttpsUrl } from '../utils/safeHttpsUrl';
+import message from '../utils/message';
 
 interface WalletContextType {
     isTester: boolean
@@ -28,6 +31,13 @@ interface WalletContextType {
     /** CAB only: the kit did not answer any of the asks, so the extension is
      *  most likely not installed. Cleared if an answer still comes in. */
     kitMissing: boolean;
+    /** Set while the page is open outside the app the platform works in: only
+     *  the way into the app is shown. Replaced on every SESSION_UPDATE, so the
+     *  portal opens if the wrapper finds the app's wallet late. */
+    openInApp: OpenInAppInfo | null;
+    /** Analytics: where a platform that works only inside its own app was
+     *  opened, the app or the kind of device. Null on every other platform. */
+    entrySource: string | null;
 }
 
 export const WalletContext = createContext<WalletContextType | undefined>(undefined);
@@ -38,19 +48,10 @@ export const WalletContext = createContext<WalletContextType | undefined>(undefi
 const KIT_ASK_INTERVAL_MS = 1000
 const KIT_ASK_ATTEMPTS = 5
 
-// Only https may reach the coupons <iframe src> - an iframe src is an
-// injection sink (a javascript: URL would run in the portal's origin), so
-// allowlist the scheme even though the value arrives via the verified JWT.
-// Parsed with the URL API so the check matches how the browser will actually
-// interpret the string (anything not parseable as an absolute URL is dropped).
-const safeIframeSrc = (src?: string | null): string | undefined => {
-    if (!src) return undefined
-    try {
-        return new URL(src).protocol === 'https:' ? src : undefined
-    } catch {
-        return undefined
-    }
-}
+// Both links are followed by the user. A bad one is only left out: the screen
+// stays, since the portal does not work outside the app.
+const safeOpenInApp = (info?: OpenInAppInfo | null): OpenInAppInfo | null =>
+    info ? { ...info, appLink: safeHttpsUrl(info.appLink), downloadUrl: safeHttpsUrl(info.downloadUrl) } : null
 
 // The identity rides in the clickId AppCard echoes back on a redemption.
 const hasIdentity = (src: string): boolean => new URL(src).searchParams.has('external_id')
@@ -74,8 +75,12 @@ export function WalletProvider({
     // mobile stylesheet tags aren't stripped by a default 'desktop' call.
     mode?: StylesheetMode,
 }) {
-    const { isHub, isCab, extensionId } = useRouteLoaderData('root') as LoaderData
+    const { isHub, isCab, extensionId, openInApp: initialOpenInApp, entrySource: initialEntrySource } = useRouteLoaderData('root') as LoaderData
     const queryClient = useQueryClient()
+    const [openInApp, setOpenInApp] = useState(() => safeOpenInApp(initialOpenInApp))
+    const [appEntrySource, setAppEntrySource] = useState(initialEntrySource ?? null)
+    // The session names the app; outside it, the device that also picks the screen
+    const entrySource = openInApp ? (isMobileDevice() ? 'mobile_browser' : 'desktop') : appEntrySource
     const [walletAddress, setWalletAddress] = useState<string | null>(initialWalletAddress);
     const [kitUserId, setKitUserId] = useState<string | null>(null)
     const [kitMissing, setKitMissing] = useState(false)
@@ -124,9 +129,9 @@ export function WalletProvider({
     // wallet switch updates the name/emoji without a full reload.
     const [walletName, setWalletName] = useState<string | undefined>(initialWalletName)
     const [walletEmoji, setWalletEmoji] = useState<string | undefined>(initialWalletEmoji)
-    const [couponsIframeSrc, setCouponsIframeSrc] = useState<string | undefined>(() => safeIframeSrc(initialCouponsIframeSrc))
+    const [couponsIframeSrc, setCouponsIframeSrc] = useState<string | undefined>(() => safeHttpsUrl(initialCouponsIframeSrc))
     const adoptCouponsIframeSrc = useCallback((src?: string | null) => {
-        const next = safeIframeSrc(src)
+        const next = safeHttpsUrl(src)
         if (!next) return
         setCouponsIframeSrc(current => current && hasIdentity(current) ? current : next)
     }, [])
@@ -164,7 +169,9 @@ export function WalletProvider({
                     if (res.info.walletEmoji) setWalletEmoji(res.info.walletEmoji)
                     // Replace, don't merge: a verify without couponsIframeSrc
                     // (e.g. wallet disconnected) must clear the stale URL.
-                    setCouponsIframeSrc(safeIframeSrc(res.info.couponsIframeSrc))
+                    setCouponsIframeSrc(safeHttpsUrl(res.info.couponsIframeSrc))
+                    setOpenInApp(safeOpenInApp(res.info.openInApp))
+                    setAppEntrySource(res.info.entrySource ?? null)
                     if (res.info.theme) {
                         loadStylesheet(res.info.theme.toLowerCase(), res.info.platform || 'DEFAULT', mode)
                     }
@@ -185,8 +192,12 @@ export function WalletProvider({
         };
     }, [mode, isHub, queryClient])
 
+    // Once, and after the listener above is added: a SESSION_UPDATE sent while
+    // the portal was still loading is lost, so the host can send it now
+    useEffect(() => message({ action: 'PORTAL_READY' }), [])
+
     return (
-        <WalletContext.Provider value={{ isTester, walletAddress, setWalletAddress, walletName, walletEmoji, couponsIframeSrc, adoptCouponsIframeSrc, kitUserId, kitMissing }}>
+        <WalletContext.Provider value={{ isTester, walletAddress, setWalletAddress, walletName, walletEmoji, couponsIframeSrc, adoptCouponsIframeSrc, kitUserId, kitMissing, openInApp, entrySource }}>
             {children}
         </WalletContext.Provider>
     );
