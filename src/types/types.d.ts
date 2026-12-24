@@ -15,9 +15,7 @@ interface Retailer {
     isFeatured: number
     exclusionCriteria: null
     termsPath: string
-    campaignPath?: string
     cashbackCurrency: string
-    campaignId?: number
 }
 
 interface Category {

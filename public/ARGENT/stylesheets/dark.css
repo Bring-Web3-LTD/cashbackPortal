@@ -284,7 +284,6 @@
     --retailer-card-logo-radius: 100px;
     --retailer-card-img-border-c: #DCE0E9;
     --retailer-card-img-border-w: 1px;
-    --retailer-card-img-border-campaign-c: #F36A3D;
 
     --retailer-logo-fallback-bg: #FFFFFF;
     --retailer-logo-fallback-f-c: #242424;
@@ -301,8 +300,6 @@
     --retailer-card-flag-l-h: 16px;
     --retailer-card-flag-f-c: #242424;
     --retailer-card-flag-bg: #F36A3D;
-    --retailer-card-flag-campaign-f-c: #F36A3D;
-    --retailer-card-flag-campaign-bg: #3F3F3F;
     --retailer-card-flag-radius: 5px;
 
     --retailer-card-name-f-s: 17px;
@@ -316,8 +313,6 @@
     --retailer-card-amount-l-h: 16px;
     --retailer-card-amount-bg: #3F3F3F;
     --retailer-card-amount-radius: 80px;
-    --retailer-card-amount-campaign-f-w: 700;
-    --retailer-card-amount-campaign-bg: #F36A3D;
 
     --retailer-card-skeleton-card-bg: #242424;
     --retailer-card-skeleton-bg: #3F3F3F;
@@ -852,11 +847,6 @@
     --history-table-header-l-h: 22px;
     --history-claimed-icon-border-w: 0;
     --history-claimed-icon-border-c: transparent;
-
-    /* Campaign variants of the retailer flag and badge: accent fill, so the
-       label flips to the on-accent colour. */
-    --retailer-card-amount-campaign-f-c: #FFFFFF;
-    --retailer-card-flag-campaign-f-w: 700;
 
     /* Terms sheet. The Figma variant is still Solflare's, so these follow the
        other modals instead of copying it. */

@@ -9,7 +9,6 @@ import { useRetailerCardDesktop } from './useRetailerCardDesktop'
 
 interface Props extends Retailer {
     topGeneralTerms: string
-    campaignUrl?: string
     generalTerms: string
     termsUrl: string
     search: ReactSelectOptionType | null
@@ -27,21 +26,17 @@ const RetailerCard = ({
     cashbackSymbol,
     cashbackCurrency,
     termsUrl,
-    campaignUrl,
     topGeneralTerms,
     generalTerms,
     search,
-    isDemo,
-    campaignId
+    isDemo
 }: Props) => {
     const {
-        iconsPath,
         label,
         cashback,
         offerName,
         cardLabel,
         isBig,
-        isCampaign,
         fallbackLogo,
         useFallbackLogo,
         handleClick,
@@ -56,7 +51,7 @@ const RetailerCard = ({
         installPrompt,
     } = useRetailerCardDesktop({
         id, name, displayName, section, maxCashback, cashbackSymbol, cashbackCurrency,
-        campaignId, termsUrl, campaignUrl, topGeneralTerms, generalTerms, search, isDemo,
+        termsUrl, topGeneralTerms, generalTerms, search, isDemo,
     })
 
     return (
@@ -67,14 +62,13 @@ const RetailerCard = ({
                 type="button"
                 id={`retailer-card-${name}`}
                 className={styles.card}
-                style={isCampaign ? { background: `url(${iconsPath}/campaign-card-background.png) lightgray 50% / cover no-repeat` } : {}}
                 aria-label={cardLabel}
                 onClick={handleClick}
             >
-                {isBig || isCampaign ? <span className={`${styles.flag} ${isCampaign ? styles.flag_campaign : ''}`}>{cashback}</span> : null}
+                {isBig ? <span className={styles.flag}>{cashback}</span> : null}
                 <span
                     id={`retailer-logo-container-${name}`}
-                    className={`${fallbackLogo ? styles.fallback_logo_container : styles.logo_container} ${isCampaign ? styles.logo_container_campaign : ''}`}
+                    className={fallbackLogo ? styles.fallback_logo_container : styles.logo_container}
                     style={!fallbackLogo ? { backgroundColor: backgroundColor || 'white' } : undefined}
                 >
                     {fallbackLogo ?
@@ -91,7 +85,7 @@ const RetailerCard = ({
                     }
                 </span>
                 <span id={`retailer-name-${name}`} className={styles.retailer_name}>{offerName}</span>
-                <span id={`retailer-cashback-rate-${name}`} className={`${styles.cashback_rate} ${isCampaign ? styles.cashback_rate_campaign : ''}`}>{isCampaign ? '' : 'Up to '}{cashback} cashback</span>
+                <span id={`retailer-cashback-rate-${name}`} className={styles.cashback_rate}>Up to {cashback} cashback</span>
             </button>
             <RetailerCardModal
                 open={modalOpen}

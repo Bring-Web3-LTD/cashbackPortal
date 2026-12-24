@@ -106,18 +106,12 @@ export const useCardsList = ({
 
         const controller = new AbortController()
         const termsUrl = `${metadata.retailerTermsBasePath}${activeRetailer.termsPath}`
-        const campaignUrl = activeRetailer.campaignPath
-            ? `${metadata.retailerTermsBasePath}${activeRetailer.campaignPath}`
-            : undefined
 
-        const fetches = [fetchTerms(termsUrl)]
-        if (campaignUrl) fetches.push(fetchTerms(campaignUrl))
-
-        Promise.all(fetches)
-            .then(([retailerTerms, campaignTerms]) => {
+        fetchTerms(termsUrl)
+            .then((retailerTerms) => {
                 if (controller.signal.aborted) return
                 const cashback = formatCashback(activeRetailer.maxCashback, activeRetailer.cashbackSymbol, activeRetailer.cashbackCurrency)
-                setActiveTerms(injectSupportUrl(injectCashback(campaignTerms || topGeneralTerms + retailerTerms + generalTerms, cashback), supportUrl))
+                setActiveTerms(injectSupportUrl(injectCashback(topGeneralTerms + retailerTerms + generalTerms, cashback), supportUrl))
             })
             .catch((err) => {
                 if (!controller.signal.aborted) console.error('Failed to fetch retailer terms', err)

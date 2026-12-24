@@ -302,7 +302,6 @@
     --retailer-card-img-bg: #FFFFFF;
     --retailer-card-img-border-c: #262931;
     --retailer-card-img-border-w: 1px;
-    --retailer-card-img-border-campaign-c: #00DFF3;
     --retailer-card-logo-radius: 100px;
 
     /* Initials fall back to a near-black disc with a Text/Secondary letter. */
@@ -321,9 +320,6 @@
     --retailer-card-flag-l-h: 20px;
     --retailer-card-flag-f-c: #00DFF3;
     --retailer-card-flag-bg: rgba(0, 214, 233, 0.1);
-    --retailer-card-flag-campaign-f-c: #00DFF3;
-    --retailer-card-flag-campaign-f-w: 600;
-    --retailer-card-flag-campaign-bg: rgba(0, 214, 233, 0.1);
     --retailer-card-flag-radius: 5px;
 
     --retailer-card-name-f-s: 15px;
@@ -337,9 +333,6 @@
     --retailer-card-amount-l-h: 17px;
     --retailer-card-amount-radius: 100px;
     --retailer-card-amount-bg: rgba(0, 214, 233, 0.1);
-    --retailer-card-amount-campaign-f-c: #FFFFFF;
-    --retailer-card-amount-campaign-f-w: 400;
-    --retailer-card-amount-campaign-bg: rgba(0, 214, 233, 0.1);
 
     /* Loading placeholder: a plain raised surface rather than the badge tint
        the bars would otherwise inherit, and no border on the card. */

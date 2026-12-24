@@ -176,7 +176,6 @@
     --retailer-card-img-border-c: #404A8D;
     --retailer-card-img-border-w: 1px;
     --retailer-card-logo-radius: 100px;
-    --retailer-card-img-border-campaign-c: #FF00B8;
 
     --retailer-logo-fallback-bg: #1A1E3E;
     --retailer-logo-fallback-f-c: #AEB0BB;
@@ -191,8 +190,6 @@
     --retailer-card-flag-f-w: 700;
     --retailer-card-flag-f-c: #FFFFFF;
     --retailer-card-flag-bg: #4B57A7;
-    --retailer-card-flag-campaign-f-c: #FFFFFF;
-    --retailer-card-flag-campaign-bg: #4B57A7;
     --retailer-card-flag-radius: 5px;
 
     --retailer-card-name-f-s: 14px;
@@ -203,8 +200,6 @@
     --retailer-card-amount-f-c: #FFFFFF;
     --retailer-card-amount-f-w: 500;
     --retailer-card-amount-bg: #4B57A7;
-    --retailer-card-amount-campaign-f-w: 500;
-    --retailer-card-amount-campaign-bg: #4B57A7;
 
     /* Skeleton card: the bars are Surface/Raised on the card surface, and the
        card's own outline is that same raised tone rather than the border blue. */
