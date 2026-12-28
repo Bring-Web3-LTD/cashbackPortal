@@ -18,7 +18,8 @@ interface Body {
 const analytics = async (body: Body) => {
     body.timestamp = Date.now()
 
-    const res = await apiFetch(`${API_URL_PLATFORMS}analytics`, { method: 'POST', json: body })
+    // keepalive: a tap that opens a mobile app puts this page away before the request is done
+    const res = await apiFetch(`${API_URL_PLATFORMS}analytics`, { method: 'POST', json: body, keepalive: true })
     const data = await res.json();
     return data;
 }

@@ -20,9 +20,10 @@ Personal data this app handles (wallet addresses are pseudonymous personal data 
 | --- | --- | --- |
 | `walletAddress` | session (from `fetchToken`), analytics payload | identify user for cashback/claims |
 | `userId` (UUID) | `localStorage` key `bring_<platform>_id` via `src/utils/getUserId.ts`; analytics payload | stable per-browser id |
-| `flowId` (UUID) | memory, analytics payload | per-session correlation |
+| `flowId` (UUID) | memory, analytics payload; with the campaign id, in the app link and QR code of the "open in the app" screen (`src/components/OpenInApp`), which go to the platform's own app | per-session correlation, kept when the visit moves to the app |
 | session JWT | URL query param, memory | the user's session |
 | page URL (no query string) / path / title | analytics `page_view` | usage analytics |
+| entry source: the app, `mobile_browser` or `desktop` (only platforms that work inside their own app) | analytics, on the first `page_view` of an open and on the taps of the "open in the app" screen; nothing more about the device | count opens inside and outside the app |
 | kit `userId` (CAB only) | memory (`WalletProvider`), asked from the extension kit on load (`GET_USER_ID` / `USER_ID` messages); sent instead of `walletAddress` | identify a CAB user, who has no wallet |
 | country of residence (rewards platforms) | memory only; on the CAB asked from the extension kit (`GET_COUNTRY_OF_RESIDENCE` / `COUNTRY_OF_RESIDENCE` messages, `src/utils/kitCountry.ts`) and sent back to it on activation when the kit has none, and when the user picks another one (`SET_COUNTRY_OF_RESIDENCE`); sent to Bring only by the existing calls in `src/api/` that take it, do not add it to others; never stored by the portal (except the landing page's pick, `rh_declared_country` below), never in analytics. The picker's flags are files of the build (`circle-flags` package), no third-party request | the asset the user earns in, and whether the portal is available to them, depend on their country |
 | session cookies | HttpOnly: the portal never reads them, only sends them (`credentials: 'include'`), and only in hub and standalone mode (`src/api/request.ts`, `src/api/checkPortal.ts`) | identify a hub user who has no wallet |

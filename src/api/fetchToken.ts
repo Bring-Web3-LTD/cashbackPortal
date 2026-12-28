@@ -55,6 +55,11 @@ interface Response {
         /** `email`: a verified email session issued this token and `walletAddress`
          *  is that identity, not a wallet to show. `wallet` (or absent) otherwise. */
         loginType?: 'email' | 'wallet'
+        /** Set when the platform works only inside its own mobile app and the
+         *  page is open outside it. */
+        openInApp?: OpenInAppInfo | null
+        /** Analytics only: the app the page is open in, for such a platform. */
+        entrySource?: string | null
     }
 }
 

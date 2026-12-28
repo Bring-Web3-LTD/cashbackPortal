@@ -94,6 +94,23 @@ interface LoaderData {
     loginType?: 'email' | 'wallet'
     /** Standalone only: the address the user is signed in with, for the account menu. */
     email?: string
+    /** From the token: the platform works only inside its own mobile app and this
+     *  page is open outside it. Null or absent: the portal opens as usual. */
+    openInApp?: OpenInAppInfo | null
+    /** From the token, analytics only: the app this page is open in. Null
+     *  outside the app and on platforms that are not tied to one. */
+    entrySource?: string | null
+}
+
+interface OpenInAppInfo {
+    /** The app's name, as shown to the user. */
+    appName: string
+    /** Opens this portal inside the app. Missing when it was not a valid https link. */
+    appLink?: string
+    /** Where to get the app. Missing when it was not a valid https link. */
+    downloadUrl?: string
+    /** The app asks the user to confirm before it opens the portal. */
+    asksToConfirm?: boolean
 }
 
 

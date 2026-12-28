@@ -10,6 +10,7 @@ import Maintenance from '../pages/Maintenance/Maintenance';
 import Register from '../pages/Register/Register';
 import DesktopOutlet from './DesktopOutlet';
 import MobileOutlet from './MobileOutlet';
+import AppGate from './AppGate';
 import LegalBar from '../components/LegalBar/LegalBar';
 import BackToTop from '../components/BackToTop/BackToTop';
 import GeoBlockOverlay from '../components/GeoBlockOverlay/GeoBlockOverlay';
@@ -76,16 +77,18 @@ const Layout = () => {
                 flowId={data.flowId}
                 userId={data.userId}
             >
-                {data.useMobilePortal
-                    ? <MobileOutlet pathname={location.pathname} />
-                    /* Desktop only: the mobile tree runs its own claim flow. */
-                    : <ClaimProvider>
-                        <div className={styles.screen}>
-                            <DesktopOutlet pathname={location.pathname} />
-                            <LegalBar />
-                            <BackToTop />
-                        </div>
-                    </ClaimProvider>}
+                <AppGate>
+                    {data.useMobilePortal
+                        ? <MobileOutlet pathname={location.pathname} />
+                        /* Desktop only: the mobile tree runs its own claim flow. */
+                        : <ClaimProvider>
+                            <div className={styles.screen}>
+                                <DesktopOutlet pathname={location.pathname} />
+                                <LegalBar />
+                                <BackToTop />
+                            </div>
+                        </ClaimProvider>}
+                </AppGate>
             </AnalyticsProvider>
         </WalletProvider>
     );

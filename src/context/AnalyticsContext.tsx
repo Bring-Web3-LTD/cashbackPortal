@@ -18,6 +18,8 @@ type EventName =
     | "claim_failed"
     | "topbar_back"
     | "page_view"
+    | "open_in_app_click"
+    | "open_in_app_download"
 
 interface AnalyticsEvent {
     category: "user_action" | "system";
@@ -44,7 +46,8 @@ interface Props {
 
 export const AnalyticsProvider: FC<Props> = ({ children, platform, location, flowId, userId }) => {
     const effectRan = useRef('')
-    const { walletAddress } = useWalletAddress()
+    const sentEntrySource = useRef<string | null>(null)
+    const { walletAddress, entrySource } = useWalletAddress()
 
     const sendBackendEvent = useCallback(async (name: EventName, event: AnalyticsEvent) => {
 
@@ -77,7 +80,12 @@ export const AnalyticsProvider: FC<Props> = ({ children, platform, location, flo
             return
         }
 
-        if (effectRan.current === location) return
+        // Sent once per open, so that counting it counts opens and not pages.
+        // It changes only when the app's wallet was found late: the portal then
+        // opens in place of the "open in the app" screen, which is a new view.
+        const newEntrySource = entrySource !== sentEntrySource.current ? entrySource : null
+
+        if (effectRan.current === location && !newEntrySource) return
 
         const details: { [key: string]: string } = {
             // No query string: it holds the session token and the campaign params
@@ -92,12 +100,14 @@ export const AnalyticsProvider: FC<Props> = ({ children, platform, location, flo
 
         sendBackendEvent('page_view', {
             category: 'system',
-            details
+            details,
+            ...(newEntrySource && { entrySource: newEntrySource })
         })
 
         effectRan.current = location
+        if (newEntrySource) sentEntrySource.current = newEntrySource
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [location]);
+    }, [location, entrySource]);
 
     const sendAnalyticsEvent = async (name: EventName, event: AnalyticsEvent): Promise<void> => {
 

@@ -186,6 +186,13 @@ const rootLoader = async () => {
             couponsIframeSrc: params.get('couponsIframeSrc') || undefined,
             chromeStoreUrl: params.get('chromeStoreUrl') || undefined,
             supportUrl: params.get('supportUrl') || undefined,
+            // The "open in the app" screen: ?appLink= turns it on
+            openInApp: params.get('appLink') ? {
+                appName: params.get('appName') || 'Wallet',
+                appLink: params.get('appLink')!,
+                downloadUrl: params.get('downloadUrl') || params.get('appLink')!,
+                asksToConfirm: params.get('asksToConfirm') === 'true',
+            } : null,
         }
         if (!dev.platform) throw Error('Missing platform')
         const devPlatform = dev.platform.toUpperCase()
