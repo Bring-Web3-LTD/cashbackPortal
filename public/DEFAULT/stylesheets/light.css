@@ -117,7 +117,6 @@
 
     --retailer-card-img-border-c: #E5E7EB;
     --retailer-card-img-border-w: 1px;
-    --retailer-card-img-border-campaign-c: #FF6B35;
 
     --retailer-logo-fallback-bg: linear-gradient(135deg, #7B9AEB 0%, #3D5AEB 100%);
     --retailer-logo-fallback-f-c: #FFFFFF;
@@ -131,8 +130,6 @@
     --retailer-card-flag-f-w: 500;
     --retailer-card-flag-f-c: #FFFFFF;
     --retailer-card-flag-bg: #08C29D;
-    --retailer-card-flag-campaign-f-c: #FFFFFF;
-    --retailer-card-flag-campaign-bg: #FF6B35;
     --retailer-card-flag-radius: 4px;
 
     --retailer-card-name-f-s: 16px;
@@ -143,8 +140,6 @@
     --retailer-card-amount-f-c: #1F2937;
     --retailer-card-amount-f-w: 500;
     --retailer-card-amount-bg: #F0F2F5;
-    --retailer-card-amount-campaign-f-w: 600;
-    --retailer-card-amount-campaign-bg: #FFE4D6;
 
     --retailer-card-skeleton-card-bg: #FFFFFF;
     --retailer-card-skeleton-bg: #E5E7EB;

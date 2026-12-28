@@ -52,7 +52,6 @@ const CardsList = ({ retailers, metadata, loading, search, isDemo }: Props) => {
                     search={search}
                     topGeneralTerms={topGeneralTerms}
                     generalTerms={generalTerms}
-                    campaignUrl={retailer.campaignPath ? `${metadata.retailerTermsBasePath}${retailer.campaignPath}` : undefined}
                     termsUrl={`${metadata.retailerTermsBasePath}${retailer.termsPath}`}
                     iconPath={`${metadata.retailerIconBasePath}${retailer.iconPath}${metadata.iconQueryParam}`}
                 />

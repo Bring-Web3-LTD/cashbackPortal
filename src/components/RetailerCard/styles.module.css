@@ -74,10 +74,6 @@
     border-radius: var(--retailer-card-logo-radius, 50%);
 }
 
-.logo_container_campaign {
-    border-color: var(--retailer-card-img-border-campaign-c);
-}
-
 .logo {
     object-fit: contain;
     width: 58px;
@@ -131,12 +127,6 @@
     white-space: nowrap;
 }
 
-.cashback_rate_campaign {
-    background: var(--retailer-card-amount-campaign-bg);
-    color: var(--retailer-card-amount-campaign-f-c, var(--retailer-card-amount-f-c));
-    font-weight: var(--retailer-card-amount-campaign-f-w);
-}
-
 .flag {
     position: absolute;
     top: 15px;
@@ -163,12 +153,6 @@
     border-top-left-radius: var(--retailer-card-flag-radius);
     border-bottom-left-radius: var(--retailer-card-flag-radius);
     text-wrap: nowrap;
-}
-
-.flag_campaign {
-    background: var(--retailer-card-flag-campaign-bg);
-    color: var(--retailer-card-flag-campaign-f-c);
-    font-weight: var(--retailer-card-flag-campaign-f-w, var(--retailer-card-flag-f-w));
 }
 
 /* Skeleton card. Matches the real card's box so nothing jumps when the data
