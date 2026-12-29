@@ -19,6 +19,8 @@ const PairWalletModal = (props: PairWalletModalProps) => {
         canSubmitEmail,
         code,
         codeError,
+        codeInvalid,
+        resendIn,
         digitRefs,
         handleDigitChange,
         handleDigitKeyDown,
@@ -139,12 +141,12 @@ const PairWalletModal = (props: PairWalletModalProps) => {
                                             autoComplete="one-time-code"
                                             autoFocus={i === 0}
                                             maxLength={code.length}
-                                            className={`${styles.otpBox} ${codeError ? styles.otpBoxError : ''}`}
+                                            className={`${styles.otpBox} ${codeInvalid ? styles.otpBoxError : ''}`}
                                             value={digit}
                                             onChange={e => handleDigitChange(i, e.target.value)}
                                             onKeyDown={e => handleDigitKeyDown(i, e)}
                                             onFocus={e => e.target.select()}
-                                            aria-invalid={Boolean(codeError)}
+                                            aria-invalid={codeInvalid}
                                             aria-describedby={codeError ? 'pair-wallet-mobile-code-error' : undefined}
                                             aria-label={`${labels.codeTitle} ${i + 1}`}
                                         />
@@ -158,10 +160,13 @@ const PairWalletModal = (props: PairWalletModalProps) => {
                                 type="button"
                                 className={styles.resend}
                                 onClick={resendCode}
-                                disabled={busy}
+                                disabled={busy || resendIn > 0}
                             >
                                 {labels.resendCode}
                             </button>
+                            {/* Read out once, when a resend is allowed again:
+                                reading every second would drown the form. */}
+                            <span className="sr_only" role="status">{resendIn > 0 ? '' : labels.resendCode}</span>
                         </div>
                         <button
                             type="submit"

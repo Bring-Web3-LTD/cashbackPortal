@@ -23,6 +23,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouteLoaderData } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { useWalletAddress } from './useWalletAddress'
+import { useResendCooldown } from './useResendCooldown'
 import message from '../utils/message'
 import { pairInitiate, pairVerifyOtp, pairConfirm, PairReason } from '../api/pair'
 
@@ -39,6 +40,11 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 /** Reasons shown inline under the code inputs; everything else is fatal for
  *  the attempt and takes over the whole sheet. */
 const INLINE_CODE_REASONS: PairReason[] = ['wrong_code', 'expired', 'session_invalid']
+
+/** A resend that failed for one of these says nothing against the code the user
+ *  already has, so they stay on the code screen and can still enter it. The
+ *  other reasons mean this pairing can't complete with any code. */
+const INLINE_RESEND_REASONS: PairReason[] = ['too_many_attempts', 'network_error', 'internal_error']
 
 const CODE_ERROR_KEYS: Partial<Record<PairReason, string>> = {
     wrong_code: 'pairCodeInvalid',
@@ -77,6 +83,7 @@ export const usePairWallet = ({ open }: { open: boolean }) => {
     const [codeErrorKey, setCodeErrorKey] = useState<string | null>(null)
     const [fatalErrorKey, setFatalErrorKey] = useState<string>('pairErrorGeneric')
     const [busy, setBusy] = useState(false)
+    const { resendIn, resendClock, startCooldown } = useResendCooldown()
     // Set when Pair was blocked on a missing address and a LOGIN was sent;
     // the address arriving resumes the attempt (same as the desktop portal's
     // `reopenAfterConnect` in RetailerCard).
@@ -131,6 +138,7 @@ export const usePairWallet = ({ open }: { open: boolean }) => {
     const startChallenge = async (nextStep: PairStep) => {
         if (busy) return
         setBusy(true)
+        setCodeErrorKey(null)
         const res = await pairInitiate({
             platform,
             flowId,
@@ -146,15 +154,19 @@ export const usePairWallet = ({ open }: { open: boolean }) => {
                 setEmailErrorKey('pairEmailInvalid')
                 return
             }
+            if (step === 'code' && INLINE_RESEND_REASONS.includes(res.reason)) {
+                setCodeErrorKey(FATAL_ERROR_KEYS[res.reason] ?? 'pairErrorGeneric')
+                return
+            }
             if (res.reason === 'too_many_attempts') {
-                if (step === 'code') setCodeErrorKey('pairErrorTooMany')
-                else setEmailErrorKey('pairErrorTooMany')
+                setEmailErrorKey('pairErrorTooMany')
                 return
             }
             failWith(res.reason)
             return
         }
 
+        startCooldown()
         resetFlow(res.codeLength)
         // After resetFlow, which is what clears the ref. A resend issues a
         // fresh Cognito session and the ref must hold the newest one.
@@ -195,6 +207,7 @@ export const usePairWallet = ({ open }: { open: boolean }) => {
     const submitCode = async () => {
         if (busy || code.join('').length < codeLength) return
         setBusy(true)
+        setCodeErrorKey(null)
         const res = await pairVerifyOtp({
             platform,
             flowId,
@@ -284,10 +297,14 @@ export const usePairWallet = ({ open }: { open: boolean }) => {
         setCode,
         codeLength,
         codeErrorKey,
+        /** The error is about the typed code, not about a failed resend. */
+        codeInvalid: Object.values(CODE_ERROR_KEYS).includes(codeErrorKey ?? ''),
         clearCodeError,
         canSubmitCode: code.join('').length === codeLength,
         submitCode,
         resendCode,
+        resendIn,
+        resendClock,
         fatalErrorKey,
         goToEmail,
     }
