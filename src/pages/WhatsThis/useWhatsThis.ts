@@ -15,7 +15,14 @@ export const useWhatsThis = () => {
     const { t } = useTranslation()
     const asset = useAssetCopy()
     const navigate = useNavigate()
-    const { chromeStoreUrl, isHub, noClaim, couponsEnabled } = useRouteLoaderData('root') as LoaderData
+    const { chromeStoreUrl, isHub, noClaim, autoclaim, couponsEnabled } = useRouteLoaderData('root') as LoaderData
+
+    // The claim card says how this platform's rewards reach the user.
+    const claimCard = () => {
+        if (noClaim) return { title: t('noClaimTitle'), text: t('noClaimText', asset) }
+        if (autoclaim) return { title: t('autoClaimTitle'), text: t('autoClaimText') }
+        return { title: t('claim'), text: t('whatsThisClaim') }
+    }
 
     const close = () => navigate('/')
     const goHome = () => navigate('/')
@@ -30,10 +37,7 @@ export const useWhatsThis = () => {
         cards: [
             ...(couponsEnabled ? [{ icon: 'scissors.svg', title: t('coupons'), text: t('whatsThisCoupons') }] : []),
             { icon: 'shopping-bag.svg', title: t('cashback'), text: t('whatsThisCashback') },
-            // A noClaim platform pays out itself: the claim card explains that.
-            noClaim
-                ? { icon: 'wallet.svg', title: t('noClaimTitle'), text: t('noClaimText', asset) }
-                : { icon: 'wallet.svg', title: t('claim'), text: t('whatsThisClaim') },
+            { icon: 'wallet.svg', ...claimCard() },
         ],
         close,
         goHome,

@@ -43,6 +43,8 @@
     "noClaimTitle": "Claiming is coming soon",
     "noClaimText": "Until then, your {{symbol}} is here and you are invited to keep earning.",
     "noClaimText_PAXG": "Until then, your Gold is here and you are invited to keep earning.",
+    "autoClaimTitle": "Automatic payout",
+    "autoClaimText": "No need to claim. Once your reward is approved, we send it to your wallet automatically.",
     "noClaimBtn": "Got It",
     "statusApproved": "Approved",
     "cashbackEarned": "Cashback earned",

@@ -15,15 +15,22 @@ const CARDS = ['coupons', 'cashback', 'claim'] as const
 export const useExplainModal = () => {
     const { t } = useTranslation()
     const asset = useAssetCopy()
-    const { noClaim, couponsEnabled } = useRouteLoaderData('root') as LoaderData
+    const { noClaim, autoclaim, couponsEnabled } = useRouteLoaderData('root') as LoaderData
+
+    // The claim card says how this platform's rewards reach the user.
+    const claimCard = () => {
+        if (noClaim) return { title: t('noClaimTitle'), text: t('noClaimText', asset) }
+        if (autoclaim) return { title: t('autoClaimTitle'), text: t('autoClaimText') }
+        return { title: t('explain_claim_title'), text: t('explain_claim_text') }
+    }
 
     return {
         cards: CARDS.filter(card => couponsEnabled || card !== 'coupons').map(card => ({
             key: card,
             icon: `explain-${card}.svg`,
-            // A noClaim platform pays out itself: the claim card explains that.
-            title: noClaim && card === 'claim' ? t('noClaimTitle') : t(`explain_${card}_title`),
-            text: noClaim && card === 'claim' ? t('noClaimText', asset) : t(`explain_${card}_text`),
+            ...(card === 'claim'
+                ? claimCard()
+                : { title: t(`explain_${card}_title`), text: t(`explain_${card}_text`) }),
         })),
         labels: {
             title: couponsEnabled ? t('explainTitle') : t('explainCashbackTitle'),
