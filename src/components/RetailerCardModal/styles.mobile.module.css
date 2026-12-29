@@ -248,8 +248,9 @@
 .actions {
     display: flex;
     width: 100%;
-    /* Lock the row to button height so it can't be flattened by the parent. */
-    height: 40px;
+    /* Lock the row to button height so it can't be flattened by the parent.
+       It grows only with larger text. */
+    height: max(40px, 2.5rem);
     flex-shrink: 0;
     gap: 16px;
 }
@@ -259,8 +260,9 @@
     box-sizing: border-box;
     flex: 1 0 0;
     min-width: 0;
-    height: 40px;
+    height: max(40px, 2.5rem);
     padding: 9px 20px;
+    white-space: nowrap;
     border-radius: var(--retailer-modal-btn-radius);
 
     border: var(--retailer-modal-btn-border-w, 1px) solid transparent;
