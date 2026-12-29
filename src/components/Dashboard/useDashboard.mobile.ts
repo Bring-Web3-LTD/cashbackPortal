@@ -8,6 +8,7 @@ import { useNavigate } from '../../utils/carryParams'
 import { useTranslation } from 'react-i18next'
 import {
     useBalance,
+    useBalanceFailed,
     selectEligible,
     selectPending,
     selectEligibleAssets,
@@ -77,6 +78,7 @@ export const useDashboard = () => {
         canPairWallet: canPairOverride,
     } = useRouteLoaderData('root') as LoaderData
     const { data } = useBalance()
+    const balanceFailed = useBalanceFailed()
 
     const eligible = selectEligible(data)
     const pending = selectPending(data)
@@ -100,6 +102,7 @@ export const useDashboard = () => {
     return {
         // Dev wrapper override first, like the desktop dashboard; /cache otherwise.
         firstTimeUser: firstTimeOverride ?? selectFirstTimeUser(data),
+        showError: balanceFailed && firstTimeOverride === undefined,
         couponsEnabled: !!couponsEnabled,
         isHub: !!isHub,
         // Per-platform backend switch (/cache canPairWallet).

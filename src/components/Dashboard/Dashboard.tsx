@@ -1,8 +1,10 @@
 /**
- * Dashboard bar: the coupons/cashback switcher, then either the onboarding
- * banner or the rewards cards. Pure UI — logic in useDashboard.
+ * Dashboard bar: the coupons/cashback switcher, then the onboarding banner,
+ * the rewards cards, or an error when the balance could not load. Pure UI —
+ * logic in useDashboard.
  */
 import styles from './styles.module.css'
+import BalanceError from '../BalanceError/BalanceError'
 import ExplainModal from '../Modals/ExplainModal/ExplainModal'
 import PairWalletModal from '../PairWalletModal/PairWalletModal'
 import DashboardSkeleton from './DashboardSkeleton'
@@ -21,6 +23,7 @@ const Dashboard = ({ view, onViewChange }: Props) => {
         showPairWallet,
         couponsEnabled,
         showSkeleton,
+        showError,
         firstTimeUser,
         explainOpen,
         openExplain,
@@ -55,7 +58,7 @@ const Dashboard = ({ view, onViewChange }: Props) => {
                     </div>
                 </div>
             )}
-            {showSkeleton ? <DashboardSkeleton /> : firstTimeUser ? <div className={styles.banner}>
+            {showSkeleton ? <DashboardSkeleton /> : showError ? <BalanceError bar /> : firstTimeUser ? <div className={styles.banner}>
                 <div className={styles.banner_content}>
                     <div className={styles.banner_title}>{labels.welcomeTitle}</div>
                     <div className={styles.banner_text}>{labels.welcomeText}</div>

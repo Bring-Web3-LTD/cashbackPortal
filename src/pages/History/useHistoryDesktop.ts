@@ -10,7 +10,7 @@ import { useLocation, useRouteLoaderData } from 'react-router-dom'
 import { useNavigate } from '../../utils/carryParams'
 import { useTranslation } from 'react-i18next'
 import { useAnalytics } from '../../hooks/useAnalytics'
-import { useBalance } from '../../hooks/useBalance'
+import { useBalance, useBalanceFailed } from '../../hooks/useBalance'
 import { usePortalView } from '../../hooks/usePortalView'
 import { createDescription, formatCurrency, formatDate, formatShortDate, formatStatus, isPendingStatus } from './helpers'
 import { tokenIcon, type TokenIcon } from '../../utils/tokenIcon'
@@ -55,7 +55,8 @@ export const useHistoryDesktop = () => {
     const rewardsOnly = Boolean((useLocation().state as { rewardsOnly?: boolean } | null)?.rewardsOnly)
     const [view] = usePortalView()
 
-    const { data } = useBalance()
+    const { data, isLoading } = useBalance()
+    const showError = useBalanceFailed()
 
     const balance = data?.data
 
@@ -123,6 +124,8 @@ export const useHistoryDesktop = () => {
 
     return {
         rows,
+        isLoading,
+        showError,
         isOpen: (index: number) => activeRow === index,
         toggleRow: (index: number, row: HistoryRow) => {
             if (activeRow === index) {

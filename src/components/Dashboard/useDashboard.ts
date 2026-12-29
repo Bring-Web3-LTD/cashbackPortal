@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRouteLoaderData } from 'react-router-dom'
 import message from '../../utils/message'
-import { useBalance, selectFirstTimeUser, selectCanPairWallet } from '../../hooks/useBalance'
+import { useBalance, useBalanceFailed, selectFirstTimeUser, selectCanPairWallet } from '../../hooks/useBalance'
 import { useSkeletonPreview } from '../../hooks/useSkeletonPreview'
 import { ENV } from '../../config'
 import { useAssetCopy } from '../../hooks/useAssetCopy'
@@ -27,6 +27,8 @@ export const useDashboard = () => {
     // leaves the onboarding state without waiting for a reload.
     const { data: balance, isLoading: balanceLoading } = useBalance()
     const skeletonPreview = useSkeletonPreview()
+    // The dev wrapper's flag picks a view to look at, balance or not.
+    const showError = useBalanceFailed() && firstTimeOverride === undefined
 
     // What /cache says, or the true default when it has not answered — which
     // includes after a disconnect, since the query is keyed on the address and
@@ -69,7 +71,9 @@ export const useDashboard = () => {
         // platform is a config change on the server, not a portal release.
         showPairWallet: canPairOverride ?? backendCanPairWallet,
         couponsEnabled,
-        showSkeleton: balanceLoading || skeletonPreview,
+        // The error stays while the balance is tried again.
+        showSkeleton: (balanceLoading && !showError) || skeletonPreview,
+        showError,
         firstTimeUser: firstTimeOverride ?? backendFirstTimeUser,
         explainOpen,
         openExplain: () => setExplainOpen(true),

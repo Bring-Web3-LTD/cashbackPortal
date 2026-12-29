@@ -30,8 +30,10 @@ export const enableSessionCookies = () => { sessionCookies = true }
 let signedIn: boolean | undefined
 const listeners = new Set<() => void>()
 
-/** False on a failed refresh or a session-less `cache`; true once sign-in verifies. */
-export const setSignedIn = (value: boolean) => {
+/** False on a failed refresh or a session-less `cache`; true once sign-in
+ *  verifies; `undefined` when the session may have changed and nothing has
+ *  answered for it yet. */
+export const setSignedIn = (value: boolean | undefined) => {
     if (signedIn === value) return
     signedIn = value
     listeners.forEach((listener) => listener())

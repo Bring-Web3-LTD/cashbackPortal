@@ -8,6 +8,7 @@
 import { useQuery, UseQueryResult } from '@tanstack/react-query'
 import { useRouteLoaderData } from 'react-router-dom'
 import fetchCache from '../api/fetchCache'
+import { useSignedIn } from '../api/request'
 import { useWalletAddress } from './useWalletAddress'
 import { useRequestIdentity } from './useRequestIdentity'
 import { useResidencyCountry } from './useResidencyCountry'
@@ -27,7 +28,22 @@ export const useBalance = (): UseQueryResult<BalanceResponse> => {
         // arrives after mount, and the key must move with it.
         queryKey: ['balance', walletAddress, kitUserId],
         enabled: isIdentified,
+        // Offline the request fails and says so, instead of waiting in silence;
+        // the balance then loads by itself once the connection is back.
+        networkMode: 'always',
+        refetchOnReconnect: true,
     })
+}
+
+/**
+ * Whether there is no balance to show because it could not load. Stays true
+ * while it is tried again. Not for a signed-out user: they have no balance to
+ * load, so they keep the first-visit view.
+ */
+export const useBalanceFailed = () => {
+    const { data, errorUpdateCount } = useBalance()
+    const signedOut = useSignedIn() === false
+    return !data && errorUpdateCount > 0 && !signedOut
 }
 
 // The cache keeps a row at 0 for an asset the user has claimed all of, so the
@@ -99,7 +115,8 @@ export const selectTotalEarned = (data: BalanceResponse | undefined) =>
 /**
  * Whether the user has no rewards and no history. Optimistically `true` until
  * /cache resolves, so onboarding shows first and is replaced once the backend
- * says the user already has activity.
+ * says the user already has activity. Also `true` after a failed load, so check
+ * `useBalanceFailed` first.
  */
 export const selectFirstTimeUser = (data: BalanceResponse | undefined) =>
     typeof data?.data?.firstTimeUser === 'boolean' ? data.data.firstTimeUser : true

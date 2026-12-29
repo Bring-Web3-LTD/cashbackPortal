@@ -32,13 +32,17 @@ const fetchCache = async (body: Body): Promise<Response> => {
 
     const res = await apiFetch(`${API_URL_PLATFORMS}cache`, { method: "POST", json: body })
 
-    // Without a wallet the backend answers from the session cookie: a 400
-    // ("Missing walletAddress") means it found none, a 200 means it did.
-    if (!body.walletAddress && (res.ok || res.status === 400)) setSignedIn(res.ok)
-
     // An error body has none of the balance fields; returned as data it would
     // render as an empty, first-time account. Let the query fail instead.
-    if (!res.ok) throw new Error(`cache ${res.status}`)
+    if (!res.ok) {
+        // Without a wallet the backend answers from the session cookie. Only
+        // this answer means it found none: any other 400 is a failed load.
+        if (!body.walletAddress && res.status === 400 && (await res.text()).includes('Missing walletAddress')) {
+            setSignedIn(false)
+        }
+        throw new Error(`cache ${res.status}`)
+    }
+    if (!body.walletAddress) setSignedIn(true)
 
     const data = await res.json()
     return data
