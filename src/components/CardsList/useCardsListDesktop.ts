@@ -1,12 +1,12 @@
 /**
- * Logic hook for the desktop cards list. Fetches the two shared terms
- * documents every card links to and decides when placeholders stand in — so
- * the view is pure UI.
+ * Logic hook for the desktop cards list. Loads the two shared terms documents
+ * ahead of the first popup and decides when placeholders stand in — so the
+ * view is pure UI.
  *
  * Named for the surface because `useCardsList` is the mobile list's hook.
  */
-import { useEffect, useState } from 'react'
-import fetchTerms from '../../utils/fetchTerms'
+import { useEffect } from 'react'
+import { fetchSharedTerms } from '../../utils/fetchTerms'
 import { useSkeletonPreview } from '../../hooks/useSkeletonPreview'
 
 interface Args {
@@ -18,37 +18,14 @@ interface Args {
 
 export const useCardsListDesktop = ({ generalTermsUrl, topGeneralTermsUrl, loading, hasMetadata }: Args) => {
     const skeletonPreview = useSkeletonPreview()
-    const [generalTerms, setGeneralTerms] = useState('')
-    const [topGeneralTerms, setTopGeneralTerms] = useState('')
 
+    // Only a head start: a popup loads them itself when this fails.
     useEffect(() => {
-        if (!generalTermsUrl || !topGeneralTermsUrl) return
-        if (generalTerms && topGeneralTerms) return
+        for (const url of [topGeneralTermsUrl, generalTermsUrl]) {
+            if (url) fetchSharedTerms(url).catch(() => {})
+        }
+    }, [generalTermsUrl, topGeneralTermsUrl])
 
-        const controller = new AbortController()
-
-        Promise.all([
-            fetchTerms(topGeneralTermsUrl),
-            fetchTerms(generalTermsUrl)
-        ])
-            .then(([topTerms, terms]) => {
-                if (!controller.signal.aborted) {
-                    setTopGeneralTerms(topTerms)
-                    setGeneralTerms(terms)
-                }
-            })
-            .catch((error) => {
-                if (!controller.signal.aborted) {
-                    console.error('Failed to fetch terms:', error)
-                }
-            })
-        return () => controller.abort()
-    }, [generalTermsUrl, topGeneralTermsUrl, generalTerms, topGeneralTerms])
-
-    return {
-        generalTerms,
-        topGeneralTerms,
-        // No metadata means no icon or terms paths, so the cards cannot render.
-        showSkeleton: loading || skeletonPreview || !hasMetadata,
-    }
+    // No metadata means no icon or terms paths, so the cards cannot render.
+    return { showSkeleton: loading || skeletonPreview || !hasMetadata }
 }

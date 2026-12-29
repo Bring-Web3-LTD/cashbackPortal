@@ -24,7 +24,7 @@ interface Props {
 }
 
 const CardsList = ({ retailers, metadata, loading, search, isDemo }: Props) => {
-    const { generalTerms, topGeneralTerms, showSkeleton } = useCardsListDesktop({
+    const { showSkeleton } =useCardsListDesktop({
         generalTermsUrl: metadata?.generalTermsUrl,
         topGeneralTermsUrl: metadata?.topGeneralTermsUrl,
         loading,
@@ -50,8 +50,6 @@ const CardsList = ({ retailers, metadata, loading, search, isDemo }: Props) => {
                     {...metadata}
                     isDemo={isDemo}
                     search={search}
-                    topGeneralTerms={topGeneralTerms}
-                    generalTerms={generalTerms}
                     termsUrl={`${metadata.retailerTermsBasePath}${retailer.termsPath}`}
                     iconPath={`${metadata.retailerIconBasePath}${retailer.iconPath}${metadata.iconQueryParam}`}
                 />

@@ -3,12 +3,12 @@
  * state, the reset-on-open and body-scroll-lock effects, and derives the
  * formatted cashback + token symbol so the view is pure UI.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { MouseEvent, useEffect, useMemo, useState } from 'react'
 import { useRouteLoaderData } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import formatCashback from '../../utils/formatCashback'
 import { getInitials } from '../../utils/getInitials'
-import { useDialogFocus } from '../../hooks/useDialogFocus'
+import { focusDialogOf, useDialogFocus } from '../../hooks/useDialogFocus'
 import { useCountryLine } from '../CountryLine/useCountryLine'
 
 export interface RetailerCardModalProps {
@@ -18,6 +18,9 @@ export interface RetailerCardModalProps {
     terms: string
     /** Pre-fetched retailer redirect URL. Empty until activate() resolves. */
     redirectLink: string
+    /** The store link or the terms could not load: offers to try again. */
+    failed: boolean
+    onRetry: () => void
     onCancel: () => void
     onGoToShop: () => void
 }
@@ -25,6 +28,7 @@ export interface RetailerCardModalProps {
 export const useRetailerCardModal = ({
     open,
     retailer,
+    onRetry,
     onCancel,
     onGoToShop,
 }: RetailerCardModalProps) => {
@@ -86,6 +90,8 @@ export const useRetailerCardModal = ({
         in: t('in'),
         termsTitle: t('cashbackTermsTitle'),
         loading: t('loading'),
+        error: t('retailerLoadError', 'Something went wrong. Please try again.'),
+        tryAgain: t('tryAgain', 'Try Again'),
         cancel: t('cancel'),
         goToShop: t('goToShop'),
         agreeTerms: t('agreeTerms'),
@@ -107,6 +113,10 @@ export const useRetailerCardModal = ({
             if (retailer) setFallbackLogo(getInitials(retailer.displayName))
         },
         isNavigating,
+        onRetryClick: (e: MouseEvent<HTMLButtonElement>) => {
+            focusDialogOf(e.currentTarget)
+            onRetry()
+        },
         onGoToShopClick: () => {
             setIsNavigating(true)
             onGoToShop()

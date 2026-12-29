@@ -10,13 +10,14 @@ import { useRetailerCardModal, RetailerCardModalProps } from './useRetailerCardM
 import styles from './styles.mobile.module.css'
 
 const RetailerCardModal = (props: RetailerCardModalProps) => {
-    const { open, retailer, iconPath, terms, redirectLink, onCancel } = props
+    const { open, retailer, iconPath, terms, redirectLink, failed, onCancel } = props
     const {
         labels,
         dialogRef,
         fallbackLogo,
         onLogoError,
         isNavigating,
+        onRetryClick,
         onGoToShopClick,
         cashback,
         tokenSymbol,
@@ -99,7 +100,7 @@ const RetailerCardModal = (props: RetailerCardModalProps) => {
                                     <div className={styles.terms_body}>
                                         {terms ? (
                                             <TermsMarkdown terms={terms} />
-                                        ) : (
+                                        ) : failed ? null : (
                                             <span className={styles.terms_loading}>{labels.loading}</span>
                                         )}
                                     </div>
@@ -110,7 +111,7 @@ const RetailerCardModal = (props: RetailerCardModalProps) => {
                                 <div className={styles.actions}>
                                     <button
                                         type="button"
-                                        className={`${styles.cancel_btn} ${(isNavigating || !(redirectLink && terms)) ? styles.cancel_btn_processing : ''}`}
+                                        className={`${styles.cancel_btn} ${(isNavigating || !(failed || (redirectLink && terms))) ? styles.cancel_btn_processing : ''}`}
                                         disabled={isNavigating}
                                         onClick={onCancel}
                                     >
@@ -134,6 +135,14 @@ const RetailerCardModal = (props: RetailerCardModalProps) => {
                                                 labels.goToShop
                                             )}
                                         </a>
+                                    ) : failed ? (
+                                        <button
+                                            type="button"
+                                            className={styles.shop_btn}
+                                            onClick={onRetryClick}
+                                        >
+                                            {labels.tryAgain}
+                                        </button>
                                     ) : (
                                         <button
                                             type="button"
@@ -145,8 +154,10 @@ const RetailerCardModal = (props: RetailerCardModalProps) => {
                                         </button>
                                     )}
                                 </div>
-                                <p className={styles.disclaimer}>
-                                    {labels.agreeTerms}{' '}
+                                {/* The error takes the place of the consent words:
+                                    there is nothing to agree to until it loads. */}
+                                <p className={failed ? styles.error : styles.disclaimer}>
+                                    {failed ? <span role="alert">{labels.error}</span> : labels.agreeTerms}{' '}
                                     {touLink ? (
                                         <a
                                             href={touLink}
@@ -157,7 +168,7 @@ const RetailerCardModal = (props: RetailerCardModalProps) => {
                                         >
                                             {labels.termsWord}
                                         </a>
-                                    ) : (
+                                    ) : failed ? null : (
                                         <span className={styles.disclaimer_link}>{labels.termsWord}</span>
                                     )}
                                 </p>

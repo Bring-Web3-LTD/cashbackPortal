@@ -344,6 +344,28 @@
     color: var(--modal-popup-terms-f-c);
 }
 
+/* The load error, in the consent line's place. The country line's color, for
+   its reason: the consent line can be dimmer than small text may be. */
+.terms .error {
+    color: var(--modal-popup-declaration-f-c, var(--modal-popup-text-f-c));
+}
+
+/* The same error in the terms panel, over its own Try Again. */
+.panel_error {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+}
+
+.panel_error .start_btn {
+    width: auto;
+    padding: 0 24px;
+}
+
+.consent_txt.error_full {
+    color: var(--modal-popup-declaration-f-c, var(--modal-deal-name-f-c));
+}
+
 /* Same control as the History and FAQ toolbars, so it reads the same token
    family: a back link that changed size between the pages and the terms panel
    was the whole reason this was split in two. Only the placement is local -

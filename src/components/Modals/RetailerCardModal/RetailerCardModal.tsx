@@ -15,6 +15,9 @@ interface Props extends Omit<ComponentProps<typeof Modal>, 'children' | 'label'>
     cashback: string
     terms: string
     redirectLink: string
+    /** The store link or the terms could not load: offers to try again. */
+    failed: boolean
+    onRetry: () => void
     iframeUrl?: string
     token?: string
     domain?: string
@@ -38,6 +41,8 @@ const RetailerCardModal = ({
     cashback,
     terms,
     redirectLink,
+    failed,
+    onRetry,
     iframeUrl,
     token,
     domain,
@@ -56,10 +61,11 @@ const RetailerCardModal = ({
         fallbackLogo,
         useFallbackLogo,
         onClose,
+        onRetryClick,
         activate,
         labels,
     } = useRetailerCardModalDesktop({
-        closeFn, name, cashback, iframeUrl, token, domain, fallbackLogo: fallbackLogoProp,
+        closeFn, onRetry, name, cashback, iframeUrl, token, domain, fallbackLogo: fallbackLogoProp,
     })
 
     if (isDesktop && !showTerms && pickerOpen) {
@@ -120,6 +126,18 @@ const RetailerCardModal = ({
                                 terms={terms}
                                 className={`${styles.markdown} ${styles.markdown_short}`}
                             />
+                                ) : failed ? (
+                                    <div className={`${styles.markdown} ${styles.center} ${styles.panel_error}`}>
+                                        <span role="alert">{labels.error}</span>
+                                        <button
+                                            id="retailer-modal-terms-retry-btn"
+                                            type="button"
+                                            className={styles.start_btn}
+                                            onClick={onRetryClick}
+                                        >
+                                            {labels.tryAgain}
+                                        </button>
+                                    </div>
                                 ) : (
                                     <div className={`${styles.markdown} ${styles.center}`}>
                                         Loading...
@@ -173,6 +191,15 @@ const RetailerCardModal = ({
                                         >
                                             {labels.startShopping}
                                         </a>
+                                        : failed ?
+                                        <button
+                                            id="retailer-modal-retry-btn"
+                                            type="button"
+                                            className={styles.start_btn}
+                                            onClick={onRetryClick}
+                                        >
+                                            {labels.tryAgain}
+                                        </button>
                                         :
                                         <button
                                             id="retailer-modal-loading-btn"
@@ -183,9 +210,15 @@ const RetailerCardModal = ({
                                             <span className={styles.loader} />
                                         </button>
                                     }
+                                    {/* The error takes the place of the consent words:
+                                        there is nothing to agree to until it loads. */}
                                     <div className={styles.terms}>
                                         <span className={styles.terms_text}>
-                                            {labels.termsConsent}{' '}
+                                            {failed ?
+                                                <span className={styles.error} role="alert">{labels.error}</span>
+                                                :
+                                                labels.termsConsent
+                                            }{' '}
                                             <button
                                                 id="retailer-modal-terms-btn"
                                                 className={styles.terms_btn}
@@ -256,7 +289,7 @@ const RetailerCardModal = ({
                     />
                     :
                     <div className={`${styles.markdown} ${styles.center}`}>
-                        Loading...
+                        {failed ? null : 'Loading...'}
                     </div>
                 }
                 {redirectLink && terms ?
@@ -269,6 +302,15 @@ const RetailerCardModal = ({
                     >
                         {labels.startShopping}
                     </a>
+                    : failed ?
+                    <button
+                        id="retailer-modal-retry-mobile-btn"
+                        type="button"
+                        className={styles.start_btn}
+                        onClick={onRetryClick}
+                    >
+                        {labels.tryAgain}
+                    </button>
                     :
                     <button
                         id="retailer-modal-loading-mobile-btn"
@@ -278,9 +320,13 @@ const RetailerCardModal = ({
                         {labels.loadingBtn}
                     </button>
                 }
-                <div className={styles.consent_txt}>
-                    By clicking Go Shopping, you accept the {labels.termsAndExclusions} above.
-                </div>
+                {failed ?
+                    <div className={`${styles.consent_txt} ${styles.error_full}`} role="alert">{labels.error}</div>
+                    :
+                    <div className={styles.consent_txt}>
+                        By clicking Go Shopping, you accept the {labels.termsAndExclusions} above.
+                    </div>
+                }
                 {countryLine && <CountryLine line={countryLine} className={styles.declaration_full} />}
             </div>
         </Modal>

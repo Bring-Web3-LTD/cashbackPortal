@@ -20,6 +20,8 @@
   "startShopping": "Go Shopping",
   "loading": "Loading...",
   "loadingBtn": "Loading",
+  "retailerLoadError": "Something went wrong. Please try again.",
+  "tryAgain": "Try Again",
   "claimToYourWallet": "Claim to your wallet",
   "doneBtn": "Done",
   "back": "Back",

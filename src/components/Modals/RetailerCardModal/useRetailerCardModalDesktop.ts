@@ -5,16 +5,18 @@
  *
  * Named for the surface because `useRetailerCardModal` is the mobile sheet's.
  */
-import { useState } from 'react'
+import { MouseEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRouteLoaderData } from 'react-router-dom'
 import message from '../../../utils/message'
 import { useAnalytics } from '../../../hooks/useAnalytics'
+import { focusDialogOf } from '../../../hooks/useDialogFocus'
 import { getInitials } from '../../../utils/getInitials'
 import { useCountryLine } from '../../CountryLine/useCountryLine'
 
 interface Args {
     closeFn: () => void
+    onRetry: () => void
     name: string
     cashback: string
     iframeUrl?: string
@@ -24,7 +26,7 @@ interface Args {
 }
 
 export const useRetailerCardModalDesktop = ({
-    closeFn, name, cashback, iframeUrl, token, domain, fallbackLogo: fallbackLogoProp,
+    closeFn, onRetry, name, cashback, iframeUrl, token, domain, fallbackLogo: fallbackLogoProp,
 }: Args) => {
     const { t } = useTranslation()
     const { sendAnalyticsEvent } = useAnalytics()
@@ -52,6 +54,10 @@ export const useRetailerCardModalDesktop = ({
         fallbackLogo,
         useFallbackLogo: () => setFallbackLogo(getInitials(name)),
         onClose,
+        onRetryClick: (e: MouseEvent<HTMLButtonElement>) => {
+            focusDialogOf(e.currentTarget)
+            onRetry()
+        },
         activate: () => {
             window.postMessage({
                 from: 'bringweb3',
@@ -78,6 +84,8 @@ export const useRetailerCardModalDesktop = ({
             shopAndEarn: t('shopAndEarn', { cashback, symbol: cryptoSymbols[0] }),
             startShopping: t('startShopping'),
             loadingBtn: t('loadingBtn'),
+            error: t('retailerLoadError', 'Something went wrong. Please try again.'),
+            tryAgain: t('tryAgain', 'Try Again'),
             termsConsent: t('termsConsent'),
             termsAndExclusions: t('termsAndExclusions'),
         },

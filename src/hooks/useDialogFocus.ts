@@ -18,6 +18,10 @@ const FOCUSABLE = [
 /** The page area both outlets render with tabIndex={-1}; also the skip link's target. */
 export const FOCUS_FALLBACK_ID = 'main-content'
 
+/** For a button that goes away or turns disabled when pressed: keeps focus in its dialog. */
+export const focusDialogOf = (element: HTMLElement) =>
+    element.closest<HTMLElement>('[role="dialog"]')?.focus()
+
 interface Options {
     open: boolean
     onEscape: () => void

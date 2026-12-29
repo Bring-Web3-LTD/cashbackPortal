@@ -8,8 +8,8 @@ import LoginModal from '../Modals/LoginModal/LoginModal'
 import { useRetailerCardDesktop } from './useRetailerCardDesktop'
 
 interface Props extends Retailer {
-    topGeneralTerms: string
-    generalTerms: string
+    topGeneralTermsUrl: string
+    generalTermsUrl: string
     termsUrl: string
     search: ReactSelectOptionType | null
     isDemo: boolean
@@ -26,8 +26,8 @@ const RetailerCard = ({
     cashbackSymbol,
     cashbackCurrency,
     termsUrl,
-    topGeneralTerms,
-    generalTerms,
+    topGeneralTermsUrl,
+    generalTermsUrl,
     search,
     isDemo
 }: Props) => {
@@ -42,6 +42,8 @@ const RetailerCard = ({
         handleClick,
         terms,
         redirectLink,
+        failed,
+        retry,
         popupData,
         modalOpen,
         closeModal,
@@ -51,7 +53,7 @@ const RetailerCard = ({
         installPrompt,
     } = useRetailerCardDesktop({
         id, name, displayName, section, maxCashback, cashbackSymbol, cashbackCurrency,
-        termsUrl, topGeneralTerms, generalTerms, search, isDemo,
+        termsUrl, topGeneralTermsUrl, generalTermsUrl, search, isDemo,
     })
 
     return (
@@ -96,6 +98,8 @@ const RetailerCard = ({
                 cashback={cashback}
                 terms={terms}
                 redirectLink={redirectLink}
+                failed={failed}
+                onRetry={retry}
                 fallbackLogo={fallbackLogo}
                 {...popupData}
             />

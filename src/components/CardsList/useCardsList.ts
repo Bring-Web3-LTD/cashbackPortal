@@ -1,6 +1,6 @@
 /**
  * Logic hook for the CardsList feature (mobile flow). Owns the infinite-scroll
- * observer, the cached general/top terms, the T&C modal flow (active retailer,
+ * observer, a head start on the general terms, the T&C modal flow (active retailer,
  * its terms, pre-fetched redirect URL) and the card/cancel/go-to-shop handlers
  * so the view stays pure UI. Platform-agnostic — desktop can adopt it later in
  * place of its per-card duplication.
@@ -8,10 +8,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouteLoaderData } from 'react-router-dom'
 import activate from '../../api/activate'
-import fetchTerms from '../../utils/fetchTerms'
+import { fetchSharedTerms } from '../../utils/fetchTerms'
 import formatCashback from '../../utils/formatCashback'
-import injectCashback from '../../utils/injectCashback'
-import { injectSupportUrl } from '../../utils/supportUrl'
+import { useRetailerTerms } from '../../hooks/useRetailerTerms'
 import { isCountryCode, setKitCountry } from '../../utils/kitCountry'
 import { useRequestIdentity } from '../../hooks/useRequestIdentity'
 import { useAnalytics } from '../../hooks/useAnalytics'
@@ -36,23 +35,29 @@ export const useCardsList = ({
     hasNextPage,
     onFetchNextPage,
 }: CardsListProps) => {
-    const { platform, cryptoSymbols, flowId, supportUrl, isCab, extensionId, countryOfResidence, kitCountry } = useRouteLoaderData('root') as LoaderData
+    const { platform, cryptoSymbols, flowId, isCab, extensionId, countryOfResidence, kitCountry } = useRouteLoaderData('root') as LoaderData
     const residencyCountry = useResidencyCountry()
     const { identity, isIdentified } = useRequestIdentity()
     const { sendAnalyticsEvent } = useAnalytics()
 
     const sentinelRef = useRef<HTMLDivElement>(null)
 
-    // Cached general + topGeneral terms. Fetched once per metadata change so
-    // each retailer modal only has to fetch its own retailer-specific terms.
-    const [generalTerms, setGeneralTerms] = useState('')
-    const [topGeneralTerms, setTopGeneralTerms] = useState('')
-
     // Modal state.
     const [activeRetailer, setActiveRetailer] = useState<Retailer | null>(null)
-    const [activeTerms, setActiveTerms] = useState('')
+    const { terms: activeTerms, termsFailed, reloadTerms } = useRetailerTerms({
+        enabled: activeRetailer !== null,
+        url: activeRetailer && metadata ? `${metadata.retailerTermsBasePath}${activeRetailer.termsPath}` : undefined,
+        topGeneralTermsUrl: metadata?.topGeneralTermsUrl,
+        generalTermsUrl: metadata?.generalTermsUrl,
+        cashback: activeRetailer
+            ? formatCashback(activeRetailer.maxCashback, activeRetailer.cashbackSymbol, activeRetailer.cashbackCurrency)
+            : '',
+    })
     // Retailer redirect URL, pre-fetched via activate() when the modal opens.
     const [redirectLink, setRedirectLink] = useState('')
+    const [linkFailed, setLinkFailed] = useState(false)
+    // Bumped by "Try Again" to activate once more.
+    const [linkAttempt, setLinkAttempt] = useState(0)
     // Connect prompt for a store tapped before the wallet was connected: the
     // store it was tapped for, and the one to open once the session lands
     // (set only when the user hits Connect, not when they dismiss it).
@@ -80,49 +85,17 @@ export const useCardsList = ({
     }, [hasNextPage, isFetchingNextPage, onFetchNextPage, retailers.length])
 
     // ── Prefetch general + topGeneral terms ───────────────────────────
+    // Only a head start: the modal loads them itself when this fails.
     useEffect(() => {
-        if (!metadata?.generalTermsUrl || !metadata?.topGeneralTermsUrl) return
-        if (generalTerms && topGeneralTerms) return
-
-        const controller = new AbortController()
-        Promise.all([
-            fetchTerms(metadata.topGeneralTermsUrl),
-            fetchTerms(metadata.generalTermsUrl),
-        ])
-            .then(([top, general]) => {
-                if (controller.signal.aborted) return
-                setTopGeneralTerms(top)
-                setGeneralTerms(general)
-            })
-            .catch((err) => {
-                if (!controller.signal.aborted) console.error('Failed to fetch general terms', err)
-            })
-        return () => controller.abort()
-    }, [metadata?.generalTermsUrl, metadata?.topGeneralTermsUrl, generalTerms, topGeneralTerms])
-
-    // ── Fetch retailer-specific terms whenever a modal opens ──────────
-    useEffect(() => {
-        if (!activeRetailer || !metadata?.retailerTermsBasePath) return
-
-        const controller = new AbortController()
-        const termsUrl = `${metadata.retailerTermsBasePath}${activeRetailer.termsPath}`
-
-        fetchTerms(termsUrl)
-            .then((retailerTerms) => {
-                if (controller.signal.aborted) return
-                const cashback = formatCashback(activeRetailer.maxCashback, activeRetailer.cashbackSymbol, activeRetailer.cashbackCurrency)
-                setActiveTerms(injectSupportUrl(injectCashback(topGeneralTerms + retailerTerms + generalTerms, cashback), supportUrl))
-            })
-            .catch((err) => {
-                if (!controller.signal.aborted) console.error('Failed to fetch retailer terms', err)
-            })
-
-        return () => controller.abort()
-    }, [activeRetailer, metadata?.retailerTermsBasePath, topGeneralTerms, generalTerms, supportUrl])
+        for (const url of [metadata?.topGeneralTermsUrl, metadata?.generalTermsUrl]) {
+            if (url) fetchSharedTerms(url).catch(() => {})
+        }
+    }, [metadata?.generalTermsUrl, metadata?.topGeneralTermsUrl])
 
     // Pre-activate on modal open to fetch the redirect URL so "Go to shop" can be a target="_blank" anchor.
     useEffect(() => {
         setRedirectLink('')
+        setLinkFailed(false)
         if (!activeRetailer || !isIdentified) return
 
         let cancelled = false
@@ -135,18 +108,26 @@ export const useCardsList = ({
             ...identity,
         })
             .then((res) => {
-                if (!cancelled && res?.url) setRedirectLink(res.url)
+                if (!cancelled) setRedirectLink(res.url)
             })
             .catch((err) => {
-                if (!cancelled) console.error('Failed to activate retailer', err)
+                if (cancelled) return
+                console.error('Failed to activate retailer', err)
+                setLinkFailed(true)
             })
 
         return () => {
             cancelled = true
         }
-    }, [activeRetailer, isIdentified, identity, platform, flowId, cryptoSymbols, residencyCountry])
+    }, [activeRetailer, isIdentified, identity, platform, flowId, cryptoSymbols, residencyCountry, linkAttempt])
 
     // ── Handlers ──────────────────────────────────────────────────────
+    /** Loads again only what failed: the store link, the terms, or both. */
+    const retry = () => {
+        if (linkFailed) setLinkAttempt((n) => n + 1)
+        if (termsFailed) reloadTerms()
+    }
+
     const openRetailer = (retailer: Retailer) => {
         sendAnalyticsEvent('retailer_open', {
             category: 'user_action',
@@ -154,7 +135,6 @@ export const useCardsList = ({
             details: retailer.displayName,
             process: 'view_terms',
         })
-        setActiveTerms('')
         setActiveRetailer(retailer)
     }
 
@@ -180,7 +160,6 @@ export const useCardsList = ({
 
     const handleCancel = () => {
         setActiveRetailer(null)
-        setActiveTerms('')
         setRedirectLink('')
     }
 
@@ -202,7 +181,6 @@ export const useCardsList = ({
             void setKitCountry(extensionId, countryOfResidence, countryOfResidence)
         }
         setActiveRetailer(null)
-        setActiveTerms('')
         setRedirectLink('')
     }
 
@@ -215,6 +193,9 @@ export const useCardsList = ({
         activeRetailer,
         activeTerms,
         redirectLink,
+        /** The store link or the terms could not load. */
+        failed: linkFailed || termsFailed,
+        retry,
         activeIconPath,
         handleCardClick,
         handleCancel,
