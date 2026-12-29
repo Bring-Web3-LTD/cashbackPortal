@@ -605,13 +605,15 @@
     flex-shrink: 0;
     padding: 28px;
     border-radius: 1000px;
-    background: var(--claim-modal-failure-circle-bg, rgba(210, 88, 88, 0.25));
+    /* The processing circle, not red: the claim can be tried again. */
+    background: var(--claim-modal-spinner-circle-bg, rgba(135, 147, 255, 0.25));
+    color: var(--claim-modal-status-title-f-c, #f7f7f7);
     display: inline-flex;
     align-items: center;
     justify-content: center;
 }
 
-.failureCircle img {
+.failureCircle svg {
     width: 56px;
     height: 56px;
 }

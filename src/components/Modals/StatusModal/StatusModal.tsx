@@ -9,6 +9,7 @@ import styles from './styles.module.css'
 import { ComponentProps } from 'react'
 import Modal from '../../Modal/Modal'
 import Icon from '../../Icon/Icon'
+import InfoIcon from '../../InfoIcon/InfoIcon'
 import { useStatusModal, type StatusLabels } from './useStatusModal'
 
 export type StatusModalState = 'success' | 'failure' | 'loading' | 'paired' | 'pairFailed' | 'claim' | 'comingSoon' | 'confirm'
@@ -106,8 +107,8 @@ const Success = ({ closeFn, labels, amount }: StatusProps & ClaimInfo) => (
 
 const Failure = ({ closeFn, labels }: StatusProps) => (
     <div className={styles.card}>
-        <Icon className={styles.icon} name="error.svg" alt="" />
-        <div className={`${styles.title} ${styles.title_error}`}>
+        <InfoIcon className={`${styles.icon} ${styles.icon_failure}`} />
+        <div className={`${styles.title} ${styles.title_failure}`}>
             {labels.errorTitle}
         </div>
         <div className={styles.msg}>

@@ -175,12 +175,12 @@
     color: var(--modal-status-title-success-f-c);
 }
 
-.title_confirm {
+/* Failure is not drawn in red: the claim can be tried again, and it may even
+   have gone through. */
+.title_confirm,
+.title_failure,
+.icon_failure {
     color: var(--modal-status-msg-f-c);
-}
-
-.title_error {
-    color: var(--modal-status-title-failure-f-c);
 }
 
 /* Drawn in the platform's accent; falls back to the success title's colour. */

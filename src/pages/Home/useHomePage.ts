@@ -59,6 +59,8 @@ export const useHomePage = () => {
     const confirmingRef = useRef(false)
     // The confirmation being opened, until its balance is loaded or it is closed.
     const openingRef = useRef<object | null>(null)
+    // Whether the started claim's dialog is still open.
+    const claimOpenRef = useRef(false)
     const getFreshEligible = useFreshEligible()
 
     const { data: filters, isLoading: isLoadingCategories } = useCategories()
@@ -164,9 +166,10 @@ export const useHomePage = () => {
         setClaimState('confirm')
     }
 
-    // Without a wallet window our confirmation is the only place the user sees
-    // the amount, so it opens on a balance that is up to date. Used by Claim
-    // and by Try Again, which goes back to the confirmation.
+    // Opens the confirmation on a balance that is up to date. Used by Claim
+    // when there is no wallet window (our confirmation is then the only place
+    // the user sees the amount), and always by Try Again: the claim that
+    // failed may have gone through after all.
     const openFreshConfirm = async () => {
         if (openingRef.current) return
         const opening = openingRef.current = {}
@@ -182,6 +185,7 @@ export const useHomePage = () => {
 
     const handleCloseClaim = () => {
         openingRef.current = null
+        claimOpenRef.current = false
         awaitingSignatureRef.current = false
         setClaimState(null)
         setClaimExplorerLink(null)
@@ -195,6 +199,7 @@ export const useHomePage = () => {
             return
         }
 
+        // Left undefined when no answer came back.
         const submitted = await claimSubmit({
             walletAddress,
             targetWalletAddress: walletAddress,
@@ -204,17 +209,26 @@ export const useHomePage = () => {
             platform,
             userId,
             flowId,
-        })
+        }).catch(error => { console.error('Claim submit failed', error) })
 
         setClaimExplorerLink(submitted?.explorerLink ?? claimExplorerLinkRef.current)
         setClaimState(submitted?.ok ? 'success' : 'failure')
-        // Without a signature the claim must be for the whole balance, so a
-        // refusal can mean the balance has changed since it was loaded.
-        if (submitted?.ok || claimWithoutSignature) queryClient.invalidateQueries({ queryKey: ['balance', walletAddress] })
-    }, [claimWithoutSignature, flowId, isHub, platform, queryClient, userId, walletAddress])
+        // Also after a failure: the balance may have changed since it was
+        // loaded, or the claim may have gone through with only the answer lost.
+        queryClient.invalidateQueries({ queryKey: ['balance', walletAddress] })
+    }, [flowId, isHub, platform, queryClient, userId, walletAddress])
+
+    /** The claim was refused, or could not be reached, before it was sent. */
+    const failBeforeSubmit = () => {
+        // Closed meanwhile: with nothing signed there is no result to come back with.
+        if (claimWithoutSignature || claimOpenRef.current) setClaimState('failure')
+        // The balance may have changed since it was loaded.
+        queryClient.invalidateQueries({ queryKey: ['balance', walletAddress] })
+    }
 
     const startClaim = async () => {
         if (isHub || !walletAddress || !eligible) return
+        claimOpenRef.current = true
         // Snapshot what is being claimed before the balance refetches.
         const claiming = { symbol: liveCryptoSymbol, amount: claimAmount }
         setClaimedDisplay(liveClaimDisplay)
@@ -235,9 +249,7 @@ export const useHomePage = () => {
         setClaimExplorerLink(initiated?.explorerLink ?? null)
 
         if (!initiated?.messageToSign) {
-            setClaimState('failure')
-            // The claim must be for the whole balance: it may have changed since it was loaded.
-            if (claimWithoutSignature) queryClient.invalidateQueries({ queryKey: ['balance', walletAddress] })
+            failBeforeSubmit()
             return
         }
 
@@ -264,17 +276,13 @@ export const useHomePage = () => {
         try {
             await startClaim()
         } catch (error) {
-            // The signed flow keeps its behavior; here nothing else would end "processing".
-            if (!claimWithoutSignature) throw error
-            setClaimState('failure')
-            // The claim may have gone through with only the answer lost.
-            queryClient.invalidateQueries({ queryKey: ['balance', walletAddress] })
+            // Nothing else would end "processing".
+            console.error('Claim failed', error)
+            failBeforeSubmit()
         } finally {
             confirmingRef.current = false
         }
     }
-
-    const handleTryAgain = () => claimWithoutSignature ? openFreshConfirm() : handleConfirmClaim()
 
     useEffect(() => {
         const handleMessage = async (event: MessageEvent) => {
@@ -343,7 +351,7 @@ export const useHomePage = () => {
         handleOpenClaim,
         handleCloseClaim,
         handleConfirmClaim,
-        handleTryAgain,
+        handleTryAgain: openFreshConfirm,
         // pair wallet
         pairOpen,
         handleOpenPair: () => setPairOpen(true),

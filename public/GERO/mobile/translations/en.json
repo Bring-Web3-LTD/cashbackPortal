@@ -19,7 +19,6 @@
     "emptyHistory": "No rewards yet",
 
     "claiming": "Claiming",
-    "claimFailedTitle": "Failed",
 
     "minimumOnWayTitle": "Not Enough to Claim",
     "minimumOnWayMsg1": "Keep shopping until you exceed {{amount}} {{symbol}} in rewards",

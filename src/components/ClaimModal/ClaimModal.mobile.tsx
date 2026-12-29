@@ -2,6 +2,7 @@
  * failure / instructions / comingSoon). Pure UI — logic in useClaimModal. */
 import { createPortal } from 'react-dom'
 import Icon from '../Icon/Icon'
+import InfoIcon from '../InfoIcon/InfoIcon'
 import { tokenIcon } from '../../utils/tokenIcon'
 import { useClaimModal, ClaimModalProps } from './useClaimModal'
 import styles from './styles.mobile.module.css'
@@ -365,7 +366,7 @@ const ClaimModal = (props: ClaimModalProps) => {
                             <div className={styles.failureBody}>
                                 <div className={styles.failureIconWrap}>
                                     <span className={styles.failureCircle}>
-                                        <Icon name="x-circle-red.svg" alt="" />
+                                        <InfoIcon />
                                     </span>
                                 </div>
                                 <div className={styles.failureText}>
