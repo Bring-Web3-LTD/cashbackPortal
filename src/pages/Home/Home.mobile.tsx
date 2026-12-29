@@ -6,6 +6,7 @@ import MobileCategories from '../../components/Categories/Categories.mobile'
 import MobileSearchBar from '../../components/Search/Search.mobile'
 import MobileFilterChip from '../../components/FilterChip/FilterChip.mobile'
 import MobileCardsList from '../../components/CardsList/CardsList.mobile'
+import MobileLegalBar from '../../components/LegalBar/LegalBar.mobile'
 import MobileClaimModal from '../../components/ClaimModal/ClaimModal.mobile'
 import MobilePairWalletModal from '../../components/PairWalletModal/PairWalletModal.mobile'
 import { useHomePage } from './useHomePage'
@@ -104,18 +105,24 @@ const MobileHome = () => {
                     onClaim={handleOpenClaim}
                     onPairWallet={handleOpenPair}
                 />
-                {mode === 'coupons' ? (couponsIframeSrc ? (
-                    <iframe
-                        className={styles.couponsFrame}
-                        src={couponsIframeSrc}
-                        title={labels.coupons}
-                    />
+                {mode === 'coupons' ? (
+                    <>
+                        {couponsIframeSrc ? (
+                            <iframe
+                                className={styles.couponsFrame}
+                                src={couponsIframeSrc}
+                                title={labels.coupons}
+                            />
+                        ) : (
+                            <div
+                                className={`${styles.couponsFrame} ${styles.couponsSkeleton}`}
+                                aria-hidden="true"
+                            />
+                        )}
+                        {/* In cashback mode the retailer list ends with it. */}
+                        <MobileLegalBar />
+                    </>
                 ) : (
-                    <div
-                        className={`${styles.couponsFrame} ${styles.couponsSkeleton}`}
-                        aria-hidden="true"
-                    />
-                )) : (
                     <>
                         {renderFilterRow()}
                         <MobileCardsList

@@ -11,6 +11,7 @@
     /* Solid on purpose, unlike desktop's see-through page (TODO#730): on a
        phone the portal is the whole screen. */
     --bg: #000000;
+    --legal-link-f-c: #A8ADBF;
     --tabs-fog-color: #000000;
     --cards-fog-color: #000000;
     --scrollbar-bg: #262931;

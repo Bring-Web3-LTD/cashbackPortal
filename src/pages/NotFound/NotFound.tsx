@@ -6,22 +6,26 @@
  * useNotFound.
  */
 import { Link } from '../../utils/carryParams'
+import MobileLegalBar from '../../components/LegalBar/LegalBar.mobile'
 import { useNotFound } from './useNotFound'
 import styles from './styles.module.css'
 
 const NotFound = () => {
-    const { Heading, showHome, labels } = useNotFound()
+    const { Heading, showHome, showLegalBar, labels } = useNotFound()
 
     return (
-        <main className={styles.container} data-testid="not-found">
-            <Heading className={styles.title}>{labels.title}</Heading>
-            <p className={styles.text}>{labels.text}</p>
-            {showHome && (
-                <Link id="not-found-home-btn" className={styles.home} to="/">
-                    {labels.home}
-                </Link>
-            )}
-        </main>
+        <>
+            <main className={styles.container} data-testid="not-found">
+                <Heading className={styles.title}>{labels.title}</Heading>
+                <p className={styles.text}>{labels.text}</p>
+                {showHome && (
+                    <Link id="not-found-home-btn" className={styles.home} to="/">
+                        {labels.home}
+                    </Link>
+                )}
+            </main>
+            {showLegalBar && <MobileLegalBar />}
+        </>
     )
 }
 

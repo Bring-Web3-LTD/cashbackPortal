@@ -62,6 +62,11 @@
     overflow: hidden;
 }
 
+/* The legal links end the sheet and bring their own space. */
+.sheet:has(footer) {
+    padding-bottom: 0;
+}
+
 .content {
     box-sizing: border-box;
     flex: 1 1 auto;
