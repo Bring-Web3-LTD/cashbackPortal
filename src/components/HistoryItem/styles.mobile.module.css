@@ -121,7 +121,8 @@
     justify-content: center;
     min-width: 0;
     gap: 2px;
-    height: 50px;
+    /* The design's size, growing only with larger text. */
+    height: max(50px, 3.125rem);
 }
 
 .name {

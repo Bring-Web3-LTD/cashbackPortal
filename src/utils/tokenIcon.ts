@@ -22,7 +22,7 @@ const TOKEN_ICONS: Record<string, { file: string, bg?: string, clipPath?: string
     CSPR: { file: 'CSPR.png' },
     // The Cardano PNG is a blue disc on a white square. Figma crops the square
     // away and fills the rest of the 40px disc with the same blue.
-    ADA: { file: 'ADA.png', bg: '#0033AD', clipPath: 'inset(3px 3px 3px 4px round 20px)' },
+    ADA: { file: 'ADA.png', bg: '#0033AD', clipPath: 'inset(7.5% 7.5% 7.5% 10% round 50%)' },
 }
 
 /** `undefined` for a token with no exported symbol; the caller keeps its own icon. */

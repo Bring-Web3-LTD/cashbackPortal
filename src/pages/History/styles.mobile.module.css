@@ -88,18 +88,20 @@
 
 .actions {
     display: flex;
+    flex-wrap: wrap;
     flex-shrink: 0;
     gap: 8px;
     padding: 22px 10px 0;
 }
 
 .actionBtn {
-    flex: 1 1 0;
+    /* Three equal buttons in a row; larger text wraps them. */
+    flex: 1 1 5.625rem;
     min-width: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 30px;
+    height: max(30px, 1.875rem);
     padding: 4px 10px;
     box-sizing: border-box;
     background: var(--more-action-bg, #12151A);

@@ -129,7 +129,9 @@
 }
 
 .coinIcon img {
-    width: 14px;
+    /* The box follows the image's own shape, so a crop in % lands on the image. */
+    width: auto;
+    max-width: 14px;
     height: 12.25px;
     object-fit: contain;
 }
