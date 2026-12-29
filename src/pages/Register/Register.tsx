@@ -33,7 +33,7 @@ export default function Register() {
         <OtpBoxes
           digits={r.digits}
           onChange={r.updateDigits}
-          hasError={!!r.error}
+          hasError={r.codeInvalid}
           groupLabel={l.codeTitle}
           digitLabel={l.digit}
           errorId="register-code-feedback"
@@ -72,6 +72,7 @@ export default function Register() {
         >
           {l.resend}
         </button>
+        <LegalLinks termsText={l.termsOfUse} termsHref={l.termsOfUseUrl} privacyText={l.privacy} privacyHref={l.privacyUrl} />
       </form>
     )
   } else {
@@ -113,7 +114,7 @@ export default function Register() {
             </>
           )}
         </button>
-        <LegalLinks text={l.legalText} linkText={l.termsOfUse} href={l.termsOfUseUrl} />
+        <LegalLinks text={l.legalText} termsText={l.termsOfUse} termsHref={l.termsOfUseUrl} privacyText={l.privacy} privacyHref={l.privacyUrl} />
       </form>
     )
   }
