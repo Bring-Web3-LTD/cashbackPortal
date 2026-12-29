@@ -18,8 +18,12 @@ interface SignInBody {
   clickId?: string
 }
 
+/** No answer at all: offline, or the request was cut. */
+export class ConnectionError extends Error {}
+
 const post = (path: string, body: object) =>
   apiFetch(`${API_URL_AUTH}${path}`, { method: 'POST', json: body })
+    .catch(() => { throw new ConnectionError() })
 
 /** 200 `{ session, codeLength }` (6-digit sign-up, 8-digit sign-in); 429 when rate-limited. */
 export const otpSend = (body: SignInBody & { email: string }) => post('otp/send', body)

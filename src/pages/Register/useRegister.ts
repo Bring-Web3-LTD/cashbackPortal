@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useRouteLoaderData } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { googleSignIn, otpSend, otpVerify } from '../../api/signIn'
+import { ConnectionError, googleSignIn, otpSend, otpVerify } from '../../api/signIn'
 import { requestGoogleCode } from '../../utils/google'
 import { flowId } from '../../utils/flow'
 import { clickId } from '../../utils/clickId'
@@ -16,15 +16,21 @@ const RESEND_COOLDOWN = 60
 export const isValidEmail = (value: string): boolean =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
 
-// Fallback only: the token carries the platform's own Terms of Use (`bringTou`)
+// Fallbacks only: the token carries both links (`bringTou`, `privacy`)
 const TERMS_OF_USE_URL = 'https://bring.network/termsofuse'
+const PRIVACY_URL = 'https://bring.network/privacypolicy'
+
+/** An error whose message is our own text, ready to show. */
+class SignInError extends Error {}
+/** The code itself was refused. */
+class CodeRefusedError extends SignInError {}
 
 // The sign-up / sign-in flow of the landing pages (useRegister.ts there), on
 // the portal's transport: same steps, same copy, same errors. A verified
 // sign-in sets the session cookies, so success reloads the page and the
 // portal opens on the email identity instead of showing a success screen.
 export default function useRegister() {
-  const { platform, bringTou } = useRouteLoaderData('root') as LoaderData
+  const { platform, bringTou, privacy } = useRouteLoaderData('root') as LoaderData
   const { t } = useTranslation()
   const [step, setStep] = useState<Step>('email')
   const [session, setSession] = useState('')
@@ -38,6 +44,8 @@ export default function useRegister() {
   // message (the design's email error state has none), and a Google sign-in
   // failure is the reverse - a message, but nothing wrong with what was typed.
   const [emailInvalid, setEmailInvalid] = useState(false)
+  // Same for the code boxes: red only when the code was refused
+  const [codeInvalid, setCodeInvalid] = useState(false)
   // Seconds left until resend is allowed again; ticks down to 0
   const [resendIn, setResendIn] = useState(0)
 
@@ -67,8 +75,12 @@ export default function useRegister() {
     }
   }
 
-  const errorMessage = (err: unknown): string =>
-    err instanceof Error ? err.message : genericError
+  // Only our own texts reach the screen, never the browser's ("Failed to fetch")
+  const errorMessage = (err: unknown): string => {
+    if (err instanceof ConnectionError)
+      return t('pairErrorNetwork', 'Connection lost. \nCheck your connection and try again.')
+    return err instanceof SignInError ? err.message : genericError
+  }
 
   // Platform, visit and attribution fields every sign-in call carries
   const baseBody = {
@@ -83,11 +95,9 @@ export default function useRegister() {
   const apiSendCode = async () => {
     const res = await otpSend({ ...baseBody, email })
     if (res.status === 429) {
-      throw new Error(t('signInErrorTooMany', 'Too many attempts. Please wait a bit and try again.'))
+      throw new SignInError(t('signInErrorTooMany', 'Too many attempts. Please wait a bit and try again.'))
     }
-    if (!res.ok) {
-      throw new Error(genericError)
-    }
+    if (!res.ok) throw new SignInError(genericError)
     const data: { session: string; codeLength: number } = await res.json()
     setSession(data.session)
     setDigits(Array(data.codeLength).fill(''))
@@ -109,8 +119,7 @@ export default function useRegister() {
       setNotice('')
       setStep('code')
     } catch (err) {
-      // This one IS about the address in the field, so it rings too
-      setEmailInvalid(true)
+      // No red ring: the address passed the check above, so it is not the problem
       setError(errorMessage(err))
     } finally {
       setBusy(false)
@@ -129,6 +138,7 @@ export default function useRegister() {
     e.preventDefault()
     setBusy(true)
     setError('')
+    setCodeInvalid(false)
     try {
       const res = await otpVerify({ ...baseBody, email, code: digits.join(''), session })
       if (!res.ok) {
@@ -137,10 +147,11 @@ export default function useRegister() {
           .json()
           .catch(() => ({}))
         if (data.session) setSession(data.session)
-        throw new Error(reasonMessage(data.reason))
+        throw new (data.reason ? CodeRefusedError : SignInError)(reasonMessage(data.reason))
       }
       enterPortal()
     } catch (err) {
+      setCodeInvalid(err instanceof CodeRefusedError)
       setError(errorMessage(err))
       setBusy(false)
     }
@@ -159,9 +170,7 @@ export default function useRegister() {
     setError('')
     try {
       const res = await googleSignIn({ ...baseBody, code })
-      if (!res.ok) {
-        throw new Error(genericError)
-      }
+      if (!res.ok) throw new SignInError(genericError)
       enterPortal()
     } catch (err) {
       setError(errorMessage(err))
@@ -172,6 +181,7 @@ export default function useRegister() {
   const resend = async () => {
     setBusy(true)
     setError('')
+    setCodeInvalid(false)
     try {
       await apiSendCode()
       setNotice(t('signInNoticeResent', 'A new code is on its way.'))
@@ -191,6 +201,7 @@ export default function useRegister() {
   const updateDigits = (value: string[]) => {
     setDigits(value)
     setError('')
+    setCodeInvalid(false)
   }
 
   // Header back: code step returns to the email step. The email step has
@@ -217,6 +228,8 @@ export default function useRegister() {
     legalText: t('signInLegalText', 'By clicking you agree to the'),
     termsOfUse: t('signInTermsOfUse', 'Terms of Use'),
     termsOfUseUrl: bringTou || TERMS_OF_USE_URL,
+    privacy: t('privacy', 'Privacy'),
+    privacyUrl: privacy || PRIVACY_URL,
     codeTitle: t('signInCodeTitle', 'Enter code'),
     codeSubtitle: t('signInCodeSubtitle', 'Enter the {{n}}-digit code we sent to', { n: digits.length }),
     verify: t('signInVerify', 'Verify'),
@@ -236,6 +249,7 @@ export default function useRegister() {
     digits,
     error,
     emailInvalid,
+    codeInvalid,
     notice,
     busy,
     resendIn,
