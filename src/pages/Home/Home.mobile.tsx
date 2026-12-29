@@ -24,7 +24,6 @@ const MobileHome = () => {
         searchTyping,
         setSearchTyping,
         searchChip,
-        isSearching,
         suggestions,
         showDropdown,
         showNoResults,
@@ -129,7 +128,7 @@ const MobileHome = () => {
                             onFetchNextPage={fetchNextPage}
                             message={listMessage}
                             nextPageMessage={nextPageMessage}
-                            isSearching={isSearching}
+                            search={searchChip}
                         />
                     </>
                 )}

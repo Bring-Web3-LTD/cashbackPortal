@@ -318,7 +318,6 @@ export const useHomePage = () => {
         searchTyping,
         setSearchTyping,
         searchChip,
-        isSearching: Boolean(searchChip),
         suggestions,
         showDropdown,
         showNoResults,

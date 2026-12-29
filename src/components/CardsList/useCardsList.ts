@@ -29,8 +29,9 @@ export interface CardsListProps {
     message: ListMessageProps | null
     /** Set when the next page could not load. */
     nextPageMessage: ListMessageProps | null
-    /** True while a committed search filters the list — cards show "name/section". */
-    isSearching?: boolean
+    /** The committed search that filters the list: cards show "name/section", and
+     * a store opens on its results for the word. */
+    search: string | null
 }
 
 export const useCardsList = ({
@@ -40,6 +41,7 @@ export const useCardsList = ({
     hasNextPage,
     onFetchNextPage,
     nextPageMessage,
+    search,
 }: CardsListProps) => {
     const { platform, cryptoSymbols, flowId, isCab, extensionId, countryOfResidence, kitCountry } = useRouteLoaderData('root') as LoaderData
     const residencyCountry = useResidencyCountry()
@@ -114,6 +116,7 @@ export const useCardsList = ({
             flowId,
             tokenSymbol: cryptoSymbols[0],
             countryOfResidence: residencyCountry,
+            ...(search ? { search } : {}),
             ...identity,
         })
             .then((res) => {
@@ -128,7 +131,7 @@ export const useCardsList = ({
         return () => {
             cancelled = true
         }
-    }, [activeRetailer, isIdentified, identity, platform, flowId, cryptoSymbols, residencyCountry, linkAttempt])
+    }, [activeRetailer, isIdentified, identity, platform, flowId, cryptoSymbols, residencyCountry, search, linkAttempt])
 
     // ── Handlers ──────────────────────────────────────────────────────
     /** Loads again only what failed: the store link, the terms, or both. */
