@@ -164,7 +164,8 @@ interface Deal {
     history: HistoryItem[]
     tokenIconPath: string
     tokenInUsd: number
-    totalEstimatedUsd?: number
+    /** Null when the asset has no exchange rate at the moment. */
+    totalEstimatedUsd?: number | null
     date?: string
     type?: "deal"
     // Backend-formatted display string for the amount.

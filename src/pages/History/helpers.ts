@@ -1,8 +1,9 @@
 import i18n from 'i18next'
 import { currencyFormat } from "../../config"
 
-export const formatCurrency = (amount: number | undefined) => {
-    if (typeof amount === 'undefined' || amount < 0) return 0
+/** 0 when there is no dollar value: the history rows then show the token amount only. */
+export const formatCurrency = (amount: number | null | undefined) => {
+    if (amount == null || amount < 0) return 0
 
     if (currencyFormat === 'code') {
         return amount.toLocaleString(undefined, {
