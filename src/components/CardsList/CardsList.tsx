@@ -1,10 +1,12 @@
 /**
- * The retailer grid, or a full screen of placeholders while it loads.
+ * The retailer grid, a full screen of placeholders while it loads, or a message
+ * when there is nothing to show.
  * Pure UI — logic in useCardsListDesktop.
  */
 import styles from './styles.module.css'
 import RetailerCard from '../RetailerCard/RetailerCard'
 import RetailerCardSkeleton from '../RetailerCard/RetailerCardSkeleton'
+import ListMessage, { type ListMessageProps } from '../ListMessage/ListMessage'
 import { useCardsListDesktop } from './useCardsListDesktop'
 
 interface Metadata {
@@ -21,15 +23,19 @@ interface Props {
     loading: boolean
     search: ReactSelectOptionType | null
     isDemo: boolean
+    /** Why there are no cards to show, once that is known. */
+    message: ListMessageProps | null
 }
 
-const CardsList = ({ retailers, metadata, loading, search, isDemo }: Props) => {
+const CardsList = ({ retailers, metadata, loading, search, isDemo, message }: Props) => {
     const { showSkeleton } =useCardsListDesktop({
         generalTermsUrl: metadata?.generalTermsUrl,
         topGeneralTermsUrl: metadata?.topGeneralTermsUrl,
         loading,
         hasMetadata: Boolean(metadata),
     })
+
+    if (message && !loading) return <ListMessage {...message} />
 
     if (showSkeleton || !metadata) {
         return (

@@ -55,6 +55,11 @@ export const useRetailers = (
         },
         getNextPageParam: (lastPage) => lastPage.nextPageNumber,
         initialPageParam: 0,
+        // Offline, a request fails like any other instead of waiting unseen for
+        // the connection, so the list can say so. Back online, it loads by itself
+        // ('always' turns that off unless asked).
+        networkMode: 'always',
+        refetchOnReconnect: true,
     })
 }
 

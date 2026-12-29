@@ -509,6 +509,8 @@
     --retailer-modal-pill-f-c: #22D3EE;
     --retailer-modal-pill-f-w: 400;
     --retailer-modal-shop-f-c: #F8FAFC;
+    /* Go to shop's text is 2.3:1 on this cyan; Try Again needs 4.5:1. */
+    --list-retry-btn-f-c: #0F172A;
     --retailer-modal-shop-disabled-bg: rgba(6, 182, 212, 0.35);
     --retailer-modal-terms-body-f-w: 400;
 

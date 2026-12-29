@@ -10,6 +10,7 @@ import Dashboard from '../../components/Dashboard/Dashboard'
 import Search from '../../components/Search/Search'
 import Categories from '../../components/Categories/Categories'
 import CardsList from '../../components/CardsList/CardsList'
+import ListMessage from '../../components/ListMessage/ListMessage'
 // Rendered only by the ?test=status preview below.
 import StatusModal from '../../components/Modals/StatusModal/StatusModal'
 import Icon from '../../components/Icon/Icon'
@@ -34,6 +35,8 @@ const Home = () => {
         retailersMetadata,
         retailersLoading,
         isFetchingNextPage,
+        listMessage,
+        nextPageMessage,
         searchLoading,
         categories,
         searchTerms,
@@ -154,11 +157,13 @@ const Home = () => {
                     metadata={retailersMetadata}
                     search={search}
                     isDemo={isDemo}
+                    message={listMessage}
                 />
+                {nextPageMessage ? <ListMessage {...nextPageMessage} inline /> : null}
                 <div
                     className={styles.load}
                     ref={paginationRef}
-                >{isFetchingNextPage ? labels.loading : ''}</div>
+                >{isFetchingNextPage && !nextPageMessage ? labels.loading : ''}</div>
                 </>)}
             </main>
         </div>

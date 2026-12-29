@@ -229,6 +229,10 @@
     --retailer-modal-cancel-hover-bg: #3E4864;
     --retailer-modal-shop-bg: #6067F9;
     --retailer-modal-shop-hover-bg: #4B52E0;
+    /* White is under 4.5:1 on Go to shop's own fill. */
+    --list-retry-btn-bg: #4B52E0;
+    --list-retry-btn-hover-bg: #3D44C9;
+    --list-retry-btn-f-c: #FFFFFF;
 
     --retailer-modal-disclaimer-f-s: 10px;
     --retailer-modal-disclaimer-l-h: 13px;

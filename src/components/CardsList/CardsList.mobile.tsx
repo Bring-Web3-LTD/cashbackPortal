@@ -3,13 +3,14 @@
 import MobileRetailerCard from '../RetailerCard/RetailerCard.mobile'
 import MobileRetailerCardModal from '../RetailerCardModal/RetailerCardModal.mobile'
 import LoginModal from '../Modals/LoginModal/LoginModal'
+import ListMessage from '../ListMessage/ListMessage'
 import { useCardsList, CardsListProps } from './useCardsList'
 import styles from './styles.mobile.module.css'
 
 const SKELETON_ROWS = 8
 
 const CardsList = (props: CardsListProps) => {
-    const { retailers, metadata, isLoading, hasNextPage, isSearching } = props
+    const { retailers, metadata, isLoading, hasNextPage, message, nextPageMessage, isSearching } = props
     const {
         sentinelRef,
         activeRetailer,
@@ -25,6 +26,18 @@ const CardsList = (props: CardsListProps) => {
         onConnect,
         closeLogin,
     } = useCardsList(props)
+
+    // Inside the list, the page's only scroll area: on a short screen or with
+    // large text, Try Again must still be reachable.
+    if (message) {
+        return (
+            <div className={styles.listWrap}>
+                <div className={styles.list}>
+                    <ListMessage {...message} mobile />
+                </div>
+            </div>
+        )
+    }
 
     if (isLoading || !metadata) {
         return (
@@ -61,6 +74,7 @@ const CardsList = (props: CardsListProps) => {
                             isSearching={isSearching}
                         />
                     ))}
+                    {nextPageMessage ? <ListMessage {...nextPageMessage} inline mobile /> : null}
                     {hasNextPage ? <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" /> : null}
                 </div>
                 <span className={styles.bottomFog} aria-hidden="true" />
