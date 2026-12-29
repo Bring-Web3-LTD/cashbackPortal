@@ -1,0 +1,28 @@
+{
+    "title": "Rewards Hub",
+    "rewardsHub": "Rewards Hub",
+
+    "connectYourWallet": "Connect your wallet",
+    "connectWalletHint": "Please login to your wallet to proceed",
+    "connect": "Connect",
+
+    "searchPlaceholder": "Brand, product, destination...",
+    "searchNoMatches": "No results. Try a different search term",
+
+    "cashbackDetails": "Rewards Details",
+    "goToShop": "Go Shopping",
+    "agreeTerms": "By clicking Go Shopping you accept the",
+    "termsWord": "Terms",
+
+    "missingReward": "Missing a reward?",
+    "rewardHistory": "Rewards History",
+    "emptyHistory": "No rewards yet",
+
+    "claiming": "Claiming",
+    "claimFailedTitle": "Failed",
+
+    "minimumOnWayTitle": "Not Enough to Claim",
+    "minimumOnWayMsg1": "Keep shopping until you exceed {{amount}} {{symbol}} in rewards",
+    "minimumOnWayMsg2": "",
+    "minimumKeepShopping": ""
+}

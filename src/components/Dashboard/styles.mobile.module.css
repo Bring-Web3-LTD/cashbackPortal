@@ -1,9 +1,11 @@
+/* Heights are max(px, rem): the design's size, growing only with larger text
+   so a theme with rem type is not clipped. */
 .root {
     display: flex;
     align-items: center;
     gap: 8px;
     width: 100%;
-    height: 69px;
+    height: max(69px, 4.3125rem);
     padding: 2px 0;
     box-sizing: border-box;
 }
@@ -11,11 +13,11 @@
 /* Figma: the 65px tab switcher sets the 69px bar; without it the 62px
    tiles do, and the More button stretches to match them. */
 .root:has(.tile):not(:has(.tabs)) {
-    height: 66px;
+    height: max(66px, 4.125rem);
 }
 
 .tabs {
-    flex: 0 0 90px;
+    flex: 0 0 max(90px, 4.5rem);
     /* Flex items default to `min-width: auto`, so a long label's min-content
        could override the 90px basis. */
     min-width: 0;
@@ -45,7 +47,7 @@
     width: 100%;
 
     flex-shrink: 0;
-    height: 16px;
+    height: max(16px, 1rem);
     /* Figma dev note: switcher side padding 10 -> 1. */
     padding: 0 1px;
     box-sizing: border-box;
@@ -62,7 +64,7 @@
 
 .tabActive {
     width: calc(100% - 2px);
-    height: 30px;
+    height: max(30px, 1.875rem);
     margin: 0 1px;
     padding: 4px 8px;
     border-radius: var(--dashboard-radius, 8px);
@@ -82,7 +84,7 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
-    height: 62px;
+    height: max(62px, 3.875rem);
     padding: 6px;
     box-sizing: border-box;
     overflow: hidden;
@@ -129,7 +131,7 @@
 }
 
 .symbol {
-    height: 15px;
+    height: max(15px, 0.9375rem);
     color: var(--dashboard-symbol-f-c, #B1B4BB);
     font-size: var(--dashboard-symbol-f-s, 9px);
     font-weight: var(--dashboard-symbol-f-w, 400);
@@ -185,8 +187,9 @@
 }
 
 /* Figma dev note: under 375px there is no badge, unless the tab switcher is
-   absent and the tiles have its room. */
-@media (max-width: 374px) {
+   absent and the tiles have its room. 23.375em = 374px, or wider with larger
+   text, where the badge would cover the label. */
+@media (max-width: 23.375em) {
     .root:has(.tabs) .usd {
         display: none;
     }

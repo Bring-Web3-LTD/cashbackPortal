@@ -53,6 +53,7 @@ const ClaimModal = (props: ClaimModalProps) => {
         title,
         downloadUrl,
     } = useClaimModal(props)
+    const token = tokenIcon(tokenSymbol)
 
     if (!open) return null
 
@@ -202,7 +203,7 @@ const ClaimModal = (props: ClaimModalProps) => {
                                         {cryptoToken && (
                                             <span className={styles.coinIcon}>
                                                 {/* The bundled symbol first: the backend leaves some icons empty (USDC on Solana). */}
-                                                <img src={tokenIcon(tokenSymbol)?.src || cryptoToken.icon} alt={cryptoToken.name} />
+                                                <img src={token?.src || cryptoToken.icon} style={{ clipPath: token?.clipPath }} alt={cryptoToken.name} />
                                             </span>
                                         )}
                                         <span className={styles.rowLabel}>{cryptoToken?.name || tokenSymbol}</span>

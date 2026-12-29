@@ -248,8 +248,9 @@
 .actions {
     display: flex;
     width: 100%;
-    /* Lock the row to button height so it can't be flattened by the parent. */
-    height: 44px;
+    /* Lock the row to button height so it can't be flattened by the parent.
+       It grows only with larger text. */
+    height: max(44px, 2.75rem);
     flex-shrink: 0;
     gap: 16px;
 }
@@ -259,8 +260,9 @@
     box-sizing: border-box;
     flex: 1 0 0;
     min-width: 0;
-    height: 44px;
+    height: max(44px, 2.75rem);
     padding: 9px 20px;
+    white-space: nowrap;
     border-radius: var(--retailer-modal-btn-radius);
 
     border: var(--retailer-modal-btn-border-w, 1px) solid transparent;
@@ -324,8 +326,8 @@
    theme keeps readable on the sheet. */
 .error {
     margin: 0;
-    font-size: 12px;
-    line-height: 16px;
+    font-size: 0.75rem;
+    line-height: 1rem;
     color: var(--retailer-modal-terms-body-f-c);
     text-align: center;
 }
