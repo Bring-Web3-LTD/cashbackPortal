@@ -2,6 +2,7 @@ import { createContext, useState, useCallback, ReactNode, useEffect } from 'reac
 import { useRouteLoaderData } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import fetchToken from '../api/fetchToken';
+import { setSignedIn } from '../api/request';
 import { ENV, STANDALONE } from '../config';
 import { loadStylesheet } from '../utils/loadStylesheet';
 import type { StylesheetMode } from '../utils/loadStylesheet';
@@ -181,7 +182,11 @@ export function WalletProvider({
                 }
                 // Hub users are told apart by their session cookie, which the
                 // balance query key cannot see. Wallet users are keyed by address.
-                if (isHub) queryClient.resetQueries({ queryKey: ['balance'] })
+                if (isHub) {
+                    // What was known about the last session says nothing of this one
+                    setSignedIn(undefined)
+                    queryClient.resetQueries({ queryKey: ['balance'] })
+                }
             }
         };
 

@@ -2,6 +2,7 @@ import styles from './styles.module.css'
 import { Link } from '../../utils/carryParams'
 import { useState } from 'react'
 import Icon from '../../components/Icon/Icon'
+import BalanceError from '../../components/BalanceError/BalanceError'
 import Dashboard from '../../components/Dashboard/Dashboard'
 import { getInitials } from '../../utils/getInitials'
 import { useHistoryDesktop, type HistoryRow } from './useHistoryDesktop'
@@ -132,7 +133,7 @@ const Row = ({ isActive, toggleFn, panelId, detailsLabel, claimLabel, token, img
 }
 
 const HistoryDesktop = () => {
-    const { rows, isOpen, toggleRow, view, goToView, goBack, labels } = useHistoryDesktop()
+    const { rows, isLoading, showError, isOpen, toggleRow, view, goToView, goBack, labels } = useHistoryDesktop()
     const [imgExists, setImgExists] = useState(true)
 
     return (
@@ -186,7 +187,12 @@ const HistoryDesktop = () => {
                         }
                     </div>
                     </div>
-            ) : (
+            ) : showError ? (
+                <div className={styles.empty_container}>
+                    {/* The dashboard above already announces it. */}
+                    <BalanceError silent />
+                </div>
+            ) : isLoading ? null : (
                 <div className={styles.empty_container}>
                     <div className={styles.placeholder}>
                         {imgExists ? (

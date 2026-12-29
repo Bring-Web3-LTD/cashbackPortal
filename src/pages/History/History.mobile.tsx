@@ -6,6 +6,7 @@
  * `only="pending"` renders the same sheet as the dashboard's Pending view:
  * the rows filtered to that status, with the help actions dropped.
  */
+import BalanceError from '../../components/BalanceError/BalanceError'
 import MobileHeader from '../../components/Header/Header.mobile'
 import MobileHistoryItem from '../../components/HistoryItem/HistoryItem.mobile'
 import MobileHome from '../Home/Home.mobile'
@@ -21,6 +22,7 @@ const MobileHistory = ({ only }: Props) => {
         labels,
         rows,
         isLoading,
+        showError,
         openId,
         close,
         onToggle,
@@ -39,8 +41,8 @@ const MobileHistory = ({ only }: Props) => {
             {/* Darkening layer over the previous page. */}
             <div className={styles.darken} aria-hidden="true" onClick={close} />
 
-            {/* Bottom-sheet overlay. */}
-            <div className={styles.sheet} role="dialog" aria-modal="true">
+            {/* Bottom-sheet overlay. Focusable from code only: BalanceError hands it the focus. */}
+            <div className={styles.sheet} role="dialog" aria-modal="true" tabIndex={-1}>
                 <MobileHeader title={labels.title} onClose={close} titleClassName={styles.headerTitle} />
                 <main className={styles.content}>
                     {only ? null : (
@@ -58,7 +60,7 @@ const MobileHistory = ({ only }: Props) => {
                     )}
 
                     <div className={styles.body}>
-                        {isLoading ? null : rows.length === 0 ? (
+                        {showError ? <BalanceError mobile /> : isLoading ? null : rows.length === 0 ? (
                             <div className={styles.empty}>
                                 <p className={styles.emptyText}>{labels.empty}</p>
                             </div>

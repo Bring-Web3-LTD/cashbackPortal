@@ -1,5 +1,7 @@
 /** Generic mobile dashboard bar. Slots are driven by `firstTimeUser`,
- * `couponsEnabled`, `isHub` and `showPairWallet`. Pure UI — logic in useDashboard. */
+ * `couponsEnabled`, `isHub` and `showPairWallet`, or give way to an error when
+ * the balance could not load. Pure UI — logic in useDashboard. */
+import BalanceError from '../BalanceError/BalanceError'
 import Icon from '../Icon/Icon'
 import { useDashboard, DashboardProps, DashboardMode } from './useDashboard.mobile'
 import styles from './styles.mobile.module.css'
@@ -34,6 +36,7 @@ const TileValue = ({ tile, total }: { tile: Tile; total: (amount: string) => str
 const Dashboard = ({ mode, onModeChange, onClaim, onPairWallet }: DashboardProps) => {
     const {
         firstTimeUser,
+        showError,
         couponsEnabled,
         isHub,
         showPairWallet,
@@ -68,7 +71,7 @@ const Dashboard = ({ mode, onModeChange, onClaim, onPairWallet }: DashboardProps
                 </div>
             ) : null}
 
-            {firstTimeUser ? (
+            {showError ? <BalanceError bar mobile /> : firstTimeUser ? (
                 <>
                     {showBrand ? (
                         <div className={styles.brand}>

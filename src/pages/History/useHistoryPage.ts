@@ -11,6 +11,7 @@ import { useState } from 'react'
 import { useRouteLoaderData } from 'react-router-dom'
 import { useNavigate } from '../../utils/carryParams'
 import { useTranslation } from 'react-i18next'
+import { useBalanceFailed } from '../../hooks/useBalance'
 import { useHistory } from '../../hooks/useHistory'
 import { useWalletAddress } from '../../hooks/useWalletAddress'
 import { buildSupportUrl } from '../../utils/supportUrl'
@@ -21,6 +22,7 @@ export const useHistoryPage = (only?: 'pending') => {
     const { platform, supportUrl: supportBase } = useRouteLoaderData('root') as LoaderData
     const { walletAddress, kitUserId } = useWalletAddress()
     const { rows, isLoading } = useHistory()
+    const showError = useBalanceFailed()
     const [openId, setOpenId] = useState<string | null>(null)
 
     const supportUrl = buildSupportUrl(supportBase, platform, walletAddress ?? kitUserId)
@@ -38,6 +40,7 @@ export const useHistoryPage = (only?: 'pending') => {
         labels,
         rows: only ? rows.filter((row) => row.rawStatus === only) : rows,
         isLoading,
+        showError,
         openId,
         close: () => navigate('/'),
         onToggle: (id: string) => setOpenId((cur) => (cur === id ? null : id)),

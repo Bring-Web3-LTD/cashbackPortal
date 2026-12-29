@@ -64,6 +64,11 @@
     box-sizing: border-box;
 }
 
+/* Focused only from code, not a control, so it draws no ring. */
+.sheet:focus {
+    outline: none;
+}
+
 .content {
     flex: 1 1 auto;
     min-height: 0;
