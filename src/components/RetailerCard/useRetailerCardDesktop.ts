@@ -81,7 +81,7 @@ export const useRetailerCardDesktop = ({
     // Numbers the activations, so the answer to one the user has closed or
     // replaced is dropped.
     const activation = useRef(0)
-    const [popupData, setPopupData] = useState<{ iframeUrl?: string, token?: string, domain?: string }>({})
+    const [popupData, setPopupData] = useState<{ iframeUrl?: string, token?: string, domain?: string, followups?: unknown[] }>({})
     const [modalState, setModalState] = useState('close')
     const [loginModalState, setLoginModalState] = useState('close')
     // Set when the user hits "connect" from this card's login modal, or opens
@@ -132,7 +132,8 @@ export const useRetailerCardDesktop = ({
             setPopupData({
                 iframeUrl: res.iframeUrl,
                 token: res.token,
-                domain: res.domain
+                domain: res.domain,
+                followups: res.followups
             })
             setRedirectLink(res.url)
             setModalState('open')

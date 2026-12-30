@@ -22,11 +22,12 @@ interface Args {
     iframeUrl?: string
     token?: string
     domain?: string
+    followups?: unknown[]
     fallbackLogo?: string
 }
 
 export const useRetailerCardModalDesktop = ({
-    closeFn, onRetry, name, cashback, iframeUrl, token, domain, fallbackLogo: fallbackLogoProp,
+    closeFn, onRetry, name, cashback, iframeUrl, token, domain, followups, fallbackLogo: fallbackLogoProp,
 }: Args) => {
     const { t } = useTranslation()
     const { sendAnalyticsEvent } = useAnalytics()
@@ -67,6 +68,7 @@ export const useRetailerCardModalDesktop = ({
                 domain,
                 iframeUrl,
                 token,
+                followups,
                 // CAB only, and only when the kit had none at load: the first
                 // activation declares the country the portal showed. A stored
                 // country is never sent back, and a wallet platform has none.

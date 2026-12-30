@@ -20,6 +20,8 @@ interface Response {
     iframeUrl: string
     token: string
     domain: string
+    /** For the extension kit, passed on as they are with PORTAL_ACTIVATE */
+    followups?: unknown[]
 }
 
 const TIMEOUT_MS = 30_000
