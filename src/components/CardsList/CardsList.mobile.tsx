@@ -10,7 +10,7 @@ import styles from './styles.mobile.module.css'
 const SKELETON_ROWS = 8
 
 const CardsList = (props: CardsListProps) => {
-    const { retailers, metadata, isLoading, hasNextPage, message, nextPageMessage, isSearching } = props
+    const { retailers, metadata, isLoading, hasNextPage, message, nextPageMessage, search } = props
     const {
         sentinelRef,
         activeRetailer,
@@ -71,7 +71,7 @@ const CardsList = (props: CardsListProps) => {
                             retailer={retailer}
                             iconPath={`${metadata.retailerIconBasePath}${retailer.iconPath}${metadata.iconQueryParam}`}
                             onClick={handleCardClick}
-                            isSearching={isSearching}
+                            isSearching={Boolean(search)}
                         />
                     ))}
                     {nextPageMessage ? <ListMessage {...nextPageMessage} inline mobile /> : null}
