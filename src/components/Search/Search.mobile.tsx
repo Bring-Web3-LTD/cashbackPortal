@@ -67,7 +67,12 @@ const Search = (props: SearchProps) => {
                 <div id={listboxId} className={styles.dropdown} role="listbox">
                     <div className={styles.dropdownList}>
                         {showNoResults ? (
-                            <div className={styles.empty}>{labels.noMatches}</div>
+                            <div className={styles.empty}>
+                                {labels.noMatches}
+                                {labels.noMatchesHint ? (
+                                    <div className={styles.emptyHint}>{labels.noMatchesHint}</div>
+                                ) : null}
+                            </div>
                         ) : (
                             suggestions.map((s, i) => (
                                 <button
