@@ -2,6 +2,7 @@
  * in useCardsList. */
 import MobileRetailerCard from '../RetailerCard/RetailerCard.mobile'
 import MobileRetailerCardModal from '../RetailerCardModal/RetailerCardModal.mobile'
+import MobileLegalBar from '../LegalBar/LegalBar.mobile'
 import LoginModal from '../Modals/LoginModal/LoginModal'
 import { useCardsList, CardsListProps } from './useCardsList'
 import styles from './styles.mobile.module.css'
@@ -42,6 +43,7 @@ const CardsList = (props: CardsListProps) => {
                             <div className={styles.skeleton_shop} />
                         </div>
                     ))}
+                    <MobileLegalBar />
                 </div>
                 <span className={styles.bottomFog} aria-hidden="true" />
             </div>
@@ -62,6 +64,7 @@ const CardsList = (props: CardsListProps) => {
                         />
                     ))}
                     {hasNextPage ? <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" /> : null}
+                    <MobileLegalBar />
                 </div>
                 <span className={styles.bottomFog} aria-hidden="true" />
             </div>

@@ -60,8 +60,10 @@
     margin-top: 8px;
 }
 
-/* Coupons mode — the partner iframe fills the space below the dashboard. */
-.couponsFrame {
+/* Coupons mode — the partner iframe fills the space below the dashboard.
+   `.content >` so it outranks the no-shrink rule above: on a short screen the
+   frame gives way, and the legal links under it stay in view. */
+.content > .couponsFrame {
     flex: 1 1 auto;
     min-height: 0;
     border: 0;

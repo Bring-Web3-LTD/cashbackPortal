@@ -18,6 +18,8 @@ export const useNotFound = () => {
         // The desktop header already holds the page's h1; the mobile tree has
         // no header on this page.
         Heading: (useMobilePortal ? 'h1' : 'h2') as 'h1' | 'h2',
+        // The desktop layout docks its own legal bar on every page.
+        showLegalBar: useMobilePortal,
         showHome: STANDALONE,
         labels: STANDALONE
             ? {

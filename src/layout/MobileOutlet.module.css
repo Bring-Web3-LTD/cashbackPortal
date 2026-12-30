@@ -4,6 +4,9 @@
     max-width: var(--mobile-portal-max-w, 360px);
     margin: 0 auto;
     min-height: 100dvh;
+    /* A column, so the legal links of a short page drop to the bottom. */
+    display: flex;
+    flex-direction: column;
 
     /* Hide native scrollbar; page still scrolls. */
     scrollbar-width: none;

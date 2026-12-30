@@ -3,6 +3,7 @@
  */
 import MobileHeader from '../../components/Header/Header.mobile'
 import MobileFaqItem from '../../components/FaqItem/FaqItem.mobile'
+import MobileLegalBar from '../../components/LegalBar/LegalBar.mobile'
 import MobileHome from '../Home/Home.mobile'
 import { useFaqPage } from './useFaqPage'
 import styles from './styles.mobile.module.css'
@@ -63,6 +64,7 @@ const MobileFaq = () => {
                         </div>
                         </>
                     )}
+                    <MobileLegalBar />
                 </main>
             </div>
         </div>

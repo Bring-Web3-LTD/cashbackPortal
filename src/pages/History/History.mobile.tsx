@@ -8,6 +8,7 @@
  */
 import MobileHeader from '../../components/Header/Header.mobile'
 import MobileHistoryItem from '../../components/HistoryItem/HistoryItem.mobile'
+import MobileLegalBar from '../../components/LegalBar/LegalBar.mobile'
 import MobileHome from '../Home/Home.mobile'
 import { useHistoryPage } from './useHistoryPage'
 import styles from './styles.mobile.module.css'
@@ -78,6 +79,7 @@ const MobileHistory = ({ only }: Props) => {
                             </>
                         )}
                     </div>
+                    <MobileLegalBar />
                 </main>
             </div>
         </div>

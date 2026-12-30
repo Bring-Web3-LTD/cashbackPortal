@@ -3,6 +3,7 @@
  * Claim (Figma 278:3244). Pure UI — logic in useWhatsThis.
  */
 import MobileHeader from '../../components/Header/Header.mobile'
+import MobileLegalBar from '../../components/LegalBar/LegalBar.mobile'
 import Icon from '../../components/Icon/Icon'
 import MobileHome from '../Home/Home.mobile'
 import { useWhatsThis } from './useWhatsThis'
@@ -47,6 +48,7 @@ const MobileWhatsThis = () => {
                             {labels.downloadWallet}
                         </a>
                     ) : null}
+                    <MobileLegalBar />
                 </main>
             </div>
         </div>

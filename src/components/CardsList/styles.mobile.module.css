@@ -24,6 +24,12 @@
     -ms-overflow-style: none;
 }
 
+/* The legal links end the list and sit above the fog, so they need no space
+   kept clear for it. */
+.list:has(> footer) {
+    padding-bottom: 0;
+}
+
 .list::-webkit-scrollbar {
     width: 0;
     height: 0;
