@@ -165,3 +165,9 @@
     line-height: var(--search-bar-l-h, 20px);
     color: var(--search-empty-f-c, #7685A0);
 }
+
+/* The suggestions' color: --search-empty-f-c is too dark for text this size
+   in some themes. */
+.emptyHint {
+    color: var(--search-suggestion-f-c, #7685A0);
+}

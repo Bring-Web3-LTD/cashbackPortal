@@ -8,6 +8,7 @@
 
     "searchPlaceholder": "Brand, product, destination...",
     "searchNoMatches": "No results. Try a different search term",
+    "searchNoResultsHint": "",
 
     "cashbackDetails": "Rewards Details",
     "goToShop": "Go Shopping",

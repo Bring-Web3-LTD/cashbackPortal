@@ -105,6 +105,7 @@ export const useHomePage = () => {
     } = retailersQuery
     const { listMessage, nextPageMessage } = useListMessages(retailersQuery, {
         text: search ? t('searchNoMatches') : t('searchNoResults', 'No results.'),
+        hint: search ? t('searchNoResultsHint', 'Try a different search term') : undefined,
     })
     const retailers = selectRetailers(retailersData)
     const metadata = selectRetailersMetadata(retailersData)

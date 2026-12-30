@@ -129,6 +129,8 @@ export const useSearch = ({
         placeholder: t('searchPlaceholder'),
         search: t('search'),
         noMatches: t('searchNoMatches'),
+        // Empty for a platform whose searchNoMatches already includes the hint.
+        noMatchesHint: t('searchNoResultsHint', 'Try a different search term'),
     }
 
     return {
