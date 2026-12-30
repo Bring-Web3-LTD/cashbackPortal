@@ -250,7 +250,7 @@
     width: 100%;
     /* Lock the row to button height so it can't be flattened by the parent.
        It grows only with larger text. */
-    height: max(40px, 2.5rem);
+    height: max(44px, 2.75rem);
     flex-shrink: 0;
     gap: 16px;
 }
@@ -260,7 +260,7 @@
     box-sizing: border-box;
     flex: 1 0 0;
     min-width: 0;
-    height: max(40px, 2.5rem);
+    height: max(44px, 2.75rem);
     padding: 9px 20px;
     white-space: nowrap;
     border-radius: var(--retailer-modal-btn-radius);
@@ -320,6 +320,20 @@
 
 @keyframes spin {
     to { transform: rotate(360deg); }
+}
+
+/* The load error, in the terms line's place. The terms box's text color, which every
+   theme keeps readable on the sheet. */
+.error {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    color: var(--retailer-modal-terms-body-f-c);
+    text-align: center;
+}
+
+.error .disclaimer_link {
+    white-space: nowrap;
 }
 
 .disclaimer {

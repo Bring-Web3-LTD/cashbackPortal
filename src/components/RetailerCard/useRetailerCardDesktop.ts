@@ -1,19 +1,17 @@
 /**
  * Logic hook for the desktop retailer card. Owns the activation round-trip,
- * the terms fetch, the two modals' state and the derived display strings —
- * so the view is pure UI.
+ * the terms, the two modals' state and the derived display strings — so the
+ * view is pure UI.
  *
  * Named for the surface because `useRetailerCard` is the mobile card's hook.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouteLoaderData } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import activate from '../../api/activate'
-import fetchTerms from '../../utils/fetchTerms'
 import formatCashback from '../../utils/formatCashback'
-import injectCashback from '../../utils/injectCashback'
-import { injectSupportUrl } from '../../utils/supportUrl'
 import { getInitials } from '../../utils/getInitials'
+import { useRetailerTerms } from '../../hooks/useRetailerTerms'
 import { useAnalytics } from '../../hooks/useAnalytics'
 import { useWalletAddress } from '../../hooks/useWalletAddress'
 import { useRequestIdentity } from '../../hooks/useRequestIdentity'
@@ -61,24 +59,28 @@ interface Args {
     cashbackSymbol: string
     cashbackCurrency: string
     termsUrl: string
-    topGeneralTerms: string
-    generalTerms: string
+    topGeneralTermsUrl: string
+    generalTermsUrl: string
     search: ReactSelectOptionType | null
     isDemo: boolean
 }
 
 export const useRetailerCardDesktop = ({
     id, name, displayName, section, maxCashback, cashbackSymbol, cashbackCurrency,
-    termsUrl, topGeneralTerms, generalTerms, search, isDemo,
+    termsUrl, topGeneralTermsUrl, generalTermsUrl, search, isDemo,
 }: Args) => {
     const { t } = useTranslation()
-    const { platform, cryptoSymbols, flowId, supportUrl, isCab } = useRouteLoaderData('root') as LoaderData
+    const { platform, cryptoSymbols, flowId, isCab } = useRouteLoaderData('root') as LoaderData
     const countryOfResidence = useResidencyCountry()
     const { isTester, kitMissing } = useWalletAddress()
     const { identity, isIdentified } = useRequestIdentity()
     const { sendAnalyticsEvent } = useAnalytics()
     const [fallbackLogo, setFallbackLogo] = useState('')
     const [redirectLink, setRedirectLink] = useState('')
+    const [linkFailed, setLinkFailed] = useState(false)
+    // Numbers the activations, so the answer to one the user has closed or
+    // replaced is dropped.
+    const activation = useRef(0)
     const [popupData, setPopupData] = useState<{ iframeUrl?: string, token?: string, domain?: string }>({})
     const [modalState, setModalState] = useState('close')
     const [loginModalState, setLoginModalState] = useState('close')
@@ -86,10 +88,12 @@ export const useRetailerCardDesktop = ({
     // the card in the CAB before the kit has answered, so the card can
     // re-open itself once the identity lands.
     const [reopenAfterConnect, setReopenAfterConnect] = useState(false)
-    const [terms, setTerms] = useState('')
 
     const label = displayName || name
     const cashback = useMemo(() => formatCashback(maxCashback, cashbackSymbol, cashbackCurrency), [cashbackCurrency, cashbackSymbol, maxCashback])
+    const { terms, termsFailed, reloadTerms } = useRetailerTerms({
+        enabled: modalState !== 'close', url: termsUrl, topGeneralTermsUrl, generalTermsUrl, cashback,
+    })
     const isBig = useMemo(() => isBigCashback(cashbackSymbol, maxCashback), [cashbackSymbol, maxCashback])
     const offerName = useMemo(
         () => buildOfferName(label, section, Boolean(search)),
@@ -119,14 +123,30 @@ export const useRetailerCardDesktop = ({
 
         if (isTester && isDemo) body.isDemo = true
 
-        const res = await activate(body)
-        setPopupData({
-            iframeUrl: res.iframeUrl,
-            token: res.token,
-            domain: res.domain
-        })
-        setRedirectLink(res.url)
-        setModalState('open')
+        const current = ++activation.current
+        setLinkFailed(false)
+        setRedirectLink('')
+        try {
+            const res = await activate(body)
+            if (current !== activation.current) return
+            setPopupData({
+                iframeUrl: res.iframeUrl,
+                token: res.token,
+                domain: res.domain
+            })
+            setRedirectLink(res.url)
+            setModalState('open')
+        } catch (error) {
+            if (current !== activation.current) return
+            console.error('Failed to activate retailer', error)
+            setLinkFailed(true)
+        }
+    }
+
+    /** Loads again only what failed: the store link, the terms, or both. */
+    const retry = () => {
+        if (linkFailed) activateDeal()
+        if (termsFailed) reloadTerms()
     }
 
     const handleClick = () => {
@@ -181,17 +201,6 @@ export const useRetailerCardDesktop = ({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [isCab, isIdentified, loginModalState])
 
-    useEffect(() => {
-        if (!termsUrl || terms.length || modalState === 'close') return
-
-        fetchTerms(termsUrl)
-            .then((retailerTerms) => {
-                setTerms(injectSupportUrl(injectCashback(topGeneralTerms + retailerTerms + generalTerms, cashback), supportUrl))
-            })
-            .catch(console.error)
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [modalState])
-
     return {
         label,
         cashback,
@@ -203,9 +212,13 @@ export const useRetailerCardDesktop = ({
         handleClick,
         terms,
         redirectLink,
+        /** The store link or the terms could not load. */
+        failed: linkFailed || termsFailed,
+        retry,
         popupData,
         modalOpen: modalState !== 'close',
         closeModal: () => {
+            activation.current++
             setModalState('close')
             // Dismissing the card also drops a pending "reopen once identified"
             // (the CAB sets it on open while the kit has not answered yet).

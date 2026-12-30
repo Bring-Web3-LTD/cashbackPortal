@@ -22,9 +22,26 @@ interface Response {
     domain: string
 }
 
+const TIMEOUT_MS = 30_000
+
+/**
+ * Rejects when there is no store link to give, whatever the reason. Never
+ * repeated by itself: every activation counts, also one whose answer got lost.
+ */
 const activate = async (body: Body): Promise<Response> => {
-    const res = await apiFetch(`${API_URL_PLATFORMS}activate`, { method: "POST", json: body })
+    const signal = AbortSignal.timeout(TIMEOUT_MS)
+    // The signal stops the request itself. The race also ends the wait for a
+    // session refresh, which other calls share and so is not aborted.
+    const timedOut = new Promise<never>((_, reject) => {
+        signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+    })
+    const res = await Promise.race([
+        apiFetch(`${API_URL_PLATFORMS}activate`, { method: "POST", json: body, signal }),
+        timedOut,
+    ])
+    if (!res.ok) throw new Error(`Request failed: ${res.status}`)
     const data = await res.json()
+    if (!data?.url) throw new Error('No store link in the answer')
     return data
 }
 

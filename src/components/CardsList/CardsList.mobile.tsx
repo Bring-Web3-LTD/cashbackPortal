@@ -15,6 +15,8 @@ const CardsList = (props: CardsListProps) => {
         activeRetailer,
         activeTerms,
         redirectLink,
+        failed,
+        retry,
         activeIconPath,
         handleCardClick,
         handleCancel,
@@ -69,6 +71,8 @@ const CardsList = (props: CardsListProps) => {
                 iconPath={activeIconPath}
                 terms={activeTerms}
                 redirectLink={redirectLink}
+                failed={failed}
+                onRetry={retry}
                 onCancel={handleCancel}
                 onGoToShop={handleGoToShop}
             />
