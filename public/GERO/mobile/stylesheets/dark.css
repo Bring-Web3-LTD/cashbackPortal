@@ -351,6 +351,7 @@
     --retailer-modal-shop-hover-bg: #00C8DB;
     --retailer-modal-shop-disabled-bg: rgba(0, 223, 243, 0.3);
     --retailer-modal-shop-f-c: #000000;
+    --list-retry-btn-f-c: #000000;
     /* Desktop's #556263 falls under 4.5:1 at this size. */
     --retailer-modal-disclaimer-f-s: 0.6875rem;
     --retailer-modal-disclaimer-l-h: 0.875rem;

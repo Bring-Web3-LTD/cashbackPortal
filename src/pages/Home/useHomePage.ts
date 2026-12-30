@@ -15,6 +15,7 @@ import { useBalance, useFreshEligible, selectEligible } from '../../hooks/useBal
 import { useWalletAddress } from '../../hooks/useWalletAddress'
 import { usePortalView } from '../../hooks/usePortalView'
 import { useClaimPreview } from '../../hooks/useDevPreview'
+import { useListMessages } from '../../components/ListMessage/useListMessages'
 import message from '../../utils/message'
 import claimInitiate from '../../api/claim/initiate'
 import claimSubmit from '../../api/claim/submit'
@@ -94,13 +95,17 @@ export const useHomePage = () => {
         ? { value: searchChip, label: searchChip }
         : null
 
+    const retailersQuery = useRetailers({ category, search })
     const {
         data: retailersData,
         isLoading: isLoadingRetailers,
         isFetchingNextPage,
         hasNextPage,
         fetchNextPage,
-    } = useRetailers({ category, search })
+    } = retailersQuery
+    const { listMessage, nextPageMessage } = useListMessages(retailersQuery, {
+        text: search ? t('searchNoMatches') : t('searchNoResults', 'No results.'),
+    })
     const retailers = selectRetailers(retailersData)
     const metadata = selectRetailersMetadata(retailersData)
 
@@ -329,6 +334,8 @@ export const useHomePage = () => {
         isFetchingNextPage,
         hasNextPage,
         fetchNextPage,
+        listMessage,
+        nextPageMessage,
         // claim
         claimState,
         currentCryptoSymbol,

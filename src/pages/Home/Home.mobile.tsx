@@ -39,6 +39,8 @@ const MobileHome = () => {
         isFetchingNextPage,
         hasNextPage,
         fetchNextPage,
+        listMessage,
+        nextPageMessage,
         claimState,
         currentCryptoSymbol,
         claimDisplay,
@@ -125,6 +127,8 @@ const MobileHome = () => {
                             isFetchingNextPage={isFetchingNextPage}
                             hasNextPage={Boolean(hasNextPage)}
                             onFetchNextPage={fetchNextPage}
+                            message={listMessage}
+                            nextPageMessage={nextPageMessage}
                             isSearching={isSearching}
                         />
                     </>

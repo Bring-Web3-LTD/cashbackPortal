@@ -16,6 +16,7 @@ import { useWalletAddress } from '../../hooks/useWalletAddress'
 import { useBalance } from '../../hooks/useBalance'
 import { useSkeletonPreview } from '../../hooks/useSkeletonPreview'
 import { usePortalView } from '../../hooks/usePortalView'
+import { useListMessages } from '../../components/ListMessage/useListMessages'
 import { ENV } from '../../config'
 import type { PortalView } from '../../components/Dashboard/Dashboard'
 import type { StatusModalState } from '../../components/Modals/StatusModal/StatusModal'
@@ -52,19 +53,28 @@ export const useHomeDesktop = () => {
 
     const { data: categoriesSearch, isLoading: isLoadingCategories } = useCategories()
 
+    const retailersQuery = useRetailers({ category, search })
     const {
         data: retailers,
         fetchNextPage,
+        hasNextPage,
         isFetching,
         isFetchingNextPage,
-        isLoading: isLoadingRetailers,
-    } = useRetailers({ category, search })
+        isLoadingError,
+    } = retailersQuery
+    const { listMessage, nextPageMessage } = useListMessages(retailersQuery, {
+        text: t('searchNoResults'),
+        hint: search ? t('searchNoResultsHint') : undefined,
+    })
 
+    // After a failure only Try Again asks for the page: the sentinel is still
+    // in view, so this would repeat the request without end.
+    const nextPageFailed = nextPageMessage !== null
     useEffect(() => {
-        if (!isFetchingNextPage && isVisible) {
+        if (hasNextPage && !nextPageFailed && !isFetchingNextPage && isVisible) {
             fetchNextPage()
         }
-    }, [isVisible, fetchNextPage, isFetchingNextPage])
+    }, [isVisible, fetchNextPage, isFetchingNextPage, hasNextPage, nextPageFailed])
 
     /* The document is the scroller - globals.css hides its bar but the page
        still scrolls - so this goes to the top of the page, header included.
@@ -122,8 +132,10 @@ export const useHomeDesktop = () => {
         },
         retailersList,
         retailersMetadata,
-        retailersLoading: (isFetching && !retailersList.length) || skeletonPreview,
+        retailersLoading: (isFetching && !retailers) || skeletonPreview,
         isFetchingNextPage,
+        listMessage,
+        nextPageMessage,
         // The search row waits on the filters call, not the retailers one: that
         // call is what supplies its options, and it also feeds the chips beside
         // it, so the two resolve together.
@@ -133,9 +145,10 @@ export const useHomeDesktop = () => {
             value: term,
             label: term,
         })) ?? [],
-        dealsCount: isLoadingRetailers
-            ? "Searching for deals..."
-            : `Showing ${retailersMetadata?.totalItems} deals`,
+        // Empty when the list failed: there is no count, and the list says why.
+        dealsCount: retailersMetadata
+            ? `Showing ${retailersMetadata.totalItems} deals`
+            : isLoadingError ? '' : "Searching for deals...",
         // Drives the ?test=status preview, which opens StatusModal in any
         // state without running a claim. Non-production only, like the other
         // tester-facing affordances.

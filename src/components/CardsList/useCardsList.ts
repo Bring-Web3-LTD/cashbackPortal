@@ -16,6 +16,7 @@ import { useRequestIdentity } from '../../hooks/useRequestIdentity'
 import { useAnalytics } from '../../hooks/useAnalytics'
 import type { RetailersMetadata } from '../../hooks/useRetailers'
 import { useResidencyCountry } from '../../hooks/useResidencyCountry'
+import type { ListMessageProps } from '../ListMessage/ListMessage'
 
 export interface CardsListProps {
     retailers: Retailer[]
@@ -24,6 +25,10 @@ export interface CardsListProps {
     isFetchingNextPage: boolean
     hasNextPage: boolean
     onFetchNextPage: () => void
+    /** Why there are no cards to show, once that is known. */
+    message: ListMessageProps | null
+    /** Set when the next page could not load. */
+    nextPageMessage: ListMessageProps | null
     /** True while a committed search filters the list — cards show "name/section". */
     isSearching?: boolean
 }
@@ -34,6 +39,7 @@ export const useCardsList = ({
     isFetchingNextPage,
     hasNextPage,
     onFetchNextPage,
+    nextPageMessage,
 }: CardsListProps) => {
     const { platform, cryptoSymbols, flowId, isCab, extensionId, countryOfResidence, kitCountry } = useRouteLoaderData('root') as LoaderData
     const residencyCountry = useResidencyCountry()
@@ -69,9 +75,12 @@ export const useCardsList = ({
     // Observe the sentinel against its own scroll container (.list) and start
     // fetching the next page a large margin (1500px ≈ ~20 cards) before the
     // bottom, so a new batch is ready well before the user scrolls to it.
+    // After a failure only Try Again asks for the page: the sentinel is still in
+    // view, so observing it would repeat the request without end.
+    const nextPageFailed = nextPageMessage !== null
     useEffect(() => {
         const node = sentinelRef.current
-        if (!node || !hasNextPage) return
+        if (!node || !hasNextPage || nextPageFailed) return
         const observer = new IntersectionObserver(
             (entries) => {
                 if (entries.some((e) => e.isIntersecting) && !isFetchingNextPage) {
@@ -82,7 +91,7 @@ export const useCardsList = ({
         )
         observer.observe(node)
         return () => observer.disconnect()
-    }, [hasNextPage, isFetchingNextPage, onFetchNextPage, retailers.length])
+    }, [hasNextPage, nextPageFailed, isFetchingNextPage, onFetchNextPage, retailers.length])
 
     // ── Prefetch general + topGeneral terms ───────────────────────────
     // Only a head start: the modal loads them itself when this fails.

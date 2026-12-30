@@ -1,0 +1,78 @@
+/* The FAQ question's color: it also sits right on the page background, and is
+   readable there in every theme. */
+.message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 72px 16px;
+    text-align: center;
+    color: var(--faq-question-f-c);
+}
+
+.inline {
+    padding: 24px 16px 0;
+}
+
+.text,
+.hint {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.hint {
+    margin-top: 4px;
+    font-size: 0.875rem;
+}
+
+.retry_btn {
+    flex-shrink: 0;
+    min-height: 46px;
+    padding: 8px 28px;
+    border: var(--primary-btn-border-w, 0) solid var(--primary-btn-border-c, transparent);
+    border-radius: var(--primary-btn-radius);
+    background: var(--primary-btn-bg);
+    color: var(--primary-btn-f-c);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: var(--primary-btn-f-w);
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.retry_btn:hover {
+    background: var(--primary-btn-hover-bg);
+}
+
+.retry_btn[aria-disabled] {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* The mobile themes are a separate set of variables: the popup's text and Go
+   to shop button. The button's colors can differ from Go to shop's where those
+   are too close for text this size. */
+.mobile {
+    color: var(--retailer-modal-terms-body-f-c);
+}
+
+.mobile .text {
+    font-size: 0.875rem;
+}
+
+.mobile .retry_btn {
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--retailer-modal-btn-radius);
+    background: var(--list-retry-btn-bg, var(--retailer-modal-shop-bg));
+    color: var(--list-retry-btn-f-c);
+    font-size: var(--retailer-modal-btn-f-s);
+    font-weight: var(--retailer-modal-btn-f-w);
+}
+
+.mobile .retry_btn:hover {
+    background: var(--list-retry-btn-hover-bg, var(--retailer-modal-shop-hover-bg));
+}
