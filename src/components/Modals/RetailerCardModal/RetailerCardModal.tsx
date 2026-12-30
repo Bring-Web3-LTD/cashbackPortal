@@ -21,6 +21,7 @@ interface Props extends Omit<ComponentProps<typeof Modal>, 'children' | 'label'>
     iframeUrl?: string
     token?: string
     domain?: string
+    followups?: unknown[]
     fallbackLogo?: string
 }
 
@@ -46,6 +47,7 @@ const RetailerCardModal = ({
     iframeUrl,
     token,
     domain,
+    followups,
     fallbackLogo: fallbackLogoProp
 }: Props) => {
 
@@ -65,7 +67,7 @@ const RetailerCardModal = ({
         activate,
         labels,
     } = useRetailerCardModalDesktop({
-        closeFn, onRetry, name, cashback, iframeUrl, token, domain, fallbackLogo: fallbackLogoProp,
+        closeFn, onRetry, name, cashback, iframeUrl, token, domain, followups, fallbackLogo: fallbackLogoProp,
     })
 
     if (isDesktop && !showTerms && pickerOpen) {
