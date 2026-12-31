@@ -789,6 +789,9 @@
     --history-purchase-name-f-w: 400;
     --history-purchase-name-l-h: 24px;
     --history-purchase-name-f-c: #FFFFFF;
+    /* First purchase bonus tag: the yellow of the bonus icon. */
+    --history-bonus-tag-f-c: #FFC800;
+    --history-bonus-tag-border-c: #FFC800;
 
     --history-amount-f-s: 15px;
     --history-amount-f-w: 400;

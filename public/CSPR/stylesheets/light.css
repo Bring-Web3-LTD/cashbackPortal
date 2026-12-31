@@ -871,6 +871,9 @@
     --history-purchase-name-f-c: #1A1919;
     --history-purchase-name-l-h: 22px;
     --history-purchase-name-bg: transparent;
+    /* First purchase bonus tag: DEFAULT's yellow is unreadable on this row. */
+    --history-bonus-tag-f-c: var(--history-purchase-name-f-c);
+    --history-bonus-tag-border-c: var(--history-purchase-name-f-c);
 
     --history-date-f-c: #1A1919;
     --history-date-f-s: 15px;
