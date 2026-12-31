@@ -564,6 +564,10 @@
     --history-purchase-name-f-s: 16px;
     --history-purchase-name-f-w: 500;
     --history-purchase-name-f-c: #1F2937;
+    /* First purchase bonus tag: its yellow is unreadable on a light row, so it
+       takes the color of the name beside it. */
+    --history-bonus-tag-f-c: var(--history-purchase-name-f-c);
+    --history-bonus-tag-border-c: var(--history-purchase-name-f-c);
 
     --history-amount-f-s: 16px;
     --history-amount-f-w: 400;

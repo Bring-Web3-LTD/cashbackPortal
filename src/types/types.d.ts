@@ -170,6 +170,8 @@ interface Deal {
     type?: "deal"
     // Backend-formatted display string for the amount.
     tokenAmountDisplay?: string
+    /** 'bonus' is the first purchase bonus, which has no retailer. */
+    rewardType?: 'cashback' | 'coupon' | 'bonus'
 }
 
 interface ClaimsTotal {

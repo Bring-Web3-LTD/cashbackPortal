@@ -32,6 +32,8 @@ export interface HistoryRow {
     claimLabel?: string
     /** The claims aggregate only: the token's symbol, when one is shipped. */
     token?: TokenIcon
+    /** The first purchase bonus only: the tag beside its name. */
+    bonusTag?: string
 }
 
 interface ClaimToken {
@@ -105,7 +107,13 @@ export const useHistoryDesktop = () => {
             retailerName: deal.retailerDisplayName,
             imgSrc: `${retailerIconBasePath}${deal.retailerIconPath}`,
             imgBg: deal.retailerBackgroundColor,
-            description: deal.history?.map(history => createDescription(history)) || [['']]
+            description: deal.history?.map(history => createDescription(history)) || [['']],
+            // The bonus has no retailer behind it: its name and text are ours.
+            ...(deal.rewardType === 'bonus' && {
+                retailerName: t('historyBonusName'),
+                bonusTag: t('historyBonusTag'),
+                description: [['', t('historyBonusDescription')]],
+            }),
         }))
     }
 
