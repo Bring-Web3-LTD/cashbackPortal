@@ -63,11 +63,19 @@ interface Args {
     generalTermsUrl: string
     search: ReactSelectOptionType | null
     isDemo: boolean
+    /** True when the user hits "connect" for this store, so the list opens it
+     *  once the wallet is there. False when the connect popup opens: that drops
+     *  the store of an earlier one. */
+    onWaitForWallet?: (waiting: boolean) => void
+    /** Marks a card that exists only to open its deal after a connect. Called
+     *  when that deal closes. */
+    onResumedClose?: () => void
 }
 
 export const useRetailerCardDesktop = ({
     id, name, displayName, section, maxCashback, cashbackSymbol, cashbackCurrency,
     termsUrl, topGeneralTermsUrl, generalTermsUrl, search, isDemo,
+    onWaitForWallet, onResumedClose,
 }: Args) => {
     const { t } = useTranslation()
     const { platform, cryptoSymbols, flowId, isCab } = useRouteLoaderData('root') as LoaderData
@@ -84,10 +92,10 @@ export const useRetailerCardDesktop = ({
     const [popupData, setPopupData] = useState<{ iframeUrl?: string, token?: string, domain?: string }>({})
     const [modalState, setModalState] = useState('close')
     const [loginModalState, setLoginModalState] = useState('close')
-    // Set when the user hits "connect" from this card's login modal, or opens
-    // the card in the CAB before the kit has answered, so the card can
-    // re-open itself once the identity lands.
-    const [reopenAfterConnect, setReopenAfterConnect] = useState(false)
+    // Set when the user opens the card in the CAB before the kit has answered,
+    // so the card can re-open itself once the identity lands. Set from the
+    // start on a card the list renders to open its deal after a connect.
+    const [reopenAfterConnect, setReopenAfterConnect] = useState(Boolean(onResumedClose))
 
     const label = displayName || name
     const cashback = useMemo(() => formatCashback(maxCashback, cashbackSymbol, cashbackCurrency), [cashbackCurrency, cashbackSymbol, maxCashback])
@@ -163,6 +171,7 @@ export const useRetailerCardDesktop = ({
                 setReopenAfterConnect(true)
                 return
             }
+            onWaitForWallet?.(false)
             setLoginModalState('open')
             return
         }
@@ -228,9 +237,12 @@ export const useRetailerCardDesktop = ({
                 action: 'click',
                 details: 'Retailer',
             })
+            onResumedClose?.()
         },
         loginOpen: loginModalState !== 'close',
-        onConnect: () => setReopenAfterConnect(true),
+        // The list opens the store, not this card: the card leaves the page
+        // when the list loads again for the connected wallet.
+        onConnect: () => onWaitForWallet?.(true),
         closeLogin: () => setLoginModalState('close'),
         installPrompt: isCab,
     }
