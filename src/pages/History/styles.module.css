@@ -345,6 +345,50 @@
     color: var(--history-purchase-name-f-c);
 }
 
+/* The first purchase bonus: a glyph in a tinted disc where a purchase has its
+   retailer's logo, and a tag after the name. */
+.bonus_icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--history-bonus-icon-bg, rgba(255, 200, 0, 0.18));
+}
+
+.bonus_icon img {
+    width: var(--history-bonus-icon-size, 22px);
+    height: var(--history-bonus-icon-size, 22px);
+}
+
+/* The name and the tag are a little wider than the column: they run into its side
+   padding, and on a narrower table the tag goes under the name. */
+.bonus_name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px var(--history-bonus-tag-gap, 10px);
+    min-width: 0;
+    margin-right: -16px;
+}
+
+.bonus_tag {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    min-height: 24px;
+    padding: 0 var(--history-bonus-tag-p-x, 10px);
+    border: 1px solid var(--history-bonus-tag-border-c, #ffc800);
+    border-radius: var(--history-bonus-tag-radius, 12px);
+    font-size: var(--history-bonus-tag-f-s, 0.75rem);
+    font-weight: var(--history-bonus-tag-f-w, 600);
+    color: var(--history-bonus-tag-f-c, #ffc800);
+    white-space: nowrap;
+}
+
 /* The claims total is one row standing for many, so every cell in it is set
    bold. It is the only row that is - an ordinary row is regular throughout,
    whatever its status. */

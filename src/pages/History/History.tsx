@@ -15,7 +15,7 @@ interface RowProps extends HistoryRow {
     detailsLabel: string
 }
 
-const Row = ({ isActive, toggleFn, panelId, detailsLabel, claimLabel, token, imgSrc, imgSrcFallbacks, status, pending, tokenAmount, date, totalEstimatedUsd, imgBg, retailerName, description }: RowProps): JSX.Element => {
+const Row = ({ isActive, toggleFn, panelId, detailsLabel, claimLabel, token, imgSrc, imgSrcFallbacks, status, pending, tokenAmount, date, totalEstimatedUsd, imgBg, retailerName, bonusTag, description }: RowProps): JSX.Element => {
     const [fallbackLogo, setFallbackLogo] = useState('')
     // The claims aggregate: one row standing for every claim of a token. It is
     // the row with no retailer behind it — not every row whose status reads
@@ -30,32 +30,45 @@ const Row = ({ isActive, toggleFn, panelId, detailsLabel, claimLabel, token, img
             >
                 <div className={`${styles.cell} ${styles.cell_first}`}>
                 <div className={styles.name_container}>
-                    <div
-                        className={`${styles.img_container} ${fallbackLogo ? styles.img_container_fallback : ''} ${token ? styles.img_container_token : isClaim ? styles.img_container_claim : ''}`}
-                        style={fallbackLogo ? {} : isClaim ? (token?.bg ? { background: token.bg } : {}) : { background: imgBg || 'white' }}
-                    >
-                        {fallbackLogo ?
-                            <div className={`${styles.fallback_logo} ${fallbackLogo.length === 2 ? styles.fallback_logo_two_letters : ''}`}>{fallbackLogo}</div>
-                            :
-                            <img
-                                style={{ height: isClaim ? 'auto' : '100%', clipPath: token?.clipPath }}
-                                className={`${styles.img} ${token ? styles.img_token : isClaim ? styles.img_claim : ''}`}
-                                src={token?.src ?? imgSrc}
-                                // Decorative: the name is printed beside it.
-                                alt=""
-                                onError={(e) => {
-                                    const img = e.currentTarget
-                                    const next = imgSrcFallbacks?.[imgSrcFallbacks.indexOf(img.getAttribute('src') ?? '') + 1]
-                                    if (next) {
-                                        img.src = next
-                                        return
-                                    }
-                                    setFallbackLogo(getInitials(name))
-                                }}
-                            />
-                        }
-                    </div>
-                    <span className={styles.purchase_name}>{name}</span>
+                    {bonusTag ?
+                        <div className={styles.bonus_icon}>
+                            <Icon name="bonus.svg" alt="" />
+                        </div>
+                        :
+                        <div
+                            className={`${styles.img_container} ${fallbackLogo ? styles.img_container_fallback : ''} ${token ? styles.img_container_token : isClaim ? styles.img_container_claim : ''}`}
+                            style={fallbackLogo ? {} : isClaim ? (token?.bg ? { background: token.bg } : {}) : { background: imgBg || 'white' }}
+                        >
+                            {fallbackLogo ?
+                                <div className={`${styles.fallback_logo} ${fallbackLogo.length === 2 ? styles.fallback_logo_two_letters : ''}`}>{fallbackLogo}</div>
+                                :
+                                <img
+                                    style={{ height: isClaim ? 'auto' : '100%', clipPath: token?.clipPath }}
+                                    className={`${styles.img} ${token ? styles.img_token : isClaim ? styles.img_claim : ''}`}
+                                    src={token?.src ?? imgSrc}
+                                    // Decorative: the name is printed beside it.
+                                    alt=""
+                                    onError={(e) => {
+                                        const img = e.currentTarget
+                                        const next = imgSrcFallbacks?.[imgSrcFallbacks.indexOf(img.getAttribute('src') ?? '') + 1]
+                                        if (next) {
+                                            img.src = next
+                                            return
+                                        }
+                                        setFallbackLogo(getInitials(name))
+                                    }}
+                                />
+                            }
+                        </div>
+                    }
+                    {bonusTag ?
+                        <div className={styles.bonus_name}>
+                            <span className={styles.purchase_name}>{name}</span>
+                            <span className={styles.bonus_tag}>{bonusTag}</span>
+                        </div>
+                        :
+                        <span className={styles.purchase_name}>{name}</span>
+                    }
                 </div>
                 </div>
                 <div className={styles.cell}>
@@ -112,7 +125,7 @@ const Row = ({ isActive, toggleFn, panelId, detailsLabel, claimLabel, token, img
                                     {
                                         item[0] || item[1] ?
                                             <>
-                                                <b>{item[0]}</b> - {item[1]}
+                                                {item[0] ? <><b>{item[0]}</b> - </> : null}{item[1]}
                                                 {item[2] && (
                                                     <span className={styles.txid}>
                                                         TxID: {item[2]}
