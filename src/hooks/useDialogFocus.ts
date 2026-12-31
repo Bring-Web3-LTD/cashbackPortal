@@ -96,9 +96,10 @@ export const useDialogFocus = <T extends HTMLElement>({ open, onEscape }: Option
             document.removeEventListener('keydown', handleKeyDown)
             // Gone from the page when one dialog swaps for another.
             if (opener?.isConnected) opener.focus()
-            if (opener && document.activeElement === opener) return
+            if (opener && opener !== document.body && document.activeElement === opener) return
             // The opener could not take focus back: it is gone, or disabled
             // now (a Claim button after a claim that emptied the balance).
+            // Or there was none: <body> had focus when a dialog opened by itself.
             // Land on the page area, so focus is never left on <body>.
             // preventScroll: closing a dialog must not jump the page.
             document.getElementById(FOCUS_FALLBACK_ID)?.focus({ preventScroll: true })
