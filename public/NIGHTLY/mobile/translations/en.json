@@ -29,8 +29,6 @@
     "rewardClaimedTitle": "Reward claimed!",
     "rewardClaimedHeader": "Reward claimed",
     "rewardClaimedMsg": "Your reward has been successfully claimed to {{address}}.",
-    "claimFailedTitle": "Failed...",
-    "claimFailedMsg": "Something went wrong while claiming your reward. Make sure you have stable internet connection and try again.",
     "viewRewards": "View Rewards",
     "needHelp": "Need Help?",
     "missingReward": "Missing a Reward?",

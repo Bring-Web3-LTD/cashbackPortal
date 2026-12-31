@@ -38,8 +38,6 @@
   "statusProcessingTitle": "Claiming",
   "statusProcessingMsg": "Your reward will be ready soon.",
   "statusProcessingMsg2": "Please wait...",
-  "statusErrorTitle": "Failed",
-  "statusErrorMsg": "Something went wrong while claiming your reward. Make sure you have stable Internet connection and try again.",
   "statusSuccessTitle": "Reward claimed!",
   "statusSuccessMsg": "Your reward has been successfully claimed to {{address}}. Please wait...",
   "pairSuccessTitle": "Wallet Paired",

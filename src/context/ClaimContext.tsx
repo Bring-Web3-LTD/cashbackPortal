@@ -96,6 +96,7 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
             details: claimAmount,
             process: 'submit'
         })
+        // Left undefined when no answer came back.
         const res = await claimSubmit({
             walletAddress,
             targetWalletAddress: walletAddress,
@@ -105,7 +106,7 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
             platform,
             userId,
             flowId
-        })
+        }).catch(error => { console.error('Claim submit failed', error) })
 
         if (res?.ok) {
             setClaimStatus('success')
@@ -122,9 +123,9 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
                 details: `${claimAmount}, ${res}`,
             })
         }
-        // Without a signature the claim must be for the whole balance, so a
-        // refusal can mean the balance has changed since it was loaded.
-        if (res?.ok || claimWithoutSignature) queryClient.invalidateQueries({ queryKey: ["balance", walletAddress] })
+        // Also after a failure: the balance may have changed since it was
+        // loaded, or the claim may have gone through with only the answer lost.
+        queryClient.invalidateQueries({ queryKey: ["balance", walletAddress] })
         if (claimWithoutSignature) reopenStatus()
         setLoading(false)
     }
@@ -149,6 +150,8 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
                 if (!claiming) return
                 setSubmittedAmount(claiming.amount)
                 setSubmittedSymbol(claiming.symbol)
+                // The last claim's result may have come after its card was closed.
+                setClaimStatus('loading')
                 setStatusOpen(true)
                 const { signature, message, key } = event.data
                 await submitClaim({ signature, message, ...(key && { key }) })
@@ -175,7 +178,7 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
             tokenAmount: claimAmount,
             userId,
             flowId
-        })
+        }).catch(error => { console.error('Claim initiate failed', error) })
 
         sendAnalyticsEvent('claim_open', {
             category: 'user_action',
@@ -186,8 +189,13 @@ export const ClaimProvider = ({ children }: { children: ReactNode }) => {
 
         const messageToSign = res?.messageToSign
 
+        // Refused or unreachable: the wallet never opens, so say it here. The
+        // balance may have changed, so load it again.
         if (!messageToSign) {
+            setClaimStatus('failure')
+            setStatusOpen(true)
             setLoading(false)
+            queryClient.invalidateQueries({ queryKey: ["balance", walletAddress] })
             return
         }
 
