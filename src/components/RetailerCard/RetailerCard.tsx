@@ -1,18 +1,24 @@
 /**
  * One retailer tile in the grid: logo, name and cashback rate, opening the
- * terms modal on click. Pure UI — logic in useRetailerCardDesktop.
+ * terms modal on click. With `onResumedClose` there is no tile, only the deal
+ * that opens by itself after a connect. Pure UI — logic in useRetailerCardDesktop.
  */
 import styles from './styles.module.css'
 import RetailerCardModal from '../Modals/RetailerCardModal/RetailerCardModal'
 import LoginModal from '../Modals/LoginModal/LoginModal'
 import { useRetailerCardDesktop } from './useRetailerCardDesktop'
 
-interface Props extends Retailer {
+export interface RetailerCardProps extends Retailer {
     topGeneralTermsUrl: string
     generalTermsUrl: string
     termsUrl: string
     search: ReactSelectOptionType | null
     isDemo: boolean
+}
+
+interface Props extends RetailerCardProps {
+    onWaitForWallet?: (waiting: boolean) => void
+    onResumedClose?: () => void
 }
 
 const RetailerCard = ({
@@ -29,7 +35,9 @@ const RetailerCard = ({
     topGeneralTermsUrl,
     generalTermsUrl,
     search,
-    isDemo
+    isDemo,
+    onWaitForWallet,
+    onResumedClose,
 }: Props) => {
     const {
         label,
@@ -54,41 +62,44 @@ const RetailerCard = ({
     } = useRetailerCardDesktop({
         id, name, displayName, section, maxCashback, cashbackSymbol, cashbackCurrency,
         termsUrl, topGeneralTermsUrl, generalTermsUrl, search, isDemo,
+        onWaitForWallet, onResumedClose,
     })
 
     return (
         <>
             {/* A real button, so Tab reaches the card and Enter / Space open
                 it. Spans inside: a button may only hold phrasing content. */}
-            <button
-                type="button"
-                id={`retailer-card-${name}`}
-                className={styles.card}
-                aria-label={cardLabel}
-                onClick={handleClick}
-            >
-                {isBig ? <span className={styles.flag}>{cashback}</span> : null}
-                <span
-                    id={`retailer-logo-container-${name}`}
-                    className={fallbackLogo ? styles.fallback_logo_container : styles.logo_container}
-                    style={!fallbackLogo ? { backgroundColor: backgroundColor || 'white' } : undefined}
+            {onResumedClose ? null : (
+                <button
+                    type="button"
+                    id={`retailer-card-${name}`}
+                    className={styles.card}
+                    aria-label={cardLabel}
+                    onClick={handleClick}
                 >
-                    {fallbackLogo ?
-                        <span className={`${styles.fallback_logo} ${fallbackLogo.length === 2 ? styles.fallback_logo_two_letters : ''}`}>{fallbackLogo}</span>
-                        :
-                        <img
-                            id={`retailer-logo-${name}`}
-                            className={styles.logo}
-                            loading='eager'
-                            src={iconPath}
-                            alt=""
-                            onError={useFallbackLogo}
-                        />
-                    }
-                </span>
-                <span id={`retailer-name-${name}`} className={styles.retailer_name}>{offerName}</span>
-                <span id={`retailer-cashback-rate-${name}`} className={styles.cashback_rate}>Up to {cashback} cashback</span>
-            </button>
+                    {isBig ? <span className={styles.flag}>{cashback}</span> : null}
+                    <span
+                        id={`retailer-logo-container-${name}`}
+                        className={fallbackLogo ? styles.fallback_logo_container : styles.logo_container}
+                        style={!fallbackLogo ? { backgroundColor: backgroundColor || 'white' } : undefined}
+                    >
+                        {fallbackLogo ?
+                            <span className={`${styles.fallback_logo} ${fallbackLogo.length === 2 ? styles.fallback_logo_two_letters : ''}`}>{fallbackLogo}</span>
+                            :
+                            <img
+                                id={`retailer-logo-${name}`}
+                                className={styles.logo}
+                                loading='eager'
+                                src={iconPath}
+                                alt=""
+                                onError={useFallbackLogo}
+                            />
+                        }
+                    </span>
+                    <span id={`retailer-name-${name}`} className={styles.retailer_name}>{offerName}</span>
+                    <span id={`retailer-cashback-rate-${name}`} className={styles.cashback_rate}>Up to {cashback} cashback</span>
+                </button>
+            )}
             <RetailerCardModal
                 open={modalOpen}
                 closeFn={closeModal}
