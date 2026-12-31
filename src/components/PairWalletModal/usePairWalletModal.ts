@@ -53,8 +53,16 @@ export const usePairWalletModal = (open: boolean) => {
             signInWithGoogle: t('signInWithGoogle'),
             or: t('or'),
             emailPlaceholder: t('emailPlaceholder'),
-            resendCode: t('resendCode'),
+            resendCode: flow.resendIn > 0
+                ? t('signInResendIn', { time: flow.resendClock })
+                : t('resendCode'),
             submit: t(isCode ? 'confirm' : 'pair'),
+        },
+        // The button is disabled while it sends and counts down, which would
+        // drop the focus: move it to the boxes, where the code is typed.
+        resendCode: () => {
+            otp.focusFirst()
+            flow.resendCode()
         },
     }
 }

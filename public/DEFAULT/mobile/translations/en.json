@@ -24,6 +24,7 @@
     "pairCodeExpired": "That code expired. Tap Resend code.",
     "pairSessionInvalid": "This code is no longer valid. Tap Resend code.",
     "pairResendCode": "Resend code",
+    "pairResendIn": "Resend code in {{time}}",
     "pairNotFound": "Email not found.\nMake sure it’s entered correctly, or skip pairing to start earning.",
     "pairErrorAddressPaired": "This wallet is already paired to an email account.",
     "pairErrorEmailPaired": "This email is already paired to another wallet.",

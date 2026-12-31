@@ -7,11 +7,9 @@ import { flowId } from '../../utils/flow'
 import { clickId } from '../../utils/clickId'
 import { campaignId } from '../../utils/campaignId'
 import { markFunnelCompleted, trackPageView } from '../../utils/rhAnalytics'
+import { useResendCooldown } from '../../hooks/useResendCooldown'
 
 export type Step = 'email' | 'code'
-
-// Seconds the user waits after a code is sent before "Resend code" unlocks
-const RESEND_COOLDOWN = 60
 
 export const isValidEmail = (value: string): boolean =>
   /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
@@ -38,18 +36,11 @@ export default function useRegister() {
   // message (the design's email error state has none), and a Google sign-in
   // failure is the reverse - a message, but nothing wrong with what was typed.
   const [emailInvalid, setEmailInvalid] = useState(false)
-  // Seconds left until resend is allowed again; ticks down to 0
-  const [resendIn, setResendIn] = useState(0)
+  const { resendIn, resendClock, startCooldown } = useResendCooldown()
 
   useEffect(() => {
     trackPageView()
   }, [])
-
-  useEffect(() => {
-    if (resendIn <= 0) return
-    const timer = setTimeout(() => setResendIn((s) => s - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [resendIn])
 
   const genericError = t('signInErrorGeneric', 'Something went wrong. Please try again.')
 
@@ -91,7 +82,7 @@ export default function useRegister() {
     const data: { session: string; codeLength: number } = await res.json()
     setSession(data.session)
     setDigits(Array(data.codeLength).fill(''))
-    setResendIn(RESEND_COOLDOWN)
+    startCooldown()
   }
 
   const sendCode = async (e: FormEvent<HTMLFormElement>) => {
@@ -203,8 +194,6 @@ export default function useRegister() {
         }
       : undefined
 
-  const resendCountdown = `${Math.floor(resendIn / 60)}:${String(resendIn % 60).padStart(2, '0')}`
-
   const labels = {
     back: t('signInBack', 'Back'),
     emailTitle: t('signInEmailTitle', 'Enter your email'),
@@ -222,7 +211,7 @@ export default function useRegister() {
     verify: t('signInVerify', 'Verify'),
     verifying: t('signInVerifying', 'Verifying…'),
     resend: resendIn > 0
-      ? t('signInResendIn', 'Resend code in {{time}}', { time: resendCountdown })
+      ? t('signInResendIn', 'Resend code in {{time}}', { time: resendClock })
       : t('signInResend', 'Resend code'),
     digit: (i: number) => t('signInDigit', 'Digit {{n}}', { n: i + 1 }),
     // Read out, never drawn: the design shows a badly formed email as a red

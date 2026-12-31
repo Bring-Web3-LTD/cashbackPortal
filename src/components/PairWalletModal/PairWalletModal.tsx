@@ -19,8 +19,8 @@ const PairWalletModal = ({ open, closeFn }: Props) => {
     const {
         step, busy,
         email, setEmail, emailErrorKey, emailError, canSubmitEmail, continueWithGoogle,
-        code, codeLength, codeErrorKey, codeError, canSubmitCode,
-        resendCode, fatalErrorKey, goToEmail,
+        code, codeLength, codeErrorKey, codeError, codeInvalid, canSubmitCode,
+        resendCode, resendIn,fatalErrorKey, goToEmail,
         loginOpen, connectWallet, closeLogin,
         digitRefs, handleDigitChange, handleDigitKeyDown, digitLabel,
         isCode, submit, labels,
@@ -74,13 +74,13 @@ const PairWalletModal = ({ open, closeFn }: Props) => {
                                     <input
                                         key={i}
                                         aria-label={digitLabel(i)}
-                                        aria-invalid={Boolean(codeErrorKey)}
+                                        aria-invalid={codeInvalid}
                                         aria-describedby={codeErrorKey ? 'pair-wallet-code-error' : undefined}
                                         ref={el => { digitRefs.current[i] = el }}
                                         className={[
                                             styles.otp_box,
                                             code[i] ? styles.otp_box_filled : '',
-                                            codeErrorKey ? styles.otp_box_error : '',
+                                            codeInvalid ? styles.otp_box_error : '',
                                         ].filter(Boolean).join(' ')}
                                         // A number input would bring spinners and
                                         // let `e`/`+` through; the mode is what
@@ -153,15 +153,20 @@ const PairWalletModal = ({ open, closeFn }: Props) => {
                         {labels.submit}
                     </button>
                     {isCode && (
-                        <button
-                            id="pair-wallet-resend-btn"
-                            type="button"
-                            className={styles.resend}
-                            disabled={busy}
-                            onClick={resendCode}
-                        >
-                            {labels.resendCode}
-                        </button>
+                        <>
+                            <button
+                                id="pair-wallet-resend-btn"
+                                type="button"
+                                className={styles.resend}
+                                disabled={busy || resendIn > 0}
+                                onClick={resendCode}
+                            >
+                                {labels.resendCode}
+                            </button>
+                            {/* Read out once, when a resend is allowed again:
+                                reading every second would drown the form. */}
+                            <span className="sr_only" role="status">{resendIn > 0 ? '' : labels.resendCode}</span>
+                        </>
                     )}
                 </div>
             </form>

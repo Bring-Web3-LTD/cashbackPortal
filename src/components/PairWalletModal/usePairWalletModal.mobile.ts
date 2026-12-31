@@ -44,7 +44,9 @@ export const usePairWalletModal = ({ open, onClose }: PairWalletModalProps) => {
             emailPlaceholder: t('pairEmailPlaceholder'),
             submitEmail: t('pairSubmitEmail'),
             codeTitle: t('pairCodeTitle'),
-            resendCode: t('pairResendCode'),
+            resendCode: pair.resendIn > 0
+                ? t('pairResendIn', { time: pair.resendClock })
+                : t('pairResendCode'),
             confirm: t('confirm'),
             tryAgain: t('tryAgain'),
             successTitle: t('pairSuccessTitle'),
@@ -58,6 +60,8 @@ export const usePairWalletModal = ({ open, onClose }: PairWalletModalProps) => {
         canSubmitEmail: pair.canSubmitEmail,
         code: pair.code,
         codeError: pair.codeErrorKey ? t(pair.codeErrorKey) : null,
+        codeInvalid: pair.codeInvalid,
+        resendIn: pair.resendIn,
         digitRefs: otp.digitRefs,
         handleDigitChange: otp.handleDigitChange,
         handleDigitKeyDown: otp.handleDigitKeyDown,
